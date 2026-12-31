@@ -225,7 +225,7 @@ var T={
   lede:"目覚めたら、雪原の子狼だった。母について歩き、初めての狩りを覚え、夕日に向かって吠える。最大20年の一生、その最初の夕暮れの試作。",
   start:"目覚める",ctrl:"スマホ：左スティックで移動 ／ 右ボタンで走る・遠吠え・飛びかかる<br>PC：WASD・矢印キー ／ Shift 走る ／ Space 飛びかかる ／ F 遠吠え",
   hint:"スティック：移動　走る：長押し or 切替　飛びかかる：獲物の近くで",
-  objWake:"母さんのもとへ行こう",objFollow:"母さんについて行こう",objHunt:"ウサギを追い、飛びかかろう",objHowl:"夕日に向かって遠吠えしよう",objEnd:"試作はここまで",
+  objWake:"母さんのもとへ行こう",objFollow:"母さんについて行こう",objHunt:"走ってウサギを追い、飛びかかろう",objHowl:"夕日に向かって遠吠えしよう",objEnd:"試作はここまで",
   hp:"体力",famMother:"母",famSib:"兄弟",famDead:"死亡",
   objSoloHunt:"一匹で狩り場へ向かおう（北へ）",objRaidWarn:"何か、近づいてくる……",objRaidFight:"襲来を退けよう。飛びかかって戦える",
   objSoloHowl:"一匹で夕日に向かって遠吠えしよう",
@@ -243,7 +243,9 @@ var T={
    cliffWarn:["足元の雪が、崩れていく。崖だ。","落ちたら、死ぬ。慎重に。"],
    slipped:["滑った……！ なんとか、止まった。","体が痛い。次は、ないかもしれない。"],
    hurt:["痛い……。血の匂いがする。"],
-   soloHunt:["母さんがいなくても、狩りはできるはずだ。","風下から。飛びかかる瞬間を、待つんだ。"]
+   soloHunt:["母さんがいなくても、狩りはできるはずだ。","風下から。飛びかかる瞬間を、待つんだ。"],
+   rabbitMissed:["逃げられた……。でも、ウサギも疲れてきている。","走るボタンで追いついて、近くで飛びかかろう。"],
+   rabbitAgain:["……別のウサギの気配がする。","大丈夫、狩りはまだ終わっていない。光の柱を追おう。"]
   },
   verdictDead:"一生は、ここで終わった。雪は静かに、すべてを覆っていく。",
   verdictSolo:"家族を失っても、生き抜いた。月へ吠える声は、一匹でも届く。",
@@ -265,7 +267,7 @@ var T={
   lede:"You wake as a wolf pup on a snowy plain. Follow your mother, learn your first hunt, and howl at the setting sun. The first dusk of a life that may last twenty years.",
   start:"Wake up",ctrl:"Phone: left stick to move / right buttons to run, howl, pounce<br>PC: WASD or arrows / Shift run / Space pounce / F howl",
   hint:"Stick: move · Run: hold or toggle · Pounce: near prey",
-  objWake:"Go to your mother",objFollow:"Follow your mother",objHunt:"Chase the rabbit and pounce",objHowl:"Howl toward the sunset",objEnd:"End of prototype",
+  objWake:"Go to your mother",objFollow:"Follow your mother",objHunt:"Run down the rabbit and pounce",objHowl:"Howl toward the sunset",objEnd:"End of prototype",
   hp:"Health",famMother:"Mother",famSib:"Siblings",famDead:"dead",
   objSoloHunt:"Head north to the hunting grounds, alone",objRaidWarn:"Something is coming…",objRaidFight:"Drive it off — pounce to fight",
   objSoloHowl:"Howl at the sunset, alone",
@@ -283,7 +285,9 @@ var T={
    cliffWarn:["Snow crumbling underfoot. A cliff.","Fall, and I die. Careful."],
    slipped:["I slipped…! Somehow, I stopped.","It hurts. There may not be a next time."],
    hurt:["It hurts… I smell blood."],
-   soloHunt:["Even without Mother, I can hunt.","From downwind. Wait for the moment to pounce."]
+   soloHunt:["Even without Mother, I can hunt.","From downwind. Wait for the moment to pounce."],
+   rabbitMissed:["It got away… but the rabbit is tiring too.","Use Run to close in, then pounce when you are near."],
+   rabbitAgain:["…Another rabbit. I can smell it.","The hunt isn't over. Follow the pillar of light."]
   },
   verdictDead:"This life ends here. The snow quietly covers everything.",
   verdictSolo:"Lost your family, and still lived. One voice can reach the moon.",
@@ -458,7 +462,7 @@ function slideAccel(slope){return slope<=0.8?0:Math.min(26,(slope-0.8)*16+7);}
 /* === END SURVIVAL LOGIC === */
 
 /* === LIFE LOGIC (pure functions; unit-tested by extraction) === */
-var SEASON_LEN=45; /* seconds per season; 1 year = 3 minutes */
+var SEASON_LEN=30; /* seconds per season; 1 year = 2 minutes */
 var YEAR_LEN=SEASON_LEN*4;
 function chapterAt(age){return age<1?0:(age<3?1:(age<9?2:3));}
 function ageScale(age){
@@ -479,10 +483,11 @@ function ageMaxHp(age){
   if(age<9)return 132;
   return Math.round(lerp(132,68,clamp((age-9)/8,0,1)));
 }
-function bellyDrain(season,age,running){ /* per second; season 0 spring..3 winter */
-  var base=[0.20,0.17,0.25,0.40][season];
+function bellyDrain(season,age,running){ /* per second; season 0 spring..3 winter.
+     Rates are 1.5x the old 45s-season values, so hunger per season/year is unchanged. */
+  var base=[0.30,0.255,0.375,0.60][season];
   var ageK=age<1?0.8:(age>=9?0.9:1.05);
-  return base*ageK+(running?0.10:0);
+  return base*ageK+(running?0.15:0);
 }
 function raidIntervalFor(season,age,r){ /* keeps the 30s-2min lottery, season/age shift it */
   var k=[1.0,1.18,0.92,0.72][season]*(age<1?1.1:(age>=9?1.05:0.92));
@@ -494,11 +499,18 @@ function raidStrength(season,age){
 function preyCounts(season){ /* {rabbit,deer} alive at once */
   return[{rabbit:5,deer:2},{rabbit:4,deer:3},{rabbit:3,deer:3},{rabbit:2,deer:1}][season];
 }
-function oldAgeDeathRate(age){ /* per second hazard from age 9; certain by 20 */
+function oldAgeDeathRate(age){ /* per second hazard from age 9; certain by 20.
+     1.5x the old rate, so the lifespan distribution in years is unchanged
+     at the faster 2-minutes-per-year clock (8-12 years a fine life). */
   if(age<9)return 0;
   if(age>=20)return 1e9;
   var t=(age-9)/11;
-  return 0.0006+Math.pow(t,2.4)*0.02;
+  return 0.0009+Math.pow(t,2.4)*0.03;
+}
+function firstRabbitSpeed(tired,boost){ /* scripted first rabbit: fresh it outruns a
+     walking pup, but misses and a long chase tire it below pup running speed */
+  var k=clamp(1-(tired||0)*0.42,0.58,1);
+  return 5.1*k+(boost>0?1.25*(1-(tired||0)*0.5):0);
 }
 function lifeTitleKey(years,desc,raids,packAlive){
   if(years>=18)return"legend";
@@ -1673,7 +1685,8 @@ function makeRabbit(){
     body.add(ellipsoid(fur,0.07,0.16,0.16,p[0],0.14,p[1]));
   });
   root.scale.setScalar(1.15);scene.add(root);
-  return{root:root,body:body,head:head,pos:root.position,heading:0,speed:0,phase:0,alive:true,caught:false};
+  return{root:root,body:body,head:head,pos:root.position,heading:0,speed:0,phase:0,scale:1.15,
+    alive:true,caught:false,boost:0,tired:0};
 }
 
 
@@ -2051,6 +2064,7 @@ var G={
   belly:72,time:0,dist:0,prey:0,howls:0,pounces:0,
   dusk:0,duskTarget:0,ended:false,howlCine:0,eatT:0,
   motherWp:0,motherDone:false,rabbitSpawned:false,
+  huntT:0,rabbitMisses:0,rabbitHintShown:false,rabbitLostT:0,
   camYaw:Math.PI,camPos:new THREE.Vector3(9,4.5,26),fov:55
 };
 var motherPath=[[1.5,3.5],[-2,-10],[3.5,-24],[-1,-38],[0,-45]];
@@ -2060,7 +2074,7 @@ Object.assign(G,{
   age:0.25,season:3,seasonT:0,seasonsSeen:1,chapter:0,pendingChapter:-1,
   descendants:0,descendantsSurvived:0,territory:false,
   mate:null,mateBonded:false,mateCooldown:0,litterDone:false,
-  lifeStarted:false,formerLeft:false,saveT:0,ambientT:2,weatherT:14,
+  lifeStarted:false,formerLeft:false,saveT:0,ambientT:2,weatherT:9,
   starveWarned:false,packHungryWarned:false,huntTarget:null,hudT:0,
   formerActors:[],_continue:false
 });
@@ -2074,7 +2088,7 @@ function showSeasonTitle(){
   $("seasonSmall").textContent=t.seasonSubs[G.season];
   var el=$("seasonTitle");el.classList.add("on");
   clearTimeout(G._seasonTitleT);
-  G._seasonTitleT=setTimeout(function(){el.classList.remove("on");},3400);
+  G._seasonTitleT=setTimeout(function(){el.classList.remove("on");},2800);
 }
 function updateStageChip(){
   var t=tr();
@@ -2105,7 +2119,7 @@ function preySpawnPos(minD,maxD){
     if(Math.hypot(x,z+14)>84)continue;
     return{x:x,z:z};
   }
-  return{x:player.pos.x-30,z:player.pos.z-20};
+  return{x:clamp(player.pos.x-28,-60,18),z:clamp(player.pos.z-18,-72,34)};
 }
 function spawnPrey(p){
   var a=p.actor,pos;
@@ -2119,14 +2133,23 @@ function spawnPrey(p){
   a.pos.set(pos.x,groundH(pos.x,pos.z),pos.z);
   a.speed=0;a.root.visible=true;
 }
+function retirePrey(p,respawnMin,respawnMax){ /* escaped / recycled prey always
+     comes back through the respawn timer, so hunting can always resume */
+  p.alive=false;p.actor.root.visible=false;p.boost=0;
+  p.respawnT=rand(respawnMin,respawnMax);
+  if(G.huntTarget===p)G.huntTarget=null;
+}
 function maintainPrey(dt){
   var want=preyCounts(G.season),seen={rabbit:0,deer:0};
+  preyPool.forEach(function(p){if(p.alive)seen[p.kind]++;});
   preyPool.forEach(function(p){
+    var dist=Math.hypot(p.actor.pos.x-player.pos.x,p.actor.pos.z-player.pos.z);
     if(p.alive){
-      seen[p.kind]++;
-      if(seen[p.kind]>want[p.kind]&&
-         Math.hypot(p.actor.pos.x-player.pos.x,p.actor.pos.z-player.pos.z)>34){
-        p.alive=false;p.actor.root.visible=false;p.respawnT=rand(4,10);seen[p.kind]--;
+      if(seen[p.kind]>want[p.kind]&&dist>34){retirePrey(p,3,7);seen[p.kind]--;}
+      else if(dist>72&&!p.migrating&&p.boost<=0&&p.hp>=p.maxHp){
+        /* prey that escaped to the far rim is recycled near the player
+           instead of leaving the hunting grounds empty */
+        retirePrey(p,1.5,3.5);seen[p.kind]--;
       }
     }else if(seen[p.kind]<want[p.kind]){
       p.respawnT-=dt;
@@ -2143,7 +2166,7 @@ function damagePrey(p,amt){
 }
 function catchPrey(p){
   p.alive=false;p.actor.dead=true;p.actor.speed=0;
-  p.respawnT=p.kind==="deer"?rand(16,26):rand(7,14);
+  p.respawnT=p.kind==="deer"?rand(11,17):rand(5,9); /* scaled to 30s seasons */
   if(G.huntTarget===p)G.huntTarget=null;
   G.prey++;
   var food=p.kind==="deer"?72:34;
@@ -2169,6 +2192,7 @@ function updatePrey(dt){
     if(!threat)for(var i=0;i<family.length;i++){var w=family[i];
       if(!w.dead&&Math.hypot(a.pos.x-w.pos.x,a.pos.z-w.pos.z)<8){threat=true;break;}}
     p.boost=Math.max(0,p.boost-dt);
+    if(G.huntTarget===p&&dist>60)G.huntTarget=null; /* it escaped: hunt anew */
     if(threat){
       p.stamina=Math.max(0.25,p.stamina-dt*(p.kind==="deer"?0.055:0.09));
       var fleeH=Math.atan2(dx,dz)+Math.sin(elapsed*2.4+a.phase)*0.4;
@@ -2184,13 +2208,20 @@ function updatePrey(dt){
       if(p.migrating){
         a.heading=angLerp(a.heading,-Math.PI/2+Math.sin(elapsed*0.3+a.phase)*0.25,dt*1.5);
         a.speed=lerp(a.speed,2.6,dt*2);
-        if(a.pos.x<-72){p.alive=false;a.root.visible=false;p.respawnT=rand(8,16);return;}
+        if(a.pos.x<-72){retirePrey(p,5,11);return;}
       }else if(p.grazeT<=0){
         p.grazeT=rand(2.5,6);
         if(Math.random()<0.6)a.heading+=rand(-1.6,1.6);
       }else a.speed=lerp(a.speed,Math.random()<0.5?0.55:0,dt*1.6);
     }
     moveActor(a,Math.sin(a.heading)*a.speed,Math.cos(a.heading)*a.speed,dt);
+    if(threat&&a.speed>2){ /* pinned on a tree: break away sideways */
+      p._stuckT=(p._stuckT||0)+dt;
+      if(p._stuckT>=1){
+        if(Math.hypot(a.pos.x-(p._sx||0),a.pos.z-(p._sz||0))<0.3)a.heading+=2.4;
+        p._stuckT=0;p._sx=a.pos.x;p._sz=a.pos.z;
+      }
+    }else{p._stuckT=0;p._sx=a.pos.x;p._sz=a.pos.z;}
     a.root.rotation.y=a.heading;
     if(p.kind==="rabbit"){
       a.phase+=dt*(3+a.speed*1.9);
@@ -2285,13 +2316,14 @@ function nextSeason(){
   G.season=(G.season+1)%4;G.seasonT=0;G.seasonsSeen++;
   G.litterDone=false;G.mateCooldown=0;
   G.starveWarned=false;G.packHungryWarned=false;
-  ENV.weather="clear";ENV.weatherT=0;G.weatherT=rand(10,22);
+  ENV.weather="clear";ENV.weatherT=0;G.weatherT=rand(7,15);
   showSeasonTitle();
   if(G.stage>=4)showEventMono(["seasonSpring","seasonSummer","seasonAutumn","seasonWinter"][G.season]);
   if(G.season===1||G.season===0)chime();
   updateStageChip();refreshObjective();
 }
 function startLifePhase(){
+  if(!G.lifeStarted)G.seasonT=0; /* a full first winter of free hunting */
   G.stage=4;G.lifeStarted=true;G.howlCine=0;
   if(G.pendingChapter>=0){applyChapter(G.pendingChapter);G.pendingChapter=-1;}
   showEventMono("lifeContinues");
@@ -2329,6 +2361,13 @@ function cricket(){
 
 /* ----- the life clock ----- */
 function updateLife(dt){
+  if(G.stage<4){ /* scripted intro: hold the winter dusk and the life clock,
+       so the first hunt is never rushed by a season change and no uncatchable
+       pool prey wanders through the tutorial. Autosave still runs. */
+    G.saveT-=dt;
+    if(G.saveT<=0){G.saveT=5;saveGame();}
+    return;
+  }
   G.age+=dt/YEAR_LEN;
   G.seasonT+=dt;
   if(G.seasonT>=SEASON_LEN)nextSeason();
@@ -2352,13 +2391,13 @@ function updateLife(dt){
   });
   /* starvation */
   if(G.belly<=0&&!player.dead){
-    player.hp-=dt*1.7;
+    player.hp-=dt*2.55; /* per-season starvation pressure unchanged */
     if(!G.starveWarned){G.starveWarned=true;showEventMono("starving");}
     if(player.hp<=0){player.hp=0;dieActor(player,"starve");}
   }
   /* pack hunger when the belly is empty, worst in winter */
   if(G.belly<22&&familyAliveCount()>0){
-    var drain=dt*(G.season===3?0.6:0.32);
+    var drain=dt*(G.season===3?0.9:0.48);
     family.slice().forEach(function(w){
       if(w.dead)return;
       w.hp-=drain;
@@ -2384,7 +2423,7 @@ function updateLife(dt){
     G.territory=true;showEventMono("territory");chime();refreshObjective();
   }
   /* spring litter */
-  if(G.season===0&&!G.litterDone&&G.seasonT>5&&G.mateBonded&&G.mate&&!G.mate.dead&&
+  if(G.season===0&&!G.litterDone&&G.seasonT>3.5&&G.mateBonded&&G.mate&&!G.mate.dead&&
      G.territory&&G.age>=2.6&&G.age<11){
     G.litterDone=true;birthLitter();
   }
@@ -2414,16 +2453,16 @@ function updateLife(dt){
   if(ENV.weather!=="clear"){
     ENV.weatherT-=dt;
     if(ENV.weather==="rain"&&Math.random()<dt*3)noiseBurst(0.5,1900,0.035,"highpass");
-    if(ENV.weatherT<=0){ENV.weather="clear";G.weatherT=rand(16,30);}
+    if(ENV.weatherT<=0){ENV.weather="clear";G.weatherT=rand(11,20);}
   }else{
     G.weatherT-=dt;
     if(G.weatherT<=0){
-      G.weatherT=rand(18,34);
+      G.weatherT=rand(12,23);
       if(G.season===1&&Math.random()<0.75){
-        ENV.weather="rain";ENV.weatherT=rand(10,16);showEventMono("rain");
+        ENV.weather="rain";ENV.weatherT=rand(7,11);showEventMono("rain");
         noiseBurst(1.6,240,0.1);
       }else if(G.season===3&&Math.random()<0.7){
-        ENV.weather="blizzard";ENV.weatherT=rand(11,17);showEventMono("blizzard");
+        ENV.weather="blizzard";ENV.weatherT=rand(7,11);showEventMono("blizzard");
       }else if(G.season===2&&Math.random()<0.4){
         showEventMono("humanPresence");
       }
@@ -2455,7 +2494,7 @@ function updateLife(dt){
 function saveGame(){
   if(!G.started||G.ended||player.dead)return;
   try{
-    var data={v:1,lang:LANG,age:G.age,season:G.season,seasonT:G.seasonT,
+    var data={v:2,lang:LANG,age:G.age,season:G.season,seasonT:G.seasonT,
       seasonsSeen:G.seasonsSeen,chapter:G.chapter,stage:G.stage,
       belly:G.belly,hp:player.hp,x:player.pos.x,z:player.pos.z,heading:player.heading,
       time:G.time,dist:G.dist,prey:G.prey,howls:G.howls,
@@ -2477,13 +2516,16 @@ function loadSaveData(){
     var raw=localStorage.getItem(SAVE_KEY);
     if(!raw)return null;
     var d=JSON.parse(raw);
-    return(d&&d.v===1&&typeof d.age==="number")?d:null;
+    return(d&&(d.v===1||d.v===2)&&typeof d.age==="number")?d:null;
   }catch(e){return null;}
 }
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 function applySave(d){
   LANG=d.lang==="en"?"en":"ja";
-  G.age=d.age;G.season=d.season;G.seasonT=d.seasonT;G.seasonsSeen=d.seasonsSeen||1;
+  G.age=d.age;G.season=d.season;
+  /* v1 saves used 45s seasons: keep the same fraction of the season */
+  G.seasonT=clamp((d.v===1?(d.seasonT||0)*(SEASON_LEN/45):(d.seasonT||0)),0,SEASON_LEN-0.01);
+  G.seasonsSeen=d.seasonsSeen||1;
   G.chapter=d.chapter;G.stage=d.stage>=4?4:d.stage;G.lifeStarted=G.stage>=4;
   G.belly=d.belly;G.time=d.time||0;G.dist=d.dist||0;G.prey=d.prey||0;G.howls=d.howls||0;
   G.raidsFaced=d.raidsFaced||0;G.raidsRepelled=d.raidsRepelled||0;
@@ -2525,7 +2567,8 @@ function applySave(d){
     pup.pos.set(pd.x,groundH(pd.x,pd.z),pd.z);
     family.push(pup);
   });
-  if(G.stage===1){rabbit.root.visible=true;rabbit.alive=true;G.rabbitSpawned=true;}
+  if(G.stage===1){G.huntT=0;G.rabbitMisses=0;G.rabbitHintShown=false;resetFirstRabbit();}
+  else{rabbit.alive=false;rabbit.root.visible=false;}
   if(G.stage===2)G.duskTarget=1;
   /* snap the season palette so a resumed winter is not green */
   ENV.cur=null;
@@ -2888,12 +2931,17 @@ window.__wolfDebug={
     return this.state();
   },
   killPlayer:function(cause){dieActor(player,cause||"old");},
+  startHunt:function(){if(!G.started)startGame();toHuntStage();return this.state();},
+  loseRabbit:function(){rabbit.alive=false;rabbit.root.visible=false;return this.state();},
+  scatterPrey:function(){preyPool.forEach(function(p,i){
+    if(p.alive){p.actor.pos.x=-70+i*3;p.actor.pos.z=38;p.boost=0;p.hp=p.maxHp;}
+  });return this.state();},
   tick:function(sec){ /* advance game time in fixed steps (tests/balancing) */
     var step=0.1,n=Math.min(6000,Math.round(sec/step));
     for(var i=0;i<n;i++){
       if(G.ended)break;
       G.time+=step;
-      G.belly=clamp(G.belly-step*bellyDrain(G.season,G.age,false),0,100);
+      G.belly=clamp(G.belly-step*bellyDrain(G.season,G.age,false),G.stage<4?18:0,100);
       if(!player.dead)updateLife(step);
       if(G.raid)updateRaid(step);
       if(G.deathT>0){G.deathT-=step;if(G.deathT<=0&&!G.ended)showEnd();}
@@ -2917,7 +2965,13 @@ window.__wolfDebug={
         .map(function(pp){return pp.kind;}).join(","),
       preyDetail:preyPool.map(function(pp){return pp.kind+(pp.alive?"*":"")+
         "("+Math.round(pp.respawnT*10)/10+")";}).join(" "),
-      weather:ENV.weather,
+      weather:ENV.weather,seasonLen:SEASON_LEN,yearLen:YEAR_LEN,
+      rabbit:{alive:rabbit.alive,caught:rabbit.caught,visible:rabbit.root.visible,
+        x:Math.round(rabbit.pos.x*10)/10,z:Math.round(rabbit.pos.z*10)/10,
+        dist:Math.round(Math.hypot(rabbit.pos.x-player.pos.x,rabbit.pos.z-player.pos.z)*10)/10,
+        tired:Math.round((rabbit.tired||0)*100)/100,misses:G.rabbitMisses,
+        huntT:Math.round(G.huntT*10)/10},
+      huntTarget:G.huntTarget?G.huntTarget.kind:null,
       raid:G.raid?{type:G.raid.type,state:G.raid.state}:null,
       nextRaidIn:Math.round(G.nextRaidIn),raidsFaced:G.raidsFaced,
       raidsRepelled:G.raidsRepelled,ended:G.ended,cause:G.cause,
@@ -2995,7 +3049,7 @@ function doHowl(){
   player.howlT=3.6;player.howlDur=3.6;G.howls++;
   howlSound(392,3.4,0.16,0);
   if(G.stage===2&&G.howlCine===0){
-    G.howlCine=4.6;
+    G.howlCine=3.6;
     family.forEach(function(w,i){
       if(w.dead)return; /* the dead do not answer */
       w.howlT=3.8;w.howlDur=3.8;
@@ -3129,7 +3183,7 @@ var NIGHT={fog:new THREE.Color(0x2c3a5e),hemiSky:new THREE.Color(0x46598c),
 var _tmpC=new THREE.Color();
 function applyDusk(d,dt){
   var target=SEASON_PALETTES[G.season==null?3:G.season],cur=ENV.cur;
-  var k=dt?clamp(dt*0.22,0,1):1; /* seasons melt into each other over ~8s */
+  var k=dt?clamp(dt*0.33,0,1):1; /* seasons melt into each other over ~5s */
   Object.keys(target).forEach(function(key){
     if(cur[key]&&cur[key].isColor){_tmpC.setHex(target[key]);cur[key].lerp(_tmpC,k);}
     else cur[key]=lerp(cur[key],target[key],k);
@@ -3228,17 +3282,45 @@ function updatePrints(w,dt){
 }
 
 /* ================= stage logic ================= */
+function resetFirstRabbit(x,z){
+  rabbit.caught=false;rabbit.alive=true;rabbit.boost=0;rabbit.tired=0;rabbit.speed=0;
+  rabbit.body.rotation.set(0,0,0);
+  rabbit.pos.set(x==null?8:x,0,z==null?-52:z);
+  rabbit.pos.y=groundH(rabbit.pos.x,rabbit.pos.z);
+  rabbit.heading=-2.2;rabbit.root.visible=true;
+  G.rabbitSpawned=true;G.rabbitLostT=0;
+  rabbit._stuckT=0;rabbit._sx=rabbit.pos.x;rabbit._sz=rabbit.pos.z;
+}
+function respawnFirstRabbit(silent){ /* the first hunt can never soft-lock:
+     a fresh rabbit always appears toward the clearing, partly tired */
+  var dx=0-player.pos.x,dz=-48-player.pos.z,d=Math.hypot(dx,dz)||1,px,pz;
+  if(d>20){px=player.pos.x+dx/d*16;pz=player.pos.z+dz/d*16;}
+  else{px=8;pz=-52;
+    if(Math.hypot(px-player.pos.x,pz-player.pos.z)<9){px=-8;pz=-54;}}
+  resetFirstRabbit(clamp(px,-34,20),clamp(pz,-68,-34));
+  rabbit.tired=0.25;
+  if(!silent)showEventMono("rabbitAgain");
+  refreshObjective();
+}
+function onFirstRabbitMiss(){
+  G.rabbitMisses++;
+  rabbit.tired=clamp((rabbit.tired||0)+0.38,0,1);
+  rabbit.boost=1.1;
+  G.rabbitHintShown=true;
+  noiseBurst(0.15,1200,0.05,"highpass");
+  if(G.rabbitMisses<=2&&!G.raid)showEventMono("rabbitMissed");
+  refreshObjective();
+}
 function toHuntStage(){
-  G.stage=1;G.rabbitSpawned=true;
-  rabbit.root.visible=true;rabbit.alive=true;
-  rabbit.pos.set(8,0,-52);rabbit.heading=-2.2;
+  G.stage=1;G.huntT=0;G.rabbitMisses=0;G.rabbitHintShown=false;
+  resetFirstRabbit();
   refreshObjective();
   if(mother.dead)showEventMono("soloHunt");else showMono(2,0);
   chime();
 }
 function catchRabbit(){
   rabbit.caught=true;rabbit.alive=false;rabbit.speed=0;
-  G.prey++;G.belly=clamp(G.belly+32,0,100);G.eatT=2.6;
+  G.prey++;G.belly=clamp(G.belly+32,0,100);G.eatT=2.0;
   player.hp=Math.min(player.maxHp,player.hp+30); /* a meal mends wounds */
   family.forEach(function(w){if(!w.dead)w.hp=Math.min(w.maxHp,w.hp+18);});
   showMono(3,0);chime();noiseBurst(0.2,700,0.08);
@@ -3303,9 +3385,11 @@ function frame(){
     /* monologue auto-advance */
     if(G.started&&!G.ended){
       G.time+=dt;G.monoTimer+=dt;
-      if(G.monoTimer>5.2)advanceMono();
+      if(G.monoTimer>4.0)advanceMono();
+      /* the intro never starves the pup into the slow, unwinnable chase */
       G.belly=clamp(G.belly-dt*bellyDrain(G.season,G.age,
-        input.run||input.runToggle||keys.ShiftLeft||keys.ShiftRight),0,100);
+        input.run||input.runToggle||keys.ShiftLeft||keys.ShiftRight),
+        G.stage<4?18:0,100);
       if(G.eatT>0&&G.stage>=4)G.eatT-=dt;
       $("bellyFill").style.width=G.belly+"%";
       $("bellyVal").textContent=Math.round(G.belly);
@@ -3381,13 +3465,16 @@ function frame(){
           damagePrey(bestPrey,22+ageScale(G.age)*15);
         }
       }
-      if(G.stage===1&&rabbit.alive&&!player.pounceChecked&&pk>0.45){
-        player.pounceChecked=true;
+      if(G.stage===1&&rabbit.alive&&pk>0.2){
+        /* checked on every frame of the leap, not one landing frame */
         var rd=Math.hypot(rabbit.pos.x-player.pos.x,rabbit.pos.z-player.pos.z);
-        if(rd<2.5)catchRabbit();
-        else if(rd<6){rabbit.boost=1.6;noiseBurst(0.15,1200,0.05,"highpass");}
+        if(rd<2.7){player.pounceChecked=true;catchRabbit();}
       }
-      if(player.pounceT<=0){playerVel.x*=0.3;playerVel.z*=0.3;noiseBurst(0.12,420,0.05);}
+      if(player.pounceT<=0){playerVel.x*=0.3;playerVel.z*=0.3;noiseBurst(0.12,420,0.05);
+        if(G.stage===1&&rabbit.alive&&
+           Math.hypot(rabbit.pos.x-player.pos.x,rabbit.pos.z-player.pos.z)<7)
+          onFirstRabbitMiss();
+      }
     }else{
       moveActor(player,playerVel.x+slip.vx,playerVel.z+slip.vz,dt);
       player.speed=Math.hypot(playerVel.x+slip.vx,playerVel.z+slip.vz);
@@ -3414,7 +3501,7 @@ function frame(){
         if(G.motherWp>0&&G.motherWp<motherPath.length){
           if(pd<19){
             var wp=motherPath[G.motherWp];
-            var d=steerTo(mother,wp[0],wp[1],2.75,dt,2.4);
+            var d=steerTo(mother,wp[0],wp[1],3.5,dt,2.4);
             if(d<2.2){G.motherWp++;if(G.motherWp===2)showMono(1,0);}
           }else mother.speed=lerp(mother.speed,0,dt*4);
         }
@@ -3485,25 +3572,58 @@ function frame(){
       w.root.rotation.y=w.heading;
     });
 
-    /* ----- rabbit AI ----- */
+    /* ----- rabbit AI (first hunt: contained, tiring, watchdogged) ----- */
+    if(G.started&&G.stage===1&&!rabbit.caught&&!player.dead){
+      G.huntT+=dt;
+      var rdist0=Math.hypot(rabbit.pos.x-player.pos.x,rabbit.pos.z-player.pos.z);
+      var rabbitInvalid=!rabbit.alive||!rabbit.root.visible||
+        rabbit.pos.x>27||rabbit.pos.x<-60||rabbit.pos.z<-78||rabbit.pos.z>40;
+      if(rabbitInvalid){
+        /* escaped over the cliff / lost / hidden: a new rabbit appears */
+        respawnFirstRabbit(!!(G.raid&&G.raid.state!=="down"));
+      }else if(rdist0>58){
+        G.rabbitLostT+=dt;
+        if(G.rabbitLostT>3)respawnFirstRabbit(!!(G.raid&&G.raid.state!=="down"));
+      }else G.rabbitLostT=0;
+      if(G.huntT>14&&!G.rabbitHintShown&&rdist0>4.5&&!G.raid){
+        G.rabbitHintShown=true;showEventMono("rabbitMissed");
+      }
+    }
     if(rabbit.root.visible){
       if(rabbit.alive&&G.stage===1){
         var rdx=rabbit.pos.x-player.pos.x,rdz=rabbit.pos.z-player.pos.z;
         var rdist=Math.hypot(rdx,rdz);
         rabbit.boost=Math.max(0,(rabbit.boost||0)-dt);
+        var cx=0-rabbit.pos.x,cz=-48-rabbit.pos.z,cdist=Math.hypot(cx,cz);
         if(rdist<14){
+          rabbit.tired=clamp((rabbit.tired||0)+dt*0.022,0,1); /* long chase tires it */
           var fleeH=Math.atan2(rdx,rdz)+Math.sin(elapsed*2.7)*0.55;
-          /* steer back toward clearing */
-          var cx=0-rabbit.pos.x,cz=-48-rabbit.pos.z;
-          if(Math.hypot(cx,cz)>24)fleeH=angLerp(fleeH,Math.atan2(cx,cz),0.65);
+          /* steer back toward the clearing, harder the farther it strays,
+             and never east over the cliff */
+          if(cdist>16)fleeH=angLerp(fleeH,Math.atan2(cx,cz),
+            clamp((cdist-16)/14,0,0.85));
+          if(rabbit.pos.x>18)fleeH=angLerp(fleeH,-Math.PI/2,
+            clamp((rabbit.pos.x-18)/8,0,0.9));
           rabbit.heading=angLerp(rabbit.heading,fleeH,clamp(dt*5,0,1));
-          rabbit.speed=lerp(rabbit.speed,5.1+(rabbit.boost>0?2.2:0),dt*3.5);
+          rabbit.speed=lerp(rabbit.speed,
+            firstRabbitSpeed(rabbit.tired,rabbit.boost),dt*3.5);
         }else{
-          if(Math.random()<dt*0.25)rabbit.heading+=rand(-1.4,1.4);
+          rabbit.tired=clamp((rabbit.tired||0)-dt*0.01,0,1);
+          if(cdist>22)rabbit.heading=angLerp(rabbit.heading,
+            Math.atan2(cx,cz),clamp(dt*2,0,1));
+          else if(Math.random()<dt*0.25)rabbit.heading+=rand(-1.4,1.4);
           rabbit.speed=lerp(rabbit.speed,0.7,dt*2);
         }
         rabbit.phase+=dt*(3+rabbit.speed*1.9);
         moveActor(rabbit,Math.sin(rabbit.heading)*rabbit.speed,Math.cos(rabbit.heading)*rabbit.speed,dt);
+        if(rabbit.speed>2){ /* pinned on a tree: break away sideways */
+          rabbit._stuckT=(rabbit._stuckT||0)+dt;
+          if(rabbit._stuckT>=1){
+            if(Math.hypot(rabbit.pos.x-(rabbit._sx||0),
+                          rabbit.pos.z-(rabbit._sz||0))<0.3)rabbit.heading+=2.4;
+            rabbit._stuckT=0;rabbit._sx=rabbit.pos.x;rabbit._sz=rabbit.pos.z;
+          }
+        }else{rabbit._stuckT=0;rabbit._sx=rabbit.pos.x;rabbit._sz=rabbit.pos.z;}
         var hop=Math.abs(Math.sin(rabbit.phase))*(0.12+rabbit.speed*0.055);
         rabbit.pos.y=groundH(rabbit.pos.x,rabbit.pos.z)+hop;
         rabbit.body.rotation.x=Math.sin(rabbit.phase)*0.22*clamp(rabbit.speed/4,0,1);
