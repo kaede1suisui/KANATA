@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ページが見つかりません | 鍵守カナタ ―鈴と封印の扉―</title>
-<link rel="icon" type="image/png" href="favicon.png" />
+<title>ページが見つかりません | ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生</title>
+<link rel="icon" type="image/png" href="/favicon.png" />
 <style>
   body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;
        margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
@@ -13,7 +13,8 @@
   .bell{font-size:56px;}
   h1{font-size:26px;margin:16px 0 8px;}
   p{line-height:1.9;color:#cfe3f5;}
-  a.btn{display:inline-block;margin-top:20px;padding:14px 36px;border-radius:12px;
+  .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px;}
+  a.btn{display:inline-block;padding:14px 28px;border-radius:12px;
         background:linear-gradient(180deg,#ffe9a8,#e3b341);color:#231600;
         font-weight:700;text-decoration:none;border:3px solid #8a5a00;}
 </style>
@@ -23,9 +24,14 @@
   <div class="bell">🔔</div>
   <h1>この扉は、まだ封印されています</h1>
   <p>お探しのページは見つかりませんでした（404）。<br>
-  スズ「こっちだよ！ 里への道はあっち！」</p>
+  スズ「こっちだよ！ 里への道はあっち！」<br>
+  月明かりの森へは、下のボタンからどうぞ。</p>
   <p>This door is still sealed. The page you are looking for was not found.</p>
-  <a class="btn" href="./">ゲームのトップへ戻る / Back to the game</a>
+  <div class="btns">
+    <a class="btn" href="/">作品一覧へ / Top</a>
+    <a class="btn" href="/kanata/">🔔 鍵守カナタ</a>
+    <a class="btn" href="/wolf/">🐺 狼の一生</a>
+  </div>
 </div>
 </body>
 </html>
