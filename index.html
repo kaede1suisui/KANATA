@@ -226,6 +226,26 @@
   .msgmeasure{visibility:hidden; pointer-events:none; z-index:0;}
   .suzubar{display:none; pointer-events:none;}
   .suzubar.show{display:block;}
+  /* Trial bell choice: same bottom translucent bar, with two
+     thumb-sized buttons; play keeps running behind it. */
+  .trialbar{display:none; z-index:8;}
+  .trialbar.show{display:block;}
+  .trial-btns{display:inline-flex; gap:8px; margin:4px 0 2px 10px; vertical-align:middle; flex-wrap:wrap;}
+  .trial-btns button{
+    min-height:42px; padding:6px 18px; cursor:pointer; font-family:inherit;
+    font-size:15px; font-weight:700; border-radius:999px;
+  }
+  #trialAcceptBtn{color:#231600; background:linear-gradient(180deg,#ffe9a8,#e3b341); border:2px solid #8a5a00;}
+  #trialDeclineBtn{color:#e8f1fa; background:rgba(8,12,22,.55); border:1.5px solid rgba(190,210,232,.65);}
+  .trial-btns button:active{transform:translateY(1px);}
+  .trial-chip{
+    position:absolute; top:46px; left:0;
+    color:#ffe9a8; border-color:rgba(227,179,65,.9); font-size:13px; font-weight:700; white-space:nowrap;
+  }
+  .trial-chip:not([hidden]) ~ .combo-chip{top:88px;}
+  .trial-chip[hidden]{display:none;}
+  .weapon-chip.bell-charge{border-color:#ffe9a8; box-shadow:0 0 12px rgba(255,217,122,.9);}
+  .status-trial-cancel{margin-top:8px;}
   .card .cast{color:#ffd97a; font-size:15px; margin:-6px 0 14px; line-height:1.6;}
   .bossbar{
     position:absolute; top:54px; left:50%; transform:translateX(-50%); width:min(480px,56%);
@@ -582,8 +602,14 @@
   .akazu-result-grid .v{color:#ffe9a8; font-size:19px; line-height:1.2; overflow-wrap:anywhere;}
   .akazu-result-grid .cell.main .v{font-size:30px;}
   .akazu-result-grid .k{color:#9fb4c9; font-size:11px; margin-top:2px;}
-  .akazu-title-line{color:#fff7e0; font-size:17px; font-weight:700; margin:2px 0 10px;}
+  .akazu-title-line{color:#fff7e0; font-size:17px; font-weight:700; margin:2px 0 6px;}
   .akazu-title-line b{color:#f2c94c;}
+  .akazu-nearmiss{color:#ffe9a8; font-size:22px; font-weight:800; line-height:1.35; margin:0 0 10px; overflow-wrap:anywhere;}
+  .akazu-nearmiss:empty{display:none;}
+  .akazu-nearmiss.emphasis{color:#f2c94c; text-shadow:0 0 14px rgba(242,201,76,.55); animation:akazuNearPulse .85s ease-in-out 3;}
+  @keyframes akazuNearPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+  @media (prefers-reduced-motion: reduce){ .akazu-nearmiss.emphasis{animation:none;} }
+  @media (max-width:640px){ .akazu-nearmiss{font-size:18px;} }
   .akazu-buttons{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
   .akazu-buttons button{
     min-height:44px; padding:8px 16px; cursor:pointer; font-family:inherit;
@@ -614,7 +640,8 @@
     .akazu-keybtn .akazu-keyicon svg{width:24px; height:24px;}
     .akazu-keybtn .akazu-keynum{display:none;}
     .akazu-speech{font-size:12.5px; line-height:1.38; padding:5px 9px; bottom:66px;}
-    .akazu-result{bottom:14px; padding:10px 10px 8px; max-height:calc(100% - 86px);}
+    .akazu-result{bottom:8px; padding:8px 10px 6px; max-height:calc(100% - 62px);}
+    .akazu-nearmiss{font-size:16.5px; margin-bottom:6px; line-height:1.3;}
     .akazu-result h2{font-size:23px;}
     .akazu-prize{font-size:13px; margin-bottom:5px;}
     .akazu-result-grid{gap:5px; margin:5px 0 7px;}
@@ -695,6 +722,7 @@
       <div class="hud-pill weapon-chip" id="weaponChip" data-weapon="sword" role="img" aria-label="武器 旅人の剣"><span id="weaponIcon"></span><span class="weapon-toast" id="weaponToast"></span><span class="rune-dot" id="runeDot" hidden></span></div>
       <div class="hud-pill shard-chip" id="shardChip" aria-label="シャード 0"><span class="shard-mark">◆</span><b id="shards">0</b></div>
       <div class="hud-pill points-chip" id="pointsChip" aria-label="ルーンポイント 0" hidden><span class="points-mark">✦</span><b id="points">0</b></div>
+      <div class="hud-pill trial-chip" id="trialChip" hidden><span aria-hidden="true">♪</span><b id="trialChipText"></b></div>
       <div class="hud-pill combo-chip" id="combo"></div>
     </div>
     <button class="status-btn" id="statusBtn" type="button" aria-haspopup="dialog">ステータス</button>
@@ -702,6 +730,7 @@
     <div class="moviebar bottom"></div>
     <div class="tutguide msgbar" id="tutGuide"><span class="tuthead" id="tutHead"></span><span id="tutText"></span></div>
     <div class="suzubar msgbar" id="suzuBar" aria-live="polite"><span class="speaker" id="suzuBarName">スズ</span><span id="suzuBarText"></span></div>
+    <div class="trialbar msgbar" id="trialBar" role="dialog" aria-label="試練の鈴"><span class="speaker label" id="trialBarLabel">試練の鈴</span><span id="trialBarText"></span><span class="trial-btns"><button id="trialAcceptBtn" type="button">受ける</button><button id="trialDeclineBtn" type="button">やめる</button></span></div>
     <div class="bossbar" id="bossbar">
       <div class="name px" id="bossName">鉄壁の守護者 ゴーレム</div>
       <div class="track"><div class="fill" id="bossfill"></div></div>
@@ -737,6 +766,7 @@
           <div class="cell"><div class="v px" id="akazuResultReward">+0pt</div><div class="k" id="akazuResultRewardLabel">ルーンポイント</div></div>
         </div>
         <div class="akazu-title-line" id="akazuResultTitleLine"></div>
+        <div class="akazu-nearmiss" id="akazuNearMiss" aria-live="polite"></div>
         <div class="akazu-buttons">
           <button class="akazu-retry" id="akazuRetry" type="button">もう一度挑戦</button>
           <button class="akazu-share" id="akazuShare" type="button">Xで共有</button>
@@ -841,6 +871,8 @@
       <div class="cell"><div class="v px" id="statusPoints">0</div><div class="k" id="statusPointsLabel">ルーンポイント</div></div>
     </div>
     <div class="status-town" id="statusTown"></div>
+    <div class="status-town" id="statusTrial"></div>
+    <button class="hbtn status-trial-cancel" id="statusTrialCancel" type="button" hidden>試練を解く</button>
     <div class="status-section">
       <div class="status-label" id="weaponLabel">武器</div>
       <div class="weapon-rows" id="statusWeapons"></div>
@@ -907,6 +939,7 @@
     </div>
     <div class="runelist" id="stRunes"></div>
     <div class="runelist" id="clearPoints" style="color:#ffe9a8;"></div>
+    <div class="runelist" id="clearTrial" style="color:#f2c94c; font-weight:700;"></div>
     <button class="bigbtn px" id="nextBtn" type="button">次のステージへ</button>
     <button class="subbtn" id="againBtn" type="button">もう一度潜る</button>
     <button class="subbtn" id="clearVillageBtn" type="button">里へ帰る</button>
@@ -965,7 +998,7 @@ ja:{
   startBtn:"冒険をはじめる",
   footText:"必須の道具は必ず手に入ります。ランダムなルーンは近道と隠し宝箱のために。",
   helpTitle:"操作とコツ",
-  helpControls:"移動 <kbd>WASD</kbd> / <kbd>矢印</kbd> / スティック<br>攻撃 <kbd>J</kbd> / <kbd>Z</kbd>　ダッシュ/影渡り <kbd>K</kbd> / <kbd>X</kbd><br>武器切替 <kbd>Q</kbd> / <kbd>1</kbd>〜<kbd>4</kbd>　ルーン切替 <kbd>F</kbd><br>調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br>スズに聞く <kbd>T</kbd> / 「スズに聞く」ボタン / スズをタップ（繰り返し聞くと具体的に教えてくれる）<br>ステータス <kbd>I</kbd> / <kbd>Tab</kbd> / 右上の「ステータス」ボタン（開いている間は一時停止。武器名・シャード・タイマー・BGM/効果音・言語はここ）<br><br>・目的表示の「トピック」は、今何についての目的かを示す。<br>・盾持ちは正面からの剣が効かない。磁力ハンマーで盾を剥がそう。<br>・凍結ルーンや凍結の弓で水面を凍らせて渡れる。氷は時間で溶ける。<br>・影渡りの短剣を装備してダッシュすると、向いた方向へ影渡りして格子をすり抜ける（壁は抜けられない）。<br>・格子看守は正面が硬く背後が弱点。影渡りで背後に回って短剣で刺そう。<br>・燭台の灯りを消すと光の壁が影になって渡れる。<br>・里の広場の屋台『開かずの小箱』は30秒のスコアアタック。箱の紋と同じ鍵を下の3本から選んでドラッグで押し込み、何個開けられるか競う。金色の鈴箱は+3秒、間違った鍵や弾かれミスは-1秒。キーボードでは1/2/3で鍵選択、矢印キーで移動、Q・Eで角度、Space長押しで押し込む。",
+  helpControls:"移動 <kbd>WASD</kbd> / <kbd>矢印</kbd> / スティック<br>攻撃 <kbd>J</kbd> / <kbd>Z</kbd>　ダッシュ/影渡り <kbd>K</kbd> / <kbd>X</kbd><br>武器切替 <kbd>Q</kbd> / <kbd>1</kbd>〜<kbd>4</kbd>　ルーン切替 <kbd>F</kbd><br>調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br>スズに聞く <kbd>T</kbd> / 「スズに聞く」ボタン / スズをタップ（繰り返し聞くと具体的に教えてくれる）<br>ステータス <kbd>I</kbd> / <kbd>Tab</kbd> / 右上の「ステータス」ボタン（開いている間は一時停止。武器名・シャード・タイマー・BGM/効果音・言語はここ）<br><br>・目的表示の「トピック」は、今何についての目的かを示す。<br>・盾持ちは正面からの剣が効かない。磁力ハンマーで盾を剥がそう。<br>・凍結ルーンや凍結の弓で水面を凍らせて渡れる。氷は時間で溶ける。<br>・影渡りの短剣を装備してダッシュすると、向いた方向へ影渡りして格子をすり抜ける（壁は抜けられない）。<br>・格子看守は正面が硬く背後が弱点。影渡りで背後に回って短剣で刺そう。<br>・燭台の灯りを消すと光の壁が影になって渡れる。<br>・里の広場の屋台『開かずの小箱』は30秒のスコアアタック。箱の紋と同じ鍵を下の3本から選んでドラッグで押し込み、何個開けられるか競う。金色の鈴箱は+3秒、間違った鍵や弾かれミスは-1秒。キーボードでは1/2/3で鍵選択、矢印キーで移動、Q・Eで角度、Space長押しで押し込む。<br>・里の祠のそばとダンジョン入口の「試練の鈴」を鳴らすと、その周回だけ任意の試練を受けられる（いつでも解除可能）。",
   helpClose:"もどる",
   deathTitle:"力尽きた…",
   deathLead:"スズ「大丈夫、鈴はまだ鳴ってるよ！」武器とルーンはそのままに、この部屋の入口から再挑戦できます。",
@@ -1354,6 +1387,43 @@ ja:{
   akazuTimeupGood:"ミオ「終了！{count}個…すごい腕前だね！」",
   akazuPopupPlus3:"+3秒", akazuPopupMinus1:"-1秒", akazuPopupCombo:"{combo}コンボ！",
   akazuRewardSub:"祭りの屋台『開かずの小箱』の景品",
+  bellDodge:"鈴鳴り回避！", bellCharge:"次の攻撃が強化！",
+  bubbleBellHint:"敵の攻撃が当たる直前にダッシュすると、鈴が鳴るかも…？",
+  bubbleBellDodge2:"すごい、連続で鈴が鳴ったよ！その調子♪",
+  bubbleBellDodge3:"神業だよ、カナタ！鈴が歌ってる♪",
+  trialBellName:"試練の鈴", promptTrialBell:"E：試練の鈴を鳴らす",
+  promptTrialBellActive:"E：試練の鈴（試練中）",
+  trial_dmg_name:"痛みの試練",
+  trial_dmg_desc:"被弾ダメージ+半ハート／シャード・ルーンポイント1.5倍",
+  trial_noheal_name:"渇きの試練",
+  trial_noheal_desc:"回復アイテムが出ない／宝箱の中身が豪華になる",
+  trial_speed_name:"疾風の試練",
+  trial_speed_desc:"敵の速度アップ／クリア時に追加ルーン確定",
+  trialOffer:"{name} ― {desc}。この周回だけ受ける？",
+  trialActiveOffer:"{name}の試練中 ― {desc}。試練を解く？",
+  trialPendingOffer:"次の周回は{name}の予定 ― {desc}。試練を解く？",
+  trialAccept:"受ける", trialDecline:"やめる",
+  trialCancel:"試練を解く", trialKeep:"このまま",
+  trialAccepted:"試練を受けた！", trialCancelled:"試練を解いた",
+  trialCancelledSub:"いつでもまた鈴を鳴らせるよ",
+  trialChip:"試練：{name}", trialPendingChip:"次の試練：{name}",
+  statusTrialNone:"試練：なし（里の祠かダンジョン入口の鈴で受けられる）",
+  statusTrialActive:"試練中：{name} ― {desc}",
+  statusTrialPending:"次の周回の試練：{name} ― {desc}",
+  trialClearLine:"♪ 試練達成！「{name}」を越えて帰った",
+  trialBoardRecord:"・試練達成 {count}回（最後は「{name}」）✓",
+  trialBoardHint:"・試練の鈴は里の祠とダンジョン入口にある。任意の賭けだ",
+  npcGohTrial:"ゴウ「試練を越えて帰ったか。掲示板の記録、見たぞ。無理はするなよ」",
+  npcTowaTrial:"トワ「試練を幾度も越えるとは…鈴の音が、里に誇りを運んでおる」",
+  akazuNextTitle:"次の称号「{title}」まであと{need}個！",
+  akazuNextTitleOne:"あと1個で称号「{title}」だった…！",
+  akazuBestNear:"ベストまであと{need}個！",
+  akazuBestTie:"ベスト記録タイ！",
+  akazuTopTitle:"最高称号に到達！",
+  akazuLastChance:"ミオ「ラストチャンス！金色の鈴箱が出やすいよ！」",
+  akazuPopupLastChance:"ラストチャンス！",
+  akazuRegretTitle:"あと1個で称号「{title}」だった…",
+  akazuRegretBest:"ベストまであと1個だった…",
   akazuShareText:"30秒で小箱を{count}個開けた！最大コンボ{combo}、称号「{title}」\n『鍵守カナタ ―鈴と封印の扉―』の祭りの屋台『開かずの小箱』に挑戦中🔑\n#鍵守カナタ"
 
 
@@ -1379,7 +1449,7 @@ en:{
   startBtn:"Begin the Adventure",
   footText:"Essential tools are always within reach. Random runes are for shortcuts and hidden chests.",
   helpTitle:"Controls & Tips",
-  helpControls:"Move <kbd>WASD</kbd> / <kbd>Arrows</kbd> / stick<br>Attack <kbd>J</kbd> / <kbd>Z</kbd>　Dash / Shadowstep <kbd>K</kbd> / <kbd>X</kbd><br>Swap weapon <kbd>Q</kbd> / <kbd>1</kbd>–<kbd>4</kbd>　Swap rune <kbd>F</kbd><br>Examine / open <kbd>E</kbd>　Reset block <kbd>R</kbd><br>Ask Suzu with <kbd>T</kbd> / the Ask Suzu button / tapping Suzu (ask again for a more specific hint)<br>Status <kbd>I</kbd> / <kbd>Tab</kbd> / the Status button (pauses the game; weapon names, shards, timer, BGM/SFX and language live there)<br><br>• The Topic in the goal bar shows what the current goal is about.<br>• A shield-bearer's front is proof against your sword. Strip the shield with the Magnet Hammer.<br>• A Frost Rune or the Frost Bow freezes water into a path. Ice melts over time.<br>• With the Shadow Dagger equipped, dash to Shadowstep through grates (not walls).<br>• Lattice Wardens are armored in front and weak from behind. Shadowstep behind them and stab.<br>• Snuff a candle to turn a wall of light into passable shadow.<br>• The Unopenable Box stall in the village plaza is a 30-second score attack: pick the key matching the box emblem from the rack of three and drag it in — how many boxes can you open? Golden bell boxes give +3s; wrong keys and bounce-outs cost 1s. On keyboard: 1/2/3 picks a key, arrows move, Q/E turn, hold Space to push.",
+  helpControls:"Move <kbd>WASD</kbd> / <kbd>Arrows</kbd> / stick<br>Attack <kbd>J</kbd> / <kbd>Z</kbd>　Dash / Shadowstep <kbd>K</kbd> / <kbd>X</kbd><br>Swap weapon <kbd>Q</kbd> / <kbd>1</kbd>–<kbd>4</kbd>　Swap rune <kbd>F</kbd><br>Examine / open <kbd>E</kbd>　Reset block <kbd>R</kbd><br>Ask Suzu with <kbd>T</kbd> / the Ask Suzu button / tapping Suzu (ask again for a more specific hint)<br>Status <kbd>I</kbd> / <kbd>Tab</kbd> / the Status button (pauses the game; weapon names, shards, timer, BGM/SFX and language live there)<br><br>• The Topic in the goal bar shows what the current goal is about.<br>• A shield-bearer's front is proof against your sword. Strip the shield with the Magnet Hammer.<br>• A Frost Rune or the Frost Bow freezes water into a path. Ice melts over time.<br>• With the Shadow Dagger equipped, dash to Shadowstep through grates (not walls).<br>• Lattice Wardens are armored in front and weak from behind. Shadowstep behind them and stab.<br>• Snuff a candle to turn a wall of light into passable shadow.<br>• The Unopenable Box stall in the village plaza is a 30-second score attack: pick the key matching the box emblem from the rack of three and drag it in — how many boxes can you open? Golden bell boxes give +3s; wrong keys and bounce-outs cost 1s. On keyboard: 1/2/3 picks a key, arrows move, Q/E turn, hold Space to push.<br>• Ring the Trial Bell by the village shrine or at a dungeon entrance to take an optional trial for that run only (release it any time).",
   helpClose:"Back",
   deathTitle:"You have fallen…",
   deathLead:"Suzu: “It's okay — my bell is still ringing!” Your weapons and runes stay with you. Retry from this room's entrance.",
@@ -1768,6 +1838,43 @@ en:{
   akazuTimeupGood:"Mio: “Time up! {count} boxes… what a hand!”",
   akazuPopupPlus3:"+3s", akazuPopupMinus1:"-1s", akazuPopupCombo:"{combo} combo!",
   akazuRewardSub:"Prize from The Unopenable Box stall",
+  bellDodge:"Bell Dodge!", bellCharge:"Next attack powered up!",
+  bubbleBellHint:"Dash right before an enemy hit lands, and the bell might ring…?",
+  bubbleBellDodge2:"Wow, the bell rang again! Keep it up♪",
+  bubbleBellDodge3:"A masterstroke, Kanata! The bell is singing♪",
+  trialBellName:"Trial Bell", promptTrialBell:"E: Ring the Trial Bell",
+  promptTrialBellActive:"E: Trial Bell (trial active)",
+  trial_dmg_name:"Trial of Pain",
+  trial_dmg_desc:"Take +half a heart of damage / shards & Rune Points ×1.5",
+  trial_noheal_name:"Trial of Thirst",
+  trial_noheal_desc:"No healing drops / richer treasure chests",
+  trial_speed_name:"Trial of the Gale",
+  trial_speed_desc:"Faster enemies / a bonus rune guaranteed on clear",
+  trialOffer:"{name} — {desc}. Take it for this run only?",
+  trialActiveOffer:"Under the {name} — {desc}. Release the trial?",
+  trialPendingOffer:"Next run: {name} — {desc}. Release the trial?",
+  trialAccept:"Accept", trialDecline:"Not now",
+  trialCancel:"Release trial", trialKeep:"Keep it",
+  trialAccepted:"Trial accepted!", trialCancelled:"Trial released",
+  trialCancelledSub:"Ring the bell again any time",
+  trialChip:"Trial: {name}", trialPendingChip:"Next trial: {name}",
+  statusTrialNone:"Trial: none (ring the bell at the shrine or a dungeon entrance)",
+  statusTrialActive:"Trial active: {name} — {desc}",
+  statusTrialPending:"Next run's trial: {name} — {desc}",
+  trialClearLine:"♪ Trial complete! You overcame the {name}",
+  trialBoardRecord:"• Trials completed: {count} (latest: {name}) ✓",
+  trialBoardHint:"• The Trial Bell stands by the shrine and at dungeon entrances. A wager of your choosing.",
+  npcGohTrial:"Goh: “Back from a trial, eh? Saw the record on the board. Don't overdo it.”",
+  npcTowaTrial:"Towa: “To overcome trial after trial… the bell's ring carries pride to this village.”",
+  akazuNextTitle:"{need} more for the next title, “{title}”!",
+  akazuNextTitleOne:"One more box for the title “{title}”…!",
+  akazuBestNear:"{need} short of your best!",
+  akazuBestTie:"Tied your best!",
+  akazuTopTitle:"Top title reached!",
+  akazuLastChance:"Mio: “Last chance! Golden bell boxes come easier now!”",
+  akazuPopupLastChance:"Last chance!",
+  akazuRegretTitle:"One box short of the title “{title}”…",
+  akazuRegretBest:"One box short of my best…",
   akazuShareText:"I opened {count} boxes in 30 seconds! Max combo {combo}, title “{title}”\nTrying The Unopenable Box stall in Kanata the Keykeeper ―The Bell and the Sealed Door― 🔑\n#鍵守カナタ"
 
 
@@ -1840,6 +1947,9 @@ function applyLang(){
     if(cs) cs.textContent = t(stageNameKey());
     updateHUD(); updateObjective(); renderClearRunes();
     document.getElementById("clearLead").innerHTML=t("clearLead"+G.stage);
+    var ct=document.getElementById("clearTrial");
+    if(ct) ct.textContent = G.lastTrial
+      ? t("trialClearLine",{name:function(){ return trialName(G.lastTrial); }}) : "";
     if(G.message && G.messageKey) renderMessage();
     if(typeof renderSuzuBar==="function") renderSuzuBar();
     if(G.tutorial) renderTutGuide();
@@ -1847,6 +1957,7 @@ function applyLang(){
       renderBanner();
   }
   if(typeof renderAkazuTexts==="function") renderAkazuTexts();
+  if(typeof renderTrialBar==="function") renderTrialBar();
 }
 
 
@@ -2228,6 +2339,11 @@ function sfx(name){
       T(1568,0.5,{type:"sine",vol:0.055}); T(2349,0.34,{type:"sine",vol:0.028});
       T(2093,0.42,{type:"sine",vol:0.04,when:t0+0.13}); T(3136,0.26,{type:"sine",vol:0.02,when:t0+0.13});
       break;
+    case "bellDodge": /* 鈴鳴り回避: bright bell chime */
+      arp([88,93,100,105],0.05,"sine",0.07);
+      T(2637,0.65,{type:"sine",vol:0.05,when:t0+0.1}); T(3951,0.4,{type:"sine",vol:0.025,when:t0+0.1});
+      break;
+    case "shock":  N(0.22,{vol:0.1,freq:1200,slideFreq:160,filterType:"lowpass"}); T(160,0.22,{type:"sine",vol:0.11,slide:52}); break;
     case "keyClick": T(2637,0.07,{type:"square",vol:0.045}); T(3520,0.05,{type:"square",vol:0.03,when:t0+0.025}); N(0.035,{vol:0.035,freq:5200,filterType:"highpass"}); break;
     case "keyBounce": T(2093,0.12,{type:"square",vol:0.055,slide:1047}); T(1568,0.16,{type:"triangle",vol:0.06,slide:659,when:t0+0.04}); N(0.07,{vol:0.05,freq:4200,filterType:"highpass"}); break;
     case "keyInsert": T(1175,0.1,{type:"triangle",vol:0.05,slide:1568}); T(2349,0.12,{type:"sine",vol:0.04,when:t0+0.05}); N(0.08,{vol:0.025,freq:3600,filterType:"highpass"}); break;
@@ -2431,8 +2547,10 @@ function isBossRoom(){ return G.roomIdx===bossRoomIdx(); }
    village gate, Rune Points and one evolution step (stage 0 -> 1).
    Town progress persists in localStorage, separate from stage clears. */
 var VW = 1280, VH = 960, EVOLVE_COST = 80;
+var TRIAL_IDS = ["dmg","noheal","speed"];
 var TOWN = (function(){
-  var d = {points:0, stage:0, chests:0, quests:{}, visited:false};
+  var d = {points:0, stage:0, chests:0, quests:{}, visited:false,
+           trialPending:null, trialClears:0, trialLast:null};
   try{
     var raw = window.localStorage.getItem("runeDelverTown");
     if(raw){ var o = JSON.parse(raw);
@@ -2441,6 +2559,9 @@ var TOWN = (function(){
       d.chests = Math.max(0, o.chests|0);
       d.quests = (o.quests && typeof o.quests==="object") ? o.quests : {};
       d.visited = !!o.visited;
+      d.trialPending = TRIAL_IDS.indexOf(o.trialPending)>=0 ? o.trialPending : null;
+      d.trialClears = Math.max(0, o.trialClears|0);
+      d.trialLast = TRIAL_IDS.indexOf(o.trialLast)>=0 ? o.trialLast : null;
     }
   }catch(e){}
   return d;
@@ -2478,10 +2599,22 @@ function saveProgress(){
 }
 function hasSave(){ return PROGRESS.started; }
 function awardPoints(n, x, y){
-  if(!n) return;
+  if(!n) return 0;
+  /* Trial of Pain: dungeon-earned Rune Points x1.5 */
+  if(G && G.trial==="dmg" && G.area==="dungeon") n = Math.round(n*1.5);
   TOWN.points += n; saveTown();
   if(G && x!=null) addFloater(x, y-44, t("pointsGot",{points:n}), "#ffe9a8");
   if(G) updateHUD();
+  return n;
+}
+function gainShards(n){
+  /* Trial of Pain: shards x1.5, kept as a fractional carry */
+  var gain = n * ((G && G.trial==="dmg") ? 1.5 : 1);
+  G.shardFrac = (G.shardFrac||0) + gain;
+  var whole = Math.floor(G.shardFrac);
+  G.shardFrac -= whole;
+  G.shards += whole;
+  return whole;
 }
 function questList(){
   return [
@@ -2491,6 +2624,93 @@ function questList(){
 }
 function questClaimable(){
   return questList().some(function(q){ return q.done && !q.claimed; });
+}
+/* ---------------- Trial Bell (Risk and Reward) ----------------
+   An optional per-run wager rung at the village shrine or a
+   dungeon entrance. One of three trials is offered at random;
+   it never touches key weapons or progression, and it can be
+   released at any time (bell again, or the status window). */
+var trialBarState = null;
+function trialName(id){ return t("trial_"+id+"_name"); }
+function trialDesc(id){ return t("trial_"+id+"_desc"); }
+function trialBellPos(where){
+  return where==="village" ? {x:788,y:282} : {x:tc(2),y:tc(7)};
+}
+function activeTrialId(){
+  if(G && G.trial) return G.trial;
+  if(inVillage() && TOWN.trialPending) return TOWN.trialPending;
+  return null;
+}
+function ringTrialBell(where){
+  if(!G || G.mode!=="playing" || G.message) return;
+  audioInit();
+  var pos = trialBellPos(where);
+  sfx("bell");
+  burst(pos.x, pos.y-34, "#ffe9a8", 20, 150);
+  G.suzu.bubbleKey = null; G.suzu.bubbleT = 0; renderSuzuBar();
+  var cur = activeTrialId();
+  if(cur){
+    trialBarState = {mode:"active", id:cur, where:where, x:pos.x, y:pos.y};
+  } else {
+    var id = TRIAL_IDS[Math.floor(Math.random()*TRIAL_IDS.length)];
+    trialBarState = {mode:"offer", id:id, where:where, x:pos.x, y:pos.y};
+  }
+  renderTrialBar();
+  document.getElementById("trialBar").classList.add("show");
+}
+function renderTrialBar(){
+  if(!trialBarState) return;
+  var st = trialBarState;
+  document.getElementById("trialBarLabel").textContent = t("trialBellName");
+  var key = st.mode==="offer" ? "trialOffer"
+    : (st.where==="village" && !(G && G.trial)) ? "trialPendingOffer" : "trialActiveOffer";
+  document.getElementById("trialBarText").textContent = t(key, {
+    name:function(){ return trialName(st.id); },
+    desc:function(){ return trialDesc(st.id); }});
+  document.getElementById("trialAcceptBtn").textContent =
+    t(st.mode==="offer" ? "trialAccept" : "trialCancel");
+  document.getElementById("trialDeclineBtn").textContent =
+    t(st.mode==="offer" ? "trialDecline" : "trialKeep");
+}
+function hideTrialBar(){
+  trialBarState = null;
+  var el = document.getElementById("trialBar");
+  if(el) el.classList.remove("show");
+}
+function acceptTrialBar(){
+  if(!trialBarState) return;
+  var st = trialBarState;
+  audioInit();
+  if(st.mode==="offer"){
+    if(st.where==="village"){ TOWN.trialPending = st.id; saveTown(); }
+    else G.trial = st.id;
+    sfx("bell"); setTimeout(function(){ sfx("rune"); }, 160);
+    burst(G.player.x, G.player.y-18, "#ffe9a8", 30, 190);
+    showBannerK("trialAccepted", "trial_"+st.id+"_desc", null, 3400);
+  } else {
+    cancelTrial();
+  }
+  hideTrialBar();
+  updateHUD();
+}
+function declineTrialBar(){
+  audioInit(); sfx("ui");
+  hideTrialBar();
+}
+function cancelTrial(){
+  if(G) G.trial = null;
+  TOWN.trialPending = null; saveTown();
+  sfx("bell");
+  showBannerK("trialCancelled", "trialCancelledSub", null, 2600);
+  updateHUD();
+}
+function completeTrialOnClear(){
+  if(!G || !G.trial) return null;
+  var id = G.trial;
+  G.trial = null; G.lastTrial = id;
+  TOWN.trialClears++; TOWN.trialLast = id; saveTown();
+  if(id==="speed") gainRune(makeRune(null, rollRarity(1)));
+  return id;
 }
 function villageBgm(){ return TOWN.stage>=1 ? "village1" : "village"; }
 function inVillage(){ return !!(G && G.area==="village"); }
@@ -2512,6 +2732,7 @@ function villageSolids(){
     {x:572,y:412,w:136,h:136},                 /* key fountain */
     {x:560,y:140,w:160,h:96},                  /* bell shrine */
     {x:744,y:352,w:72,h:40},                   /* request board */
+    {x:764,y:216,w:48,h:44},                   /* trial bell stand */
     {x:390,y:505,w:180,h:105},                 /* festival stall */
     {x:428,y:348,w:60,h:60},                   /* well */
     {x:496,y:806,w:40,h:118},{x:744,y:806,w:40,h:118}, /* gate posts */
@@ -2529,6 +2750,7 @@ var VILLAGE_SPOTS = [
   {id:"board", x:780,y:414,r:88, promptKey:"promptBoard"},
   {id:"akazu", x:480,y:642,r:96, promptKey:"promptAkazu"},
   {id:"shrine", x:640,y:268,r:96, promptKey:"promptShrine"},
+  {id:"trialBell", x:788,y:282,r:78, promptKey:"promptTrialBell"},
   {id:"gate", x:640,y:812,r:100, promptKey:"promptGate"},
   {id:"well", x:458,y:432,r:82, promptKey:"promptExamine"},
   {id:"fountain", x:640,y:572,r:92, promptKey:"promptExamine"},
@@ -2568,6 +2790,7 @@ function startVillage(preserve){
     G.player.hp = G.player.maxHp;
   }
   G.area = "village"; G.mode = "playing";
+  G.trial = null; hideTrialBar();
   VILLAGE = makeVillage();
   G.enemies = []; G.drops = []; G.projectiles = []; G.arrows = [];
   var p = G.player;
@@ -2631,11 +2854,16 @@ function villagePromptLabel(target){
   if(!target) return null;
   if(target.kind==="npc")
     return t("promptTalk",{name:function(){ return t("name"+target.npc.id); }});
+  if(target.spot.id==="trialBell" && TOWN.trialPending)
+    return t("promptTrialBellActive");
   if(target.spot.id==="shrine" && TOWN.stage===0 && TOWN.points>=EVOLVE_COST)
     return t("promptShrineEvolve",{cost:EVOLVE_COST});
   return t(target.spot.promptKey);
 }
 function npcDialogueKey(npc){
+  /* villagers remember trial clears */
+  if(npc.id==="Goh" && TOWN.trialClears>0) return "npcGohTrial";
+  if(npc.id==="Towa" && TOWN.trialClears>=3) return "npcTowaTrial";
   var suffix = TOWN.stage>=1 ? "Stage1" : clearedStage(1) ? "After" : "Base";
   return "npc"+npc.id+suffix;
 }
@@ -2671,6 +2899,8 @@ function doVillageInteract(){
     return;
   }
   var id = target.spot.id;
+  if(id==="trialBell"){ ringTrialBell("village"); return; }
+  hideTrialBar();
   if(id==="akazu"){ openAkazu("village"); return; }
   if(id==="gate"){ openDepart(); return; }
   if(id==="inn"){
@@ -2693,6 +2923,10 @@ function doVillageInteract(){
     lines.push(qs[0].claimed ? "boardQuest1Claimed" : "boardQuest1Todo");
     lines.push(qs[1].claimed ? "boardQuest2Claimed"
       : {key:"boardQuest2Todo", vars:{count:Math.min(3,TOWN.chests)}});
+    if(TOWN.trialClears>0 && TOWN.trialLast)
+      lines.push({key:"trialBoardRecord", vars:{count:TOWN.trialClears,
+        name:function(){ return trialName(TOWN.trialLast); }}});
+    else lines.push("trialBoardHint");
     showMessageQueue(lines);
     updateHUD(); updateObjective();
     return;
@@ -2746,6 +2980,8 @@ function updateVillage(dt){
     p.walkT += dt*9;
   }
   p.x = clamp(p.x, 52, VW-52); p.y = clamp(p.y, 52, VH-52);
+  if(trialBarState && trialBarState.where==="village" &&
+     dist(p.x,p.y,trialBarState.x,trialBarState.y)>180) hideTrialBar();
   /* residents stroll near home; only those near the camera update */
   if(VILLAGE) VILLAGE.residents.forEach(function(n){
     if(dist(n.x,n.y,p.x,p.y) > 780){ n.moving = false; return; }
@@ -2783,11 +3019,14 @@ function resetGame(stage){
     rooms:(stage===3?makeRooms3():stage===2?makeRooms2():makeRooms()),
     player:{ x:tc(3), y:tc(7), r:16, hp:10, maxHp:10, face:0, moving:false, walkT:0,
              atkCd:0, swingT:0, swingStage:0, comboStage:0, comboWindow:0,
-             dashT:0, dashCd:0, dashDx:1, dashDy:0, iframes:0, hurtT:0, safeX:tc(3), safeY:tc(7), waterT:0, shadowCd:0 },
+             dashT:0, dashCd:0, dashDx:1, dashDy:0, iframes:0, hurtT:0, safeX:tc(3), safeY:tc(7), waterT:0, shadowCd:0,
+             dashStartT:-9, bellArmed:false, bellCharge:false },
     weapon:"sword", hasHammer:(stage>=2), hasBow:(stage>=3), hasDagger:false,
     runes:[], runeIdx:-1, gotFirstRune:false,
-    shards:0, kills:0, deaths:0, time:0,
+    shards:0, shardFrac:0, kills:0, deaths:0, time:0,
     chain:0, chainT:0,
+    trial:null, lastTrial:null,
+    bellSlowT:0, bellGlowT:0, bellChain:0, bellChainT:0, rings:[],
     enemies:[], drops:[], projectiles:[], arrows:[], particles:[], dmgNums:[], floaters:[], slashes:[], ghosts:[],
     message:false, messageKey:null, msgQueue:[], msgPages:[], msgPage:0, bannerT:0, fade:0, bossIntro:false, clearT:0,
     tutorial:false, tut:null,
@@ -2796,6 +3035,7 @@ function resetGame(stage){
   };
   enterRoom(0, tc(3), tc(7), true);
   hideMessage(); /* clear any bar left over from the previous run */
+  hideTrialBar();
 }
 function room(){
   if(inVillage()) return {nameKey:"villageName", theme:0, exits:{}, enemies:[], drops:[]};
@@ -2828,7 +3068,7 @@ function enterRoom(idx, sx, sy, silent){
     if(G.mode==="playing")
       showMessageQueue([G.stage===3?"boss3Pre":G.stage===2?"boss2Pre":"boss1Pre"]);
   }
-  if(G.mode==="playing" && !rm.suzuHinted){
+  if(G.mode==="playing" && !rm.suzuHinted && !G.tutorial){
     var hintKey = suzuHintFor(G.stage, idx);
     if(hintKey){ rm.suzuHinted=true; showSuzuBubble(hintKey); }
   }
@@ -3219,6 +3459,7 @@ function renderMessage(preserveOffset){
 }
 function showMessageK(key){ showMessageQueue([key]); }
 function showMessageQueue(keys){
+  hideTrialBar();
   if(!keys || !keys.length) return;
   G.msgQueue = keys.slice(1);
   G.messageKey = keys[0];
@@ -3259,7 +3500,7 @@ function hideMessage(){
 function renderSuzuBar(){
   var el = document.getElementById("suzuBar");
   if(!el) return;
-  var show = !!(G && G.mode==="playing" && G.suzu.bubbleKey && !G.message);
+  var show = !!(G && G.mode==="playing" && G.suzu.bubbleKey && !G.message && !trialBarState);
   el.classList.toggle("show", show);
   if(show){
     document.getElementById("suzuBarName").textContent = t("nameSuzu");
@@ -3277,6 +3518,7 @@ window.addEventListener("resize", function(){
 });
 /* ---- Suzu, the bell spirit companion (no collision) ---- */
 function suzuHintFor(stage, idx){
+  if(idx===1) return "bubbleBellHint";
   if(stage===1 && idx===3) return "bubbleMagnet";
   if(stage===1 && idx===4) return "bubbleKnight";
   if(stage===2 && idx===3) return "bubbleIce";
@@ -3578,6 +3820,7 @@ function doShadowStep(){
   p.x=chosen.x; p.y=chosen.y;
   p.face=Math.atan2(dy,dx);
   p.shadowCd=0.85; p.iframes=Math.max(p.iframes,0.35); p.atkCd=Math.max(p.atkCd,0.06);
+  p.dashStartT=G.time; p.bellArmed=true;
   depenetrate(p, solids(rm,"player"));
   /* face a nearby enemy so the backstab can follow at once */
   var near=null, nearD=125;
@@ -3603,22 +3846,62 @@ function doDash(){
   p.dashDx/=m; p.dashDy/=m;
   p.face=Math.atan2(p.dashDy,p.dashDx);
   p.dashT=0.18; p.dashCd=0.55; p.iframes=Math.max(p.iframes,0.26);
+  p.dashStartT=G.time; p.bellArmed=true;
   sfx("dash");
   burst(p.x,p.y,"#93c5fd",8,90);
+}
+/* Perfect Timing: dashing within ~0.15s before a hit lands rings
+   Suzu's bell — enemies slow for 0.8s (Kanata does not), the screen
+   edge glows, and the next attack is powered up once. No penalty
+   for missing the window; it is never required. */
+function tryBellDodge(){
+  var p=G.player;
+  if(inVillage() || G.tutorial || !p.bellArmed) return false;
+  if(G.time - p.dashStartT > 0.15) return false;
+  p.bellArmed = false;
+  G.bellSlowT = 0.8; G.bellGlowT = 0.8;
+  p.bellCharge = true;
+  G.bellChain++; G.bellChainT = 5;
+  sfx("bellDodge");
+  burst(p.x, p.y-14, "#ffe9a8", 26, 200);
+  burst(p.x, p.y-14, "#f9a8d4", 12, 140);
+  addFloater(p.x, p.y-52, t("bellDodge"), "#ffe9a8");
+  addFloater(p.x, p.y-30, t("bellCharge"), "#fde68a");
+  if(G.bellChain>=2)
+    showSuzuBubble(G.bellChain>=3 ? "bubbleBellDodge3" : "bubbleBellDodge2");
+  updateHUD();
+  return true;
+}
+function bellShockwave(dmg, rune, exclude){
+  var p=G.player;
+  sfx("shock");
+  G.rings.push({x:p.x, y:p.y, t:0.32, max:0.32, r:128});
+  burst(p.x, p.y, "#ffe9a8", 22, 240);
+  G.enemies.forEach(function(e){
+    if(e.dead || e.state==="vanish") return;
+    if(exclude && exclude.indexOf(e)>=0) return;
+    var d=dist(p.x,p.y,e.x,e.y);
+    if(d > 128 + e.r) return;
+    hitEnemy(e, dmg, Math.atan2(e.y-p.y,e.x-p.x), 300, false, rune, 0, G.weapon);
+  });
 }
 function doAttack(){
   var p=G.player;
   if(inVillage()){ doVillageInteract(); return; }
   if(G.tut) G.tut.flags.attacked = true;
   if(p.atkCd>0 || p.dashT>0) return;
+  var bellBoost = !!p.bellCharge;
+  if(bellBoost) p.bellCharge = false;
   if(G.weapon==="bow"){
     p.atkCd=0.36; p.swingT=0.16; p.swingStage=0;
     sfx("bow");
     var rune0=curRune();
+    var arrowDmg=(2+(rune0?RARITIES[rune0.rarity].bonus:0))*(bellBoost?1.5:1);
     G.arrows.push({x:p.x+Math.cos(p.face)*22, y:p.y+Math.sin(p.face)*22,
       vx:Math.cos(p.face)*540, vy:Math.sin(p.face)*540, t:1.1,
-      dmg:2+(rune0?RARITIES[rune0.rarity].bonus:0), rune:rune0});
+      dmg:arrowDmg, rune:rune0});
     burst(p.x+Math.cos(p.face)*24,p.y+Math.sin(p.face)*24,"#bae6fd",4,70);
+    if(bellBoost){ bellShockwave(arrowDmg*0.5, rune0, null); updateHUD(); }
     return;
   }
   var hammer = G.weapon==="hammer", dagger = G.weapon==="dagger";
@@ -3629,7 +3912,7 @@ function doAttack(){
   p.atkCd = hammer ? 0.42 : dagger ? 0.22 : 0.27;
   var stage=p.comboStage, rune=curRune();
   var range = hammer?64:dagger?58:60, arc = 1.35;
-  var baseDmg = (hammer?3:dagger?1.6:2) + (stage===2?(dagger?0.6:1):0) + (rune?RARITIES[rune.rarity].bonus:0);
+  var baseDmg = ((hammer?3:dagger?1.6:2) + (stage===2?(dagger?0.6:1):0) + (rune?RARITIES[rune.rarity].bonus:0)) * (bellBoost?1.5:1);
   var kbPower = (stage===2?340:150) * (rune&&rune.type==="blast"?2.1:1);
   sfx(hammer ? "hammerSwing" : dagger ? "daggerSwing" : "swing"+(stage+1));
   G.slashes.push({x:p.x,y:p.y,face:p.face,stage:stage,t:0.18,
@@ -3662,7 +3945,7 @@ function doAttack(){
   }
 
   /* hit enemies */
-  var hitAny=false;
+  var hitAny=false, hitSet=[];
   G.enemies.forEach(function(e){
     if(e.dead) return;
     var d=dist(p.x,p.y,e.x,e.y);
@@ -3670,9 +3953,10 @@ function doAttack(){
     var ang=Math.atan2(e.y-p.y,e.x-p.x);
     if(Math.abs(angDiff(ang,p.face)) > arc && d > e.r+10) return;
     if(e.state==="vanish") return;
-    hitAny=true;
+    hitAny=true; hitSet.push(e);
     hitEnemy(e, baseDmg, ang, kbPower, hammer, rune, stage, G.weapon);
   });
+  if(bellBoost) bellShockwave(baseDmg*0.5, rune, hitSet);
   if(hitAny){
     G.chain++; G.chainT=2.5;
     if(stage===2) burst(p.x+Math.cos(p.face)*44, p.y+Math.sin(p.face)*44, "#fde68a", 10, 160);
@@ -3833,7 +4117,7 @@ function killEnemy(e){
   var nShards = isBossType?12 : (e.type==="knight"||e.type==="warden")?4 : e.type==="clone"?1 : 1+Math.floor(Math.random()*3);
   for(var i=0;i<nShards;i++)
     G.drops.push({kind:"shard",x:e.x+rand(-16,16),y:e.y+rand(-16,16),vx:rand(-70,70),vy:rand(-70,70),t:0});
-  if(!isBossType && e.type!=="clone" && Math.random()<0.13)
+  if(!isBossType && e.type!=="clone" && G.trial!=="noheal" && Math.random()<0.13)
     G.drops.push({kind:"heart",x:e.x,y:e.y,vx:rand(-40,40),vy:rand(-40,40),t:0});
   var runeChance = (e.type==="knight"||e.type==="warden")?0.4 : (e.type==="spitter"||e.type==="splasher")?0.16 : (e.type==="skater"||e.type==="shade")?0.14 : e.type==="slime"?0.07 : 0;
   if(Math.random()<runeChance) dropRune(e.x,e.y);
@@ -3865,6 +4149,11 @@ function gainRune(rune){
 function doInteract(){
   if(inVillage()){ doVillageInteract(); return; }
   var p=G.player, rm=room();
+  if(G.roomIdx===0 && !G.tutorial){
+    var bp=trialBellPos("dungeon");
+    if(dist(p.x,p.y,bp.x,bp.y)<80){ ringTrialBell("dungeon"); return; }
+  }
+  hideTrialBar();
   if(rm.chest && !rm.chest.opened && dist(p.x,p.y,rm.chest.x,rm.chest.y)<78){
     openChest(rm.chest); return;
   }
@@ -3902,6 +4191,7 @@ function doInteract(){
 }
 function openChest(chest){
   chest.opened=true;
+  var rich = G.trial==="noheal";
   if(G.tut) G.tut.flags.chest = true;
   TOWN.chests++; saveTown();
   awardPoints(chest.kind==="hidden"||chest.kind==="boss" ? 25 : 10, chest.x, chest.y);
@@ -3916,19 +4206,24 @@ function openChest(chest){
     sfx("bell");
     burst(G.player.x,G.player.y-14,"#ffe9a8",36,210);
     burst(G.player.x,G.player.y-14,"#7dd3fc",18,140);
+    if(rich) for(var w2=0;w2<10;w2++)
+      G.drops.push({kind:"shard",x:chest.x+rand(-20,20),y:chest.y+rand(-6,20),vx:rand(-60,60),vy:rand(-20,70),t:0});
     showBannerK(chest.kind+"Got", chest.kind+"GotSub", null, 3200);
     showSuzuBubble("bubble"+chest.kind.charAt(0).toUpperCase()+chest.kind.slice(1)+"Got");
   } else if(chest.kind==="supplies"){
     G.player.hp=G.player.maxHp;
-    for(var j=0;j<6;j++)
+    for(var j=0;j<(rich?14:6);j++)
       G.drops.push({kind:"shard",x:chest.x+rand(-20,20),y:chest.y+rand(-6,20),vx:rand(-60,60),vy:rand(-20,70),t:0});
     sfx("heart"); showBannerK("suppliesGot","suppliesSub");
+    if(rich) gainRune(makeRune(null, rollRarity(1)));
   } else if(chest.kind==="hidden"){
-    for(var i=0;i<6;i++)
+    for(var i=0;i<(rich?14:6);i++)
       G.drops.push({kind:"shard",x:chest.x+rand(-20,20),y:chest.y+rand(-6,20),vx:rand(-60,60),vy:rand(-20,70),t:0});
-    gainRune(makeRune(null, rollRarity(1)));
+    gainRune(makeRune(null, rollRarity(rich?2:1)));
   } else if(chest.kind==="boss"){
-    gainRune(makeRune(null, Math.random()<0.45?3:2));
+    if(rich) for(var k2=0;k2<10;k2++)
+      G.drops.push({kind:"shard",x:chest.x+rand(-20,20),y:chest.y+rand(-6,20),vx:rand(-60,60),vy:rand(-20,70),t:0});
+    gainRune(makeRune(null, rich?3:(Math.random()<0.45?3:2)));
     room().portal=true;
     setTimeout(function(){ if(G.mode==="playing"){ sfx("portal"); showBannerK("portalAppeared","portalAppearedSub"); } }, 1400);
   }
@@ -3936,7 +4231,10 @@ function openChest(chest){
 }
 function damagePlayer(dmg, sx, sy){
   var p=G.player;
-  if(p.iframes>0 || G.mode!=="playing") return;
+  if(G.mode!=="playing") return;
+  if(p.iframes>0){ tryBellDodge(); return; }
+  if(G.trial==="dmg") dmg += 1; /* +half a heart */
+  G.bellChain=0; G.bellChainT=0;
   p.hp-=dmg; p.iframes=0.9; p.hurtT=0.25;
   if(G.tutorial && G.roomIdx<=3) p.hp=Math.max(1,p.hp); /* tutorial: can't fall */
   var ang=Math.atan2(p.y-sy,p.x-sx);
@@ -4019,6 +4317,12 @@ function update(dt){
   p.shadowCd=Math.max(0,p.shadowCd-dt);
   p.hurtT=Math.max(0,p.hurtT-dt);
   if(G.chainT>0){ G.chainT-=dt; if(G.chainT<=0){ G.chain=0; updateHUD(); } }
+  G.bellSlowT=Math.max(0,G.bellSlowT-dt);
+  G.bellGlowT=Math.max(0,G.bellGlowT-dt);
+  if(G.bellChainT>0){ G.bellChainT-=dt; if(G.bellChainT<=0) G.bellChain=0; }
+  if(p.bellArmed && G.time-p.dashStartT>0.15) p.bellArmed=false;
+  if(trialBarState && trialBarState.where==="dungeon" &&
+     dist(p.x,p.y,trialBarState.x,trialBarState.y)>190) hideTrialBar();
 
   /* movement */
   var v=inputVec();
@@ -4088,8 +4392,10 @@ function update(dt){
     G.doorPrev[key]=open;
   });
 
-  /* enemies */
-  G.enemies.forEach(function(e){ if(!e.dead) updateEnemy(e,dt,list); });
+  /* enemies: Bell Dodge slows only enemies; Trial of the Gale
+     speeds them up. Kanata always moves at normal speed. */
+  var enemyDt = dt * (G.bellSlowT>0 ? 0.3 : 1) * (G.trial==="speed" ? 1.3 : 1);
+  G.enemies.forEach(function(e){ if(!e.dead) updateEnemy(e,enemyDt,list); });
   /* separation */
   for(var i=0;i<G.enemies.length;i++) for(var j=i+1;j<G.enemies.length;j++){
     var a=G.enemies[i], c=G.enemies[j];
@@ -4106,8 +4412,9 @@ function update(dt){
 
   /* projectiles (enemy) fly over water, stop at walls */
   var wallList=solids(rm,"arrow");
+  var projDt = dt * (G.bellSlowT>0 ? 0.3 : 1);
   G.projectiles = G.projectiles.filter(function(pr){
-    pr.x+=pr.vx*dt; pr.y+=pr.vy*dt; pr.t-=dt;
+    pr.x+=pr.vx*projDt; pr.y+=pr.vy*projDt; pr.t-=projDt;
     if(pr.t<=0 || circleHits(pr.x,pr.y,4,wallList)) { burst(pr.x,pr.y,pr.kind==="water"?"#38bdf8":"#c084fc",5,80); return false; }
     if(dist(pr.x,pr.y,p.x,p.y)<p.r+6){ damagePlayer(1,pr.x-pr.vx,pr.y-pr.vy); return false; }
     return true;
@@ -4177,7 +4484,7 @@ function update(dt){
       }
     }
     if(dd<26 && d.t>0.2){
-      if(d.kind==="shard"){ G.shards++; sfx("shard"); burst(p.x,p.y-8,"#7dd3fc",4,70); }
+      if(d.kind==="shard"){ gainShards(1); sfx("shard"); burst(p.x,p.y-8,"#7dd3fc",4,70); }
       else if(d.kind==="heart"){
         if(p.hp>=p.maxHp) return true;
         p.hp=Math.min(p.maxHp,p.hp+2); sfx("heart");
@@ -4195,8 +4502,7 @@ function update(dt){
   if(rm.portal && dist(p.x,p.y,tc(17),tc(7))<40){
     G.mode="clear"; setBgm(null); playJingle("clear");
     var firstClear = !clearedStage(G.stage);
-    G.lastClearPoints = firstClear ? 100 : 30;
-    awardPoints(G.lastClearPoints, null, null);
+    G.lastClearPoints = awardPoints(firstClear ? 100 : 30, null, null);
     try{ window.localStorage.setItem("runeDelverCleared"+G.stage,"1"); }catch(e){}
     document.getElementById("clearStage").textContent=t(stageNameKey());
     document.getElementById("clearLead").innerHTML=t("clearLead"+G.stage);
@@ -4206,6 +4512,9 @@ function update(dt){
     document.getElementById("clearVillageBtn").className = firstHome ? "bigbtn px" : "subbtn";
     document.getElementById("nextBtn").className = firstHome ? "subbtn" : "bigbtn px";
     renderStageSelect();
+    var trialDone = completeTrialOnClear();
+    document.getElementById("clearTrial").textContent = trialDone
+      ? t("trialClearLine",{name:function(){ return trialName(trialDone); }}) : "";
     document.getElementById("stTime").textContent=fmtTime(G.time);
     document.getElementById("stKills").textContent=G.kills;
     document.getElementById("stShards").textContent=G.shards;
@@ -4248,6 +4557,7 @@ function updateFx(dt){
   G.floaters=G.floaters.filter(function(f){ f.t-=dt; f.y-=30*dt; return f.t>0; });
   G.slashes=G.slashes.filter(function(s){ s.t-=dt; return s.t>0; });
   G.ghosts=G.ghosts.filter(function(g){ g.t-=dt; return g.t>0; });
+  if(G.rings) G.rings=G.rings.filter(function(r){ r.t-=dt; return r.t>0; });
 }
 function updateEnemy(e,dt,list){
   var p=G.player;
@@ -4884,6 +5194,8 @@ function drawVillage(tNow){
   ctx.beginPath(); ctx.roundRect(640-slw/2,252,slw,26,7); ctx.fill();
   ctx.strokeStyle="#e3b341"; ctx.lineWidth=2; ctx.stroke();
   ctx.fillStyle="#ffe9a8"; ctx.fillText(sl,640,270);
+  /* trial bell beside the shrine */
+  drawTrialBell(788, 262, tNow, !!TOWN.trialPending);
   /* request board */
   shadow(780,398,40);
   pxRect(752,392,10,34,"#6b4423"); pxRect(798,392,10,34,"#6b4423");
@@ -5099,6 +5411,10 @@ function draw(){
   }
   /* signs */
   (rm.signs||[]).forEach(function(s){ drawSign(s,tNow); });
+  if(G.roomIdx===0 && !G.tutorial){
+    var tbp=trialBellPos("dungeon");
+    drawTrialBell(tbp.x, tbp.y+24, tNow, !!G.trial);
+  }
   (rm.candles||[]).forEach(function(c){ drawCandle(c,tNow); });
   if(rm.lever) drawLever(rm.lever,tNow);
   /* chest */
@@ -5111,6 +5427,16 @@ function draw(){
   G.drops.forEach(function(d){ drawDrop(d,tNow); });
   /* slashes under characters' weapons */
   G.slashes.forEach(function(s){ drawSlash(s); });
+  /* bell shockwave rings */
+  (G.rings||[]).forEach(function(r){
+    var k=1-r.t/r.max;
+    ctx.globalAlpha=Math.max(0,(1-k))*0.85;
+    ctx.strokeStyle="#ffe9a8"; ctx.lineWidth=5-3*k;
+    ctx.beginPath(); ctx.arc(r.x,r.y,14+r.r*k,0,7); ctx.stroke();
+    ctx.strokeStyle="#f9a8d4"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(r.x,r.y,8+r.r*k*0.82,0,7); ctx.stroke();
+  });
+  ctx.globalAlpha=1;
   /* shadowstep afterimages */
   G.ghosts.forEach(function(g){
     ctx.globalAlpha=Math.max(0,g.t)*1.1;
@@ -5169,6 +5495,13 @@ function draw(){
   grad.addColorStop(0,"rgba(0,0,0,0)"); grad.addColorStop(1,"rgba(0,0,0,0.42)");
   ctx.fillStyle=grad; ctx.fillRect(0,0,VIEW_W,VIEW_H);
   if(G.player.hurtT>0){ ctx.fillStyle="rgba(220,38,38,"+(G.player.hurtT*0.55)+")"; ctx.fillRect(0,0,VIEW_W,VIEW_H); }
+  if(G.bellGlowT>0){ /* Bell Dodge: screen edge glows softly */
+    var ba=Math.min(1,G.bellGlowT/0.8)*0.5;
+    var bg=ctx.createRadialGradient(VIEW_W/2,VIEW_H/2,VIEW_H*0.34,VIEW_W/2,VIEW_H/2,VIEW_H*0.78);
+    bg.addColorStop(0,"rgba(255,217,122,0)");
+    bg.addColorStop(1,"rgba(255,217,122,"+ba+")");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+  }
   if(G.fade>0){ ctx.fillStyle="rgba(0,0,0,"+G.fade+")"; ctx.fillRect(0,0,VIEW_W,VIEW_H); }
 }
 function drawWalls(rm,th,tNow){
@@ -5382,6 +5715,34 @@ function drawEdgeMarkers(rm,tNow){
     ctx.globalAlpha=1;
   });
 }
+function drawTrialBell(x, baseY, tNow, active){
+  shadow(x, baseY+4, 34);
+  pxRect(x-26,baseY-52,7,52,"#6b4423"); pxRect(x+19,baseY-52,7,52,"#6b4423");
+  pxRect(x-32,baseY-58,64,8,"#8a6a42");
+  ctx.fillStyle=active?"#be185d":"#9d174d";
+  ctx.beginPath(); ctx.moveTo(x-38,baseY-56); ctx.lineTo(x,baseY-82); ctx.lineTo(x+38,baseY-56);
+  ctx.closePath(); ctx.fill();
+  pxRect(x-2,baseY-52,4,10,"#6b4423");
+  var swing=Math.sin(tNow*(active?3.2:1.4))*(active?4:2);
+  var gold=active?"#f2c94c":"#d9a521";
+  pxRect(x-13+swing,baseY-42,26,8,gold);
+  pxRect(x-16+swing,baseY-34,32,15,gold);
+  pxRect(x-19+swing,baseY-19,38,6,active?"#fde68a":"#b45309");
+  if(active){
+    var g=ctx.createRadialGradient(x,baseY-30,4,x,baseY-30,62);
+    g.addColorStop(0,"rgba(255,233,168,0.45)"); g.addColorStop(1,"rgba(255,233,168,0)");
+    ctx.fillStyle=g; ctx.fillRect(x-62,baseY-92,124,124);
+    if(Math.random()<0.3)
+      G.particles.push({x:x+rand(-20,20),y:baseY-24,vx:rand(-12,12),vy:-34,
+        t:rand(0.4,0.8),color:"#ffe9a8",size:3});
+  }
+  ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.textAlign="center";
+  var label=t("trialBellName"), lw=ctx.measureText(label).width+16;
+  ctx.fillStyle="rgba(8,12,22,0.85)";
+  ctx.beginPath(); ctx.roundRect(x-lw/2,baseY+8,lw,22,6); ctx.fill();
+  ctx.strokeStyle="#e3b341"; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle="#ffe9a8"; ctx.fillText(label,x,baseY+23);
+}
 function drawSign(s,tNow){
   if(s.reset){
     pxRect(s.x-17,s.y-8,34,24,"#475569"); pxRect(s.x-17,s.y-8,34,6,"#94a3b8");
@@ -5479,7 +5840,10 @@ function drawSlash(s){
 }
 function drawPrompt(tNow){
   var p=G.player, rm=room(), label=null;
-  if(rm.chest && !rm.chest.opened && dist(p.x,p.y,rm.chest.x,rm.chest.y)<78) label=t("promptChest");
+  if(G.roomIdx===0 && !G.tutorial &&
+     dist(p.x,p.y,trialBellPos("dungeon").x,trialBellPos("dungeon").y)<80)
+    label=t(G.trial?"promptTrialBellActive":"promptTrialBell");
+  else if(rm.chest && !rm.chest.opened && dist(p.x,p.y,rm.chest.x,rm.chest.y)<78) label=t("promptChest");
   else if(rm.lever && !rm.lever.on && dist(p.x,p.y,rm.lever.x,rm.lever.y)<76) label=t("promptLever");
   else if((rm.candles||[]).some(function(c){return dist(p.x,p.y,c.x,c.y)<76;}))
     label=t((rm.candles||[]).some(function(c){return c.lit;})?"promptCandleOff":"promptCandleOn");
@@ -6037,6 +6401,17 @@ function updateHUD(){
   else { dot.hidden=true; dot.title=""; }
   document.getElementById("shards").textContent=G.shards;
   document.getElementById("shardChip").setAttribute("aria-label", t("hudShards")+" "+G.shards);
+  chip.classList.toggle("bell-charge", !!G.player.bellCharge);
+  var tChip=document.getElementById("trialChip");
+  if(G.trial){
+    tChip.hidden=false;
+    document.getElementById("trialChipText").textContent =
+      t("trialChip",{name:function(){ return trialName(G.trial); }});
+  } else if(inVillage() && TOWN.trialPending){
+    tChip.hidden=false;
+    document.getElementById("trialChipText").textContent =
+      t("trialPendingChip",{name:function(){ return trialName(TOWN.trialPending); }});
+  } else tChip.hidden=true;
   var combo=document.getElementById("combo");
   combo.textContent=G.chain>=3?G.chain+" HIT!":"";
   combo.classList.toggle("show", G.chain>=3);
@@ -6072,6 +6447,23 @@ function renderStatus(){
     ? "<span style='color:"+r.rarityColor+";font-weight:700;'>◆ "+runeName(r)+
       " ("+rarityLabel(r.rarity)+")</span><br><span class='effect'>"+runeEffect(r.type)+"</span>"
     : t("none");
+  var trialEl=document.getElementById("statusTrial");
+  var trialCancelBtn=document.getElementById("statusTrialCancel");
+  if(G.trial){
+    trialEl.textContent=t("statusTrialActive",{
+      name:function(){ return trialName(G.trial); },
+      desc:function(){ return trialDesc(G.trial); }});
+    trialCancelBtn.hidden=false;
+  } else if(TOWN.trialPending){
+    trialEl.textContent=t("statusTrialPending",{
+      name:function(){ return trialName(TOWN.trialPending); },
+      desc:function(){ return trialDesc(TOWN.trialPending); }});
+    trialCancelBtn.hidden=false;
+  } else {
+    trialEl.textContent=t("statusTrialNone");
+    trialCancelBtn.hidden=true;
+  }
+  trialCancelBtn.textContent=t("trialCancel");
   document.getElementById("statusRunes").innerHTML=G.runes.length
     ? G.runes.map(function(rr,i){
         return "<span class='rune-chip' style='border-color:"+rr.rarityColor+
@@ -6141,6 +6533,18 @@ function akazuTitleKey(count){
   if(count>=10) return "akazuTitleSkilled";
   if(count>=6) return "akazuTitleRegular";
   return "akazuTitlePlayed";
+}
+/* So Close: how far to the next title (null at the top title) */
+var AKAZU_TITLE_STEPS = [
+  {at:6, key:"akazuTitleRegular"}, {at:10, key:"akazuTitleSkilled"},
+  {at:15, key:"akazuTitleRaider"}, {at:20, key:"akazuTitleGod"}
+];
+function akazuNextTitle(count){
+  for(var i=0;i<AKAZU_TITLE_STEPS.length;i++){
+    var st=AKAZU_TITLE_STEPS[i];
+    if(count<st.at) return {need:st.at-count, key:st.key};
+  }
+  return null;
 }
 /* Difficulty ramps with the opened count; misses on the current
    box calm it a little so one box never eats the whole run. */
@@ -6231,6 +6635,26 @@ function renderAkazuResult(){
   document.getElementById("akazuResultTitleLine").innerHTML =
     (r.newBest ? "<b>" + t("akazuNewBest") + "</b>　" : "") +
     t("akazuTitleLine",{title:function(){ return t(r.titleKey); }});
+  var nearEl=document.getElementById("akazuNearMiss");
+  if(nearEl){
+    var parts=[], emphasis=false;
+    if(r.nextTitle){
+      parts.push(t(r.nextTitle.need===1 ? "akazuNextTitleOne" : "akazuNextTitle",
+        {need:r.nextTitle.need,
+         title:function(){ return t(r.nextTitle.key); }}));
+      if(r.nextTitle.need===1) emphasis=true;
+    } else {
+      parts.push(t("akazuTopTitle"));
+    }
+    if(!r.newBest && r.bestGap>=1 && r.bestGap<=2){
+      parts.push(t("akazuBestNear",{need:r.bestGap}));
+      emphasis=true;
+    } else if(!r.newBest && r.bestGap===0 && r.count>0){
+      parts.push(t("akazuBestTie"));
+    }
+    nearEl.innerHTML=parts.join("<br>");
+    nearEl.classList.toggle("emphasis", emphasis);
+  }
 }
 function renderAkazuTexts(){
   var sub = document.getElementById("akazuTitleBtnSub");
@@ -6291,9 +6715,15 @@ function akazuPickType(){
   if(AKAZU.count===1)
     return Math.random()<0.5 ? "freeze" : "shadow";
   if(AKAZU.sinceBell>=7) return "bell";           /* pity: +3s is coming */
+  /* Last chance: in the final 5 seconds the golden bell box
+     (+3s) shows up much more often. */
+  var bellRate = (AKAZU.started && AKAZU.timeLeft<=5) ? 0.36 : 0.14;
+  var rest = 1 - bellRate;
   for(var tries=0; tries<8; tries++){
     var r = Math.random();
-    var type = r<0.14 ? "bell" : r<0.43 ? "magnet" : r<0.72 ? "freeze" : "shadow";
+    var type = r<bellRate ? "bell"
+      : r<bellRate+rest*0.34 ? "magnet"
+      : r<bellRate+rest*0.67 ? "freeze" : "shadow";
     var last = AKAZU.lastTypes;
     if(last.length<2 || !(last[last.length-1]===type && last[last.length-2]===type))
       return type;
@@ -6359,7 +6789,7 @@ function akazuResetRound(){
     lastTypes:[], sinceBell:0, seenTypes:{}, speechHold:false,
     shake:0, wobble:0, nextWobble:rand(2.2,3.6),
     bounceCd:0, nearCd:0, wrongCd:0, noKeyCd:0,
-    warn10:false, lastWholeSec:AKAZU_TIME,
+    warn10:false, lastChance:false, lastWholeSec:AKAZU_TIME,
     speechKey:null, speechVars:null, speechT:99,
     openT:0, result:null, particles:[], popups:[]
   };
@@ -6530,7 +6960,8 @@ function akazuFinishRun(){
   AKAZU.phase = "timeup"; AKAZU.openT = 0; AKAZU.timeLeft = 0;
   AKAZU.key.dragging = false; AKAZU.key.pointerId = null;
   var count = AKAZU.count;
-  var newBest = count>0 && count>AKAZU_SAVE.bestCount;
+  var prevBest = AKAZU_SAVE.bestCount;
+  var newBest = count>0 && count>prevBest;
   if(newBest) AKAZU_SAVE.bestCount = count;
   var first = !AKAZU_SAVE.firstRewarded && count>=1;
   var reward = count>=15 ? 5 : count>=10 ? 3 : count>=5 ? 2 : count>=1 ? 1 : 0;
@@ -6542,7 +6973,9 @@ function akazuFinishRun(){
   if(count>=1) AKAZU_SAVE.firstRewarded = true;
   saveAkazu();
   AKAZU.result = {count:count, maxCombo:AKAZU.maxCombo, reward:reward,
-    newBest:newBest, titleKey:akazuTitleKey(count)};
+    newBest:newBest, titleKey:akazuTitleKey(count),
+    prevBest:prevBest, bestGap:prevBest-count,
+    nextTitle:akazuNextTitle(count)};
   if(reward>0) awardPoints(reward, null, null);
   sfx("bell");
   if(count>=10) setTimeout(function(){ if(AKAZU && G.mode==="akazu") sfx("boxOpen"); }, 350);
@@ -6555,8 +6988,20 @@ function akazuShareUrl(){
 function akazuShareText(){
   var r = AKAZU && AKAZU.result;
   if(!r) return "";
-  return t("akazuShareText",{count:r.count, combo:r.maxCombo,
+  var text = t("akazuShareText",{count:r.count, combo:r.maxCombo,
     title:function(){ return t(r.titleKey); }});
+  var regret = "";
+  if(r.nextTitle && r.nextTitle.need===1)
+    regret = t("akazuRegretTitle",
+      {title:function(){ return t(r.nextTitle.key); }});
+  else if(!r.newBest && r.bestGap===1)
+    regret = t("akazuRegretBest");
+  if(regret){
+    var idx = text.indexOf("\n#");
+    text = idx>=0 ? text.slice(0,idx) + "\n" + regret + text.slice(idx)
+                  : text + "\n" + regret;
+  }
+  return text;
 }
 function akazuCopyResult(){
   var text = akazuShareText() + "\n" + akazuShareUrl();
@@ -6576,6 +7021,18 @@ function akazuCopyFallback(text, done){
     var ok = document.execCommand("copy");
     document.body.removeChild(ta); done(!!ok);
   }catch(e){ done(false); }
+}
+function akazuCheckLastChance(){
+  if(!AKAZU || !AKAZU.started) return;
+  if(AKAZU.timeLeft>7.5) AKAZU.lastChance=false;
+  if(AKAZU.timeLeft<=5 && AKAZU.timeLeft>0 && !AKAZU.lastChance &&
+     (AKAZU.phase==="playing" || AKAZU.phase==="opening")){
+    AKAZU.lastChance=true;
+    AKAZU.warn10=true; /* the 10s warning is moot now */
+    akazuSpeech("akazuLastChance");
+    akazuPopup(t("akazuPopupLastChance"), "#f2c94c", 480, 150);
+    sfx("bell");
+  }
 }
 function updateAkazu(dt){
   if(!AKAZU) return;
@@ -6609,6 +7066,7 @@ function updateAkazu(dt){
     AKAZU.openT += dt;
     if(AKAZU.phase==="opening"){
       AKAZU.timeLeft -= dt;   /* the clock keeps running between boxes */
+      akazuCheckLastChance();
       if(AKAZU.timeLeft<=0){ akazuFinishRun(); renderAkazuStats(); return; }
       if(AKAZU.openT>0.48){
         AKAZU.phase = "playing";
@@ -6627,6 +7085,7 @@ function updateAkazu(dt){
   }
   /* playing */
   AKAZU.timeLeft -= dt;
+  akazuCheckLastChance();
   if(AKAZU.timeLeft<=10 && !AKAZU.warn10){
     AKAZU.warn10 = true;
     akazuSpeech("akazuWarn10");
@@ -7538,6 +7997,10 @@ function startGame(stage, opts){
   opts = opts || {};
   resetGame(stage===3?3:stage===2?2:1);
   G.mode="playing";
+  if(!(opts.tutorial && G.stage===1) && TOWN.trialPending){
+    G.trial = TOWN.trialPending;
+    TOWN.trialPending = null; saveTown();
+  }
   if(opts.tutorial && G.stage===1) tutSetup(); else hideTutGuide();
   setBgm(stageBgm()); sfx("ui");
   ["titleScreen","deathScreen","clearScreen","helpScreen","statusScreen","departScreen"].forEach(function(id){
@@ -7549,6 +8012,8 @@ function startGame(stage, opts){
   hideMessage();
   /* stage start card: stage name + what this key means */
   showBannerK(stageNameKey(), "stageCardSub"+G.stage, null, 3600);
+  if(G.trial) showBannerK("trialChip", "trial_"+G.trial+"_desc",
+    {name:function(){ return trialName(G.trial); }}, 3400);
   sfx("bell");
   /* story intro (skippable; opening shortens after first viewing) */
   var clearedBefore = false;
@@ -7652,6 +8117,11 @@ document.getElementById("titleBtn").addEventListener("click",function(){
 document.getElementById("restartBtn").addEventListener("click",function(){ startGame(G.stage,{tutorial:!!G.tutorial}); });
 document.getElementById("retryBtn").addEventListener("click",retryRoom);
 document.getElementById("msgbox").addEventListener("click",function(){ audioInit(); advanceMessage(); });
+document.getElementById("trialAcceptBtn").addEventListener("click",function(){ acceptTrialBar(); });
+document.getElementById("trialDeclineBtn").addEventListener("click",function(){ declineTrialBar(); });
+document.getElementById("statusTrialCancel").addEventListener("click",function(){
+  audioInit(); cancelTrial(); renderStatus();
+});
 document.getElementById("msgSkip").addEventListener("click",function(ev){
   ev.stopPropagation(); audioInit(); sfx("ui"); skipMessage();
 });
@@ -7879,6 +8349,13 @@ window.__runeDelver={ get state(){return G;}, start:startGame, retry:retryRoom, 
   akazuFinish:akazuFinishRun, akazuOpened:akazuBoxOpened, akazuMiss:akazuMiss,
   get akazu(){return AKAZU;}, get akazuSave(){return AKAZU_SAVE;},
   akazuShareText:akazuShareText, akazuShareUrl:akazuShareUrl,
+  ringTrialBell:ringTrialBell, acceptTrial:acceptTrialBar,
+  declineTrial:declineTrialBar, cancelTrial:cancelTrial,
+  get trialBar(){return trialBarState;},
+  completeTrialOnClear:completeTrialOnClear,
+  damage:damagePlayer, gainShards:gainShards, awardPoints:awardPoints,
+  killEnemy:killEnemy, openChest:openChest, update:update,
+  akazuPickType:akazuPickType, updateAkazu:updateAkazu,
   get lang(){return LANG;}, setLang:setLang };
 </script>
 </body>
