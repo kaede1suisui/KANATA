@@ -69,7 +69,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .memoryStrip .memNote{font-size:10.5px;line-height:1.6;color:rgba(255,240,216,.72);margin-top:6px}
 #objective{top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);max-width:min(46vw,430px);text-align:center;font-size:13.5px;font-weight:700;letter-spacing:.04em;padding:8px 16px;border-radius:99px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #objective .dot{color:#ffb45e;margin-right:7px}
-#topRight{top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:7px}
+#topRight{top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:7px;z-index:25}
 .iconBtn{min-width:44px;height:44px;border-radius:12px;background:rgba(10,14,28,.5);border:1px solid rgba(255,225,180,.3);backdrop-filter:blur(6px);font-weight:900;font-size:12.5px;padding:0 10px}
 .iconBtn:active{background:rgba(70,50,30,.65)}
 #mono{left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);width:min(620px,calc(100vw - 190px));min-height:52px;background:linear-gradient(180deg,rgba(8,10,22,.28),rgba(8,10,22,.62));border-top:1px solid rgba(255,220,170,.35);border-bottom:1px solid rgba(255,220,170,.18);padding:10px 18px 9px;text-align:center;pointer-events:auto;cursor:pointer}
@@ -130,10 +130,15 @@ h1 .sub{display:block;font-size:.42em;letter-spacing:.14em;color:#ffe7c2;margin-
 .memCell.new{border-color:#ffd166;color:#fff3d6;box-shadow:0 0 0 1px rgba(255,209,102,.45) inset}
 .nextTitle{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:rgba(255,240,216,.88);margin:0 0 16px;line-height:1.6}
 .nextTitle b{color:#ffd9a0}
-#seasonTitle{position:fixed;z-index:9;left:50%;top:24%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+#seasonTitle{position:fixed;z-index:9;left:50%;top:24%;width:min(92vw,560px);transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
 #seasonTitle.on{opacity:1}
 #seasonTitle .big{font-family:"Kaisei Tokumin",serif;font-size:clamp(44px,10vw,84px);font-weight:800;letter-spacing:.34em;text-indent:.34em;text-shadow:0 4px 34px rgba(0,0,0,.8)}
 #seasonTitle .small{font-size:13px;letter-spacing:.5em;text-indent:.5em;color:#ffe2b8;text-shadow:0 2px 12px #000;margin-top:2px}
+#seasonEvent{display:none;margin-top:12px;max-width:92vw;white-space:nowrap;background:rgba(10,14,28,.55);border:1px solid rgba(255,217,160,.65);border-radius:99px;padding:7px 18px;font-family:"Kaisei Tokumin",serif;font-size:15px;font-weight:800;letter-spacing:.14em;color:#fff3d6;text-shadow:0 2px 10px #000;backdrop-filter:blur(5px)}
+.eventRecord{text-align:left;background:rgba(110,180,220,.09);border:1px solid rgba(170,215,255,.38);border-radius:14px;padding:11px 14px;margin:0 0 12px}
+.eventRecord .hintHead{font-size:10.5px;letter-spacing:.26em;color:#bfe3ff;font-weight:900;margin-bottom:6px}
+.eventChips{display:flex;flex-wrap:wrap;gap:5px}
+.eventRecord .eventNone{font-size:12px;color:rgba(255,240,216,.72)}
 .titleBtns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 #btnNewLife{display:none;background:rgba(10,14,28,.5)}
 @media (prefers-reduced-motion:reduce){#seasonTitle{transition:none}}
@@ -145,7 +150,11 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
 #endCard.hidden{display:none}
 #err{position:fixed;z-index:99;left:10px;right:10px;top:70px;display:none;background:rgba(120,20,20,.92);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;white-space:pre-wrap}
 @media (max-width:640px){
- #objective{top:calc(env(safe-area-inset-top,0px) + 208px);max-width:86vw;font-size:12px;padding:7px 14px}
+ #objective{top:calc(env(safe-area-inset-top,0px) + 244px);max-width:86vw;font-size:12px;padding:7px 14px}
+ #seasonTitle{top:128px;transform:translate(-50%,0)}
+ #seasonTitle .big{font-size:42px}
+ #seasonTitle .small{font-size:11px;letter-spacing:.34em;text-indent:.34em}
+ #seasonEvent{font-size:13px;padding:6px 14px;margin-top:8px}
  #bellyWrap{width:112px}
  #mono{width:calc(100vw - 24px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 188px);padding:8px 12px}
  #monoText{font-size:14.5px}
@@ -155,7 +164,7 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
  #stickBase{left:20px;width:108px;height:108px}
  #buttons{width:158px;height:148px;right:10px}
  #btnPounce{width:80px;height:80px}
- #toast{top:calc(env(safe-area-inset-top,0px) + 252px);font-size:12.5px;padding:7px 14px}
+ #toast{top:calc(env(safe-area-inset-top,0px) + 290px);font-size:12.5px;padding:7px 14px}
  .record{padding:20px 18px 18px}
  .record h2{font-size:24px}
  .record .verdict{font-size:14.5px;margin:10px 0 12px}
@@ -180,7 +189,7 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
 <div id="dangerEdge"></div>
 <div id="huntFlash"></div>
 <div id="dangerMark">▲</div>
-<div id="seasonTitle"><div class="big" id="seasonBig">冬</div><div class="small" id="seasonSmall">雪原と飢え</div></div>
+<div id="seasonTitle"><div class="big" id="seasonBig">冬</div><div class="small" id="seasonSmall">雪原と飢え</div><div id="seasonEvent"></div></div>
 <div id="err"></div>
 
 <div class="hud" id="topLeft">
@@ -238,6 +247,7 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
       <div class="stat"><b id="stDist">0m</b><span id="stDistL">歩いた距離</span></div>
       <div class="stat"><b id="stHowl">0</b><span id="stHowlL">遠吠え</span></div>
     </div>
+    <div class="eventRecord" id="endEventRecord"><div class="hintHead" id="endEventHead">経験した季節イベント</div><div class="eventChips" id="endEvents"></div></div>
     <div class="compareLine" id="endCompare"></div>
     <div class="hintBox" id="endHintBox"><div class="hintHead" id="endHintHead">前世への言伝</div><div class="hintText" id="endHint"></div></div>
     <div class="unlockBox" id="endUnlockBox"><div class="hintHead" id="endUnlockHead">前世の記憶が戻った</div><div class="unlockName" id="endUnlockName"></div><div class="unlockDesc" id="endUnlockDesc"></div></div>
@@ -518,7 +528,8 @@ Object.assign(T.ja,{
  creditBody:"Three.js（MIT License）を使用。ポストプロセス（ブルーム・色調・ビネット）、四季の環境遷移、地形・針葉樹・狼・鹿の手続き生成、簡易物理、バーチャルスティック、環境音・効果音合成は本作向けに自前実装。一生の途中セーブと、前世の記憶・自己ベストは、この端末のブラウザ内に別々に保存されます。",
  shareText:function(s){return "『狼の一生 ―転生したらオオカミだった―』\n"+
    s.years+"年"+s.seasons+"季節を生き、子孫"+s.desc+"匹、襲来を"+s.raid+"回退けた。\n"+
-   "最期は"+s.cause+"。称号は「"+s.title+"」。前世の記憶 "+s.memories+"/9。\n#狼の一生 #ブラウザゲーム";}
+   "最期は"+s.cause+"。称号は「"+s.title+"」。前世の記憶 "+s.memories+"/9。"+
+   (s.eventsLine?"\n"+s.eventsLine:"")+"\n#狼の一生 #ブラウザゲーム";}
 });
 Object.assign(T.ja.events,{
  recallRaid:["……前世の記憶だ。この音のあとに、死が来た。","まず距離を取るんだ。"],
@@ -570,7 +581,8 @@ Object.assign(T.en,{
  creditBody:"Built with Three.js (MIT License). Post-processing, seasonal transitions, procedural terrain, conifers, wolves and deer, simple physics, virtual stick and synthesized audio are custom implementations. Your life in progress, past-life memories and personal best are saved separately in this browser on this device.",
  shareText:function(s){return "A Wolf's Life — Reborn as a Wolf\n"+
    "Lived "+s.years+" years and "+s.seasons+" seasons, "+s.desc+" descendants, repelled "+s.raid+" attacks.\n"+
-   "The end came by "+s.cause+". Title: "+s.title+". Past-life memories "+s.memories+"/9.\n#AWolfsLife";}
+   "The end came by "+s.cause+". Title: "+s.title+". Past-life memories "+s.memories+"/9."+
+   (s.eventsLine?"\n"+s.eventsLine:"")+"\n#AWolfsLife";}
 });
 Object.assign(T.en.events,{
  recallRaid:["…A past-life memory. Death came after this sound.","Make distance first."],
@@ -580,6 +592,86 @@ Object.assign(T.en.events,{
  packAnswer:["The pack's howls overlapped mine.","I am not alone."],
  distantAnswer:["Far away, an unknown wolf answered.","The forest still remembers my voice."],
  birthCelebration:["Small cries from the den.","Pups. I am a parent now.","I will protect this warmth."]
+});
+
+/* ---- seasonal events: one of five, each 20%, at every season change ---- */
+Object.assign(T.ja,{
+ seasonEventNames:{storm:["春の嵐","台風","秋の嵐","吹雪"],water:"水場を目指せ",
+  hunter:"ハンター襲来",bounty:"獲物の大群",calm:"穏やかな季節"},
+ seasonEventToast:function(name){return "季節イベント ― "+name;},
+ objStorm:function(sec,state){return "嵐を凌ごう（あと"+sec+"秒）"+
+   (state==="shelter"?"・木陰で凌いでいる":state==="huddle"?"・身を寄せ合っている":"・木陰か巣穴へ");},
+ objWater:function(dist,sec){return "水場を目指せ（あと"+dist+"m・"+sec+"秒）";},
+ objHunter:function(sec){return "ハンターだ。走るか木陰に隠れろ（あと"+sec+"秒）";},
+ objBounty:function(sec,n){return "獲物の大群！ 狩りの好機（あと"+sec+"秒・獲物"+n+"匹）";},
+ warnHunterAim:"土煙だ！ すぐ動け／木陰へ",
+ toastWater:"水を飲んだ",toastBounty:"獲物の大群だ",
+ causeStorm:"嵐",causeHunter:"ハンター",causeThirst:"渇き",
+ eventRecordHead:"経験した季節イベント",
+ eventRecordNone:"まだ季節イベントを経験していない",
+ eventCount:function(name,n){return name+"×"+n;},
+ deathHints:Object.assign({},T.ja.deathHints,{
+  storm:"嵐の音がしたら木陰か巣穴へ。家族と身を寄せ合えば、風も寒さも和らぐ。",
+  hunter:"土煙の予兆で、すぐ走れ。木陰に隠れれば弾は届かない。",
+  thirst:"水場の光を追って、迷わず走れ。渇きは体力と空腹を奪う。"})
+});
+Object.assign(T.ja.events,{
+ evStorm0:["風がうなり、雨が横殴りに降ってきた。春の嵐だ。","獲物は姿を消した。木陰か巣穴で、家族と身を寄せ合おう。"],
+ evStorm1:["空が唸っている。台風だ。","獲物は姿を消した。木陰か巣穴で、家族と身を寄せ合おう。"],
+ evStorm2:["木々が大きく揺れる。秋の嵐だ。","獲物は姿を消した。木陰か巣穴で、家族と身を寄せ合おう。"],
+ evStorm3:["視界が白く閉ざされていく。吹雪だ。","獲物は姿を消した。木陰か巣穴で、家族と身を寄せ合おう。"],
+ evStormShelter:["木陰で身を寄せ合う。風が、少し遠くなった。"],
+ evStormEnd:["嵐が去った。獲物の気配も、戻ってくるはずだ。"],
+ evWater:["喉が渇く。水の匂いがする。","光の柱を追って、水場を目指そう。"],
+ evWaterDone:["冷たい水が、喉を潤していく。","生き返る。群れにも、水の場所を教えよう。"],
+ evWaterFail:["水場に辿り着けなかった。喉が焼けるようだ。","体力が奪われていく。次は、迷わず走ろう。"],
+ evHunter:["遠くで、金属の音がした。人の気配だ。","ハンターだ。土煙が上がったら、すぐ動け。木陰も使える。"],
+ evHunterHit:["弾が掠めた。痛い……！","止まるな。走って、木陰へ。"],
+ evHunterFamilyHit:["家族が撃たれた……！","守らなきゃ。木陰へ誘導するんだ。"],
+ evHunterMiss:["土煙が上がった。外れた。","次も来る。止まらず、隠れろ。"],
+ evHunterEnd:["銃声が、遠ざかっていった。","生き延びた。人の気配が消えるまで、警戒しよう。"],
+ evBounty:["獲物の匂いが、森中に満ちている。","鹿もウサギも大群だ。今が狩りの好機だ。"],
+ evBountyEnd:["大群が散っていった。腹は、満ちているはずだ。"],
+ evCalm:["風が穏やかだ。何も起きない季節も、ある。","家族の寝息を聞きながら、静かに生きよう。"]
+});
+Object.assign(T.en,{
+ seasonEventNames:{storm:["Spring Storm","Typhoon","Autumn Storm","Blizzard"],
+  water:"Reach the Water",hunter:"The Hunter",bounty:"A Herd of Prey",calm:"A Quiet Season"},
+ seasonEventToast:function(name){return "Season event — "+name;},
+ objStorm:function(sec,state){return "Weather the storm ("+sec+"s)"+
+   (state==="shelter"?" · sheltered":state==="huddle"?" · huddled together":" · find trees or the den");},
+ objWater:function(dist,sec){return "Reach the water ("+dist+"m · "+sec+"s)";},
+ objHunter:function(sec){return "A hunter. Run or hide in the trees ("+sec+"s)";},
+ objBounty:function(sec,n){return "A herd of prey! Hunt now ("+sec+"s · "+n+" prey)";},
+ warnHunterAim:"Dust rising! Move — or get under trees",
+ toastWater:"You drank",toastBounty:"A herd of prey",
+ causeStorm:"the storm",causeHunter:"a hunter",causeThirst:"thirst",
+ eventRecordHead:"SEASON EVENTS LIVED THROUGH",
+ eventRecordNone:"No season events yet",
+ eventCount:function(name,n){return name+" ×"+n;},
+ deathHints:Object.assign({},T.en.deathHints,{
+  storm:"When the storm rises, get under trees or to the den. Huddling with family softens wind and cold.",
+  hunter:"When the dust rises, run at once. Under the trees, bullets cannot reach you.",
+  thirst:"Follow the pillar of light to water without hesitating. Thirst drains health and belly."})
+});
+Object.assign(T.en.events,{
+ evStorm0:["Wind howls and rain drives sideways. A spring storm.","The prey have vanished. Huddle with family under trees or at the den."],
+ evStorm1:["The sky is roaring. A typhoon.","The prey have vanished. Huddle with family under trees or at the den."],
+ evStorm2:["The trees sway hard. An autumn storm.","The prey have vanished. Huddle with family under trees or at the den."],
+ evStorm3:["The world closes in white. A blizzard.","The prey have vanished. Huddle with family under trees or at the den."],
+ evStormShelter:["Huddled under the trees, the wind feels farther away."],
+ evStormEnd:["The storm has passed. Prey should return soon."],
+ evWater:["My throat is dry. I smell water.","Follow the pillar of light to the water."],
+ evWaterDone:["Cold water soothes my throat.","Alive again. The pack will learn this place too."],
+ evWaterFail:["I never reached the water. My throat burns.","Strength drains away. Next time, run without hesitating."],
+ evHunter:["A metallic sound, far off. A human presence.","A hunter. When dust rises, move at once. Trees are cover."],
+ evHunterHit:["A bullet grazed me. It hurts…!","Don't stop. Run for the trees."],
+ evHunterFamilyHit:["Family has been shot…!","Protect them. Lead them under the trees."],
+ evHunterMiss:["Dust burst up. A miss.","More will come. Keep moving, stay hidden."],
+ evHunterEnd:["The gunshots faded into the distance.","We lived. Stay wary until the human scent is gone."],
+ evBounty:["The scent of prey fills the forest.","Deer and rabbits in a herd. This is the moment to hunt."],
+ evBountyEnd:["The herd has scattered. Our bellies should be full."],
+ evCalm:["The wind is gentle. Some seasons, nothing happens.","Listen to the family breathing, and live quietly."]
 });
 
 /* ================= helpers ================= */
@@ -680,6 +772,42 @@ function preyCounts(season,owned,age){ /* {rabbit,deer} alive at once */
   if(season===3&&owned&&owned.indexOf("winter")>=0)c={rabbit:c.rabbit+1,deer:c.deer};
   return c;
 }
+/* seasonal events: exactly five outcomes, 20% each, rolled once per
+   season change. Durations fit inside the 30s season; none is an
+   instant death — every harmful event has a visible counterplay. */
+var SEASON_EVENTS=["storm","water","hunter","bounty","calm"];
+function pickSeasonEvent(r){
+  var x=clamp(typeof r==="number"?r:0,0,0.999999);
+  return SEASON_EVENTS[Math.floor(x*5)];
+}
+function seasonEventDuration(type){
+  return{storm:18,water:24,hunter:20,bounty:26,calm:30}[type]||0;
+}
+function stormRates(season,cover){ /* per second; cover 0 exposed,
+     1 huddled with family, 2 sheltered by trees / den.
+     Fully exposed for the whole storm costs ~9-14 HP; sheltered ~2. */
+  var hp=[0.5,0.55,0.5,0.75][season],belly=[0.3,0.35,0.3,0.4][season];
+  var k=cover>=2?0.18:(cover===1?0.45:1);
+  return{hp:hp*k,belly:belly*k};
+}
+function waterTimeLimit(dist){ /* generous at a run, tight if you dawdle */
+  return clamp(13+dist*0.3,18,25);
+}
+function waterOutcome(reached){
+  return reached?{hp:18,belly:10}:{hp:-10,belly:-14};
+}
+function hunterHitChance(moved,sheltered){ /* moved = metres from the
+     locked aim point when the shot lands; trees / den always block */
+  if(sheltered)return 0;
+  return clamp(0.92-moved*0.32,0.04,0.92);
+}
+function hunterShotHits(moved,sheltered,r){
+  return r<hunterHitChance(moved,sheltered);
+}
+function bountyPreyCounts(season,owned,age){ /* the herd: pool caps 9/6 */
+  var c=preyCounts(season,owned,age);
+  return{rabbit:Math.min(9,c.rabbit+4),deer:Math.min(6,c.deer+3)};
+}
 function raidWarnDuration(age,owned){ /* fair telegraphs: time to flee */
   return 4.0+(age>=3&&age<9?0.5:0)+((owned&&owned.indexOf("raid")>=0)?1.6:0);
 }
@@ -742,7 +870,8 @@ function titleInfo(years){
 }
 function lifeTitleKey(years){return titleInfo(years).key;}
 function deathHintKey(cause){
-  return{fall:"fall",enemy:"enemy",starve:"starve",old:"old"}[cause]||"old";
+  return{fall:"fall",enemy:"enemy",starve:"starve",old:"old",
+    storm:"storm",hunter:"hunter",thirst:"thirst"}[cause]||"old";
 }
 function recordComparison(age,prevAge,bestAge){
   var round1=function(v){return Math.round(v*10)/10;};
@@ -763,6 +892,9 @@ function memoryUnlockOrder(cause,owned){
     enemy:["raid","pack","wounds"],
     fall:["cliff","raid","wounds"],
     starve:["prey","hunger","winter","hunt"],
+    storm:["winter","pack","wounds"],
+    hunter:["raid","cliff","pack"],
+    thirst:["prey","hunger","winter"],
     old:["old","winter","pack"]
   }[cause]||[];
   var order=priority.concat(MEMORY_DEFS.map(function(d){return d.id;}));
@@ -952,6 +1084,26 @@ function snowTexture(){
   var pond=new THREE.Mesh(new THREE.CircleGeometry(9.5,40),pondMat);
   pond.rotation.x=-Math.PI/2;pond.position.set(17,groundH(17,-24)+0.06,-24);
   pond.receiveShadow=true;scene.add(pond);
+})();
+
+/* western spring: the second water place for the thirst event */
+var SPRING_POS={x:-36,z:-34};
+(function(){
+  var spring=new THREE.Mesh(new THREE.CircleGeometry(4.2,32),SEASON_MATS.pond);
+  spring.rotation.x=-Math.PI/2;
+  spring.position.set(SPRING_POS.x,groundH(SPRING_POS.x,SPRING_POS.z)+0.06,SPRING_POS.z);
+  spring.receiveShadow=true;scene.add(spring);
+  var rockMat=new THREE.MeshStandardMaterial({color:0x5f6678,roughness:1,flatShading:true});
+  for(var i=0;i<9;i++){
+    var a=(i/9)*Math.PI*2+0.3,r=4.5+((i*37)%10)*0.09;
+    var x=SPRING_POS.x+Math.sin(a)*r,z=SPRING_POS.z+Math.cos(a)*r;
+    var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.55+((i*53)%10)*0.06,0),rockMat);
+    rock.position.set(x,groundH(x,z)+0.25,z);
+    rock.rotation.set(i*1.3,i*2.1,i*0.7);rock.castShadow=true;scene.add(rock);
+  }
+  var glow=addSprite(0x9fd4ff,8,0.14);
+  glow.position.set(SPRING_POS.x,groundH(SPRING_POS.x,SPRING_POS.z)+1.2,SPRING_POS.z);
+  scene.add(glow);
 })();
 
 /* mountains ring */
@@ -1575,6 +1727,7 @@ function buildForest(){
     var x=Math.sin(a)*r,z=Math.cos(a)*r-14;
     if(Math.abs(x)<13&&z<16&&z>-62)continue;            /* keep the path/clearing open */
     if(Math.hypot(x-17,z+24)<13)continue;               /* pond */
+    if(Math.hypot(x+36,z+34)<9)continue;                /* western spring */
     if(Math.hypot(x,z-8)<17)continue;                   /* den area */
     if(x>26.5&&x<40)continue;                           /* cliff face / talus */
     var archIdx=pickArch();
@@ -2168,6 +2321,17 @@ function puffSnow(x,y,z,n){
       }}
   }
 }
+function puffDust(x,y,z,n){ /* tan impact dust: hunter telegraphs / misses */
+  for(var k=0;k<(n||5);k++){
+    for(var i=0;i<breathPool.length;i++){var b=breathPool[i];
+      if(b.life<=0){
+        b.s.position.set(x+rand(-0.6,0.6),y+rand(0,0.35),z+rand(-0.6,0.6));
+        b.s.material.color.setHex(0xc8a878);
+        b.vx=rand(-1.1,1.1);b.vy=rand(0.4,1.3);b.vz=rand(-1.1,1.1);
+        b.t=0;b.life=rand(0.6,1.15);b.s.visible=true;break;
+      }}
+  }
+}
 var printPool=[],printIdx=0;
 var printGeo=new THREE.CircleGeometry(0.13,12);
 for(var pi=0;pi<130;pi++){
@@ -2381,6 +2545,13 @@ function growlSound(kind){
   noiseBurst(dur*0.8,kind==="bear"?300:900,kind==="bear"?0.1:0.05,"bandpass");
 }
 
+function gunshotSound(){ /* distant crack + low echo; no graphic detail */
+  if(!AC||muted)return;
+  noiseBurst(0.32,2100,0.2,"highpass");
+  noiseBurst(0.55,320,0.16,"lowpass");
+  setTimeout(function(){noiseBurst(0.4,900,0.05,"bandpass");},260);
+}
+
 /* ================= actors & state ================= */
 var player=makeWolf({scale:0.66,base:"#8d7d6b",dark:"#4c4034",light:"#d9cbb4"});
 player.pos.set(-0.6,0,7.6);player.heading=Math.PI; /* face camera-ish at title? face -z sunset */
@@ -2415,7 +2586,10 @@ Object.assign(G,{
   formerActors:[],_continue:false,
   slowmoT:0,slowmoScale:1,packBuffT:0,deathFinalized:false,recordResult:null,
   recallRaid:false,recallCliff:false,recallPrey:false,recallWinter:false,
-  toastT:0,springShown:-1
+  toastT:0,springShown:-1,
+  seasonEvent:null,
+  eventCounts:{storm:0,water:0,hunter:0,bounty:0,calm:0},
+  eventHistory:[]
 });
 var SAVE_KEY="wolfLifeSaveV1";
 /* past-life memories + personal best: persisted separately from the
@@ -2471,6 +2645,11 @@ function showSeasonTitle(){
   var t=tr();
   $("seasonBig").textContent=t.seasonNames[G.season];
   $("seasonSmall").textContent=t.seasonSubs[G.season];
+  var evEl=$("seasonEvent");
+  if(G.seasonEvent){
+    evEl.textContent=t.seasonEventToast(seasonEventName(G.seasonEvent.type,G.seasonEvent.season));
+    evEl.style.display="inline-block";
+  }else evEl.style.display="none";
   var el=$("seasonTitle");el.classList.add("on");
   clearTimeout(G._seasonTitleT);
   G._seasonTitleT=setTimeout(function(){el.classList.remove("on");},2800);
@@ -2491,12 +2670,12 @@ function updateStageChip(){
 /* ----- prey pool (rabbits + deer, counts by season) ----- */
 var preyPool=[];
 (function buildPreyPool(){
-  for(var i=0;i<5;i++){
+  for(var i=0;i<9;i++){ /* pool sized for the bounty herd */
     var r=makeRabbit();r.root.visible=false;
     preyPool.push({actor:r,kind:"rabbit",hp:26,maxHp:26,alive:false,respawnT:rand(0,4),
       stamina:1,grazeT:rand(1,4),boost:0});
   }
-  for(var j=0;j<3;j++){
+  for(var j=0;j<6;j++){
     var d=makeDeer();d.root.visible=false;
     preyPool.push({actor:d,kind:"deer",hp:96,maxHp:96,alive:false,respawnT:rand(0,6),
       stamina:1,grazeT:rand(1,4),boost:0,migrating:false});
@@ -2508,6 +2687,7 @@ function preySpawnPos(minD,maxD){
     var x=player.pos.x+Math.sin(a)*d,z=player.pos.z+Math.cos(a)*d;
     if(x>24&&x<43)continue;
     if(Math.hypot(x-17,z+24)<11)continue;
+    if(Math.hypot(x+36,z+34)<7)continue;
     if(Math.hypot(x,z+14)>84)continue;
     return{x:x,z:z};
   }
@@ -2532,8 +2712,14 @@ function retirePrey(p,respawnMin,respawnMax){ /* escaped / recycled prey always
   p.respawnT=rand(respawnMin,respawnMax);
   if(G.huntTarget===p)G.huntTarget=null;
 }
+function effectivePreyCounts(){ /* storm empties the forest; bounty fills it */
+  if(seasonEventActive("storm"))return{rabbit:0,deer:0};
+  if(seasonEventActive("bounty"))
+    return bountyPreyCounts(G.season,ownedMemories(),G.age);
+  return preyCounts(G.season,ownedMemories(),G.age);
+}
 function maintainPrey(dt){
-  var want=preyCounts(G.season,ownedMemories(),G.age),seen={rabbit:0,deer:0};
+  var want=effectivePreyCounts(),seen={rabbit:0,deer:0};
   preyPool.forEach(function(p){if(p.alive)seen[p.kind]++;});
   preyPool.forEach(function(p){
     var dist=Math.hypot(p.actor.pos.x-player.pos.x,p.actor.pos.z-player.pos.z);
@@ -2560,11 +2746,13 @@ function damagePrey(p,amt){
 function catchPrey(p){
   p.alive=false;p.actor.dead=true;p.actor.speed=0;
   var respawnMul=memoryEffects(ownedMemories()).preyRespawnMul;
+  if(seasonEventActive("bounty"))respawnMul*=0.4; /* the herd keeps coming */
   p.respawnT=(p.kind==="deer"?rand(12,18):rand(6,10))*respawnMul;
   if(G.huntTarget===p)G.huntTarget=null;
   G.prey++;
   var owned=ownedMemories();
-  G.belly=clamp(G.belly+foodValue(p.kind,owned),0,100);
+  G.belly=clamp(G.belly+foodValue(p.kind,owned)+
+    (seasonEventActive("bounty")?8:0),0,100);
   G.eatT=Math.max(G.eatT,1.15);
   var healMul=memoryEffects(owned).foodHealMul;
   player.hp=Math.min(player.maxHp,player.hp+(p.kind==="deer"?20:11)*healMul);
@@ -2713,6 +2901,264 @@ function updateFormer(dt){
   });
 }
 
+/* ----- seasonal events (20% each at every season change) ----- */
+function seasonEventActive(type){
+  return !!(G.seasonEvent&&(!type||G.seasonEvent.type===type));
+}
+function seasonEventName(type,season){
+  var n=tr().seasonEventNames[type];
+  return Array.isArray(n)?n[season==null?G.season:season]:n;
+}
+function isShelteredAt(x,z){ /* den mouth or tree / rock cover */
+  if(Math.hypot(x+11.5,z-11)<8.5)return true;
+  for(var i=0;i<colliders.length;i++){
+    var c=colliders[i];
+    if(Math.hypot(x-c.x,z-c.z)<c.r+2.7)return true;
+  }
+  return false;
+}
+function nearestShelter(x,z){
+  var best={x:-11.5,z:11},bestD=Math.hypot(x+11.5,z-11);
+  colliders.forEach(function(c){
+    var d=Math.hypot(x-c.x,z-c.z);
+    if(d<bestD){bestD=d;best={x:c.x,z:c.z};}
+  });
+  return best;
+}
+function stormCover(){ /* 2 sheltered, 1 huddled with family, 0 exposed */
+  if(isShelteredAt(player.pos.x,player.pos.z))return 2;
+  for(var i=0;i<family.length;i++){
+    var w=family[i];
+    if(!w.dead&&Math.hypot(w.pos.x-player.pos.x,w.pos.z-player.pos.z)<4.8)return 1;
+  }
+  return 0;
+}
+function pickWaterTarget(){ /* pond (east) or spring (west): the nearer
+     one that still makes a journey, else the farther */
+  var targets=[{x:17,z:-24,r:11.5},{x:SPRING_POS.x,z:SPRING_POS.z,r:6}];
+  targets.forEach(function(t){
+    t.dist=Math.hypot(t.x-player.pos.x,t.z-player.pos.z);
+  });
+  targets.sort(function(a,b){return a.dist-b.dist;});
+  return targets[0].dist>=20?targets[0]:targets[1];
+}
+function startSeasonEvent(type,opts){
+  opts=opts||{};
+  if(G.seasonEvent)endSeasonEvent("replaced",true);
+  var ev={type:type,season:G.season,t:seasonEventDuration(type),
+    dur:seasonEventDuration(type),shotT:2.6,aimT:0,aimX:0,aimZ:0,
+    target:null,shots:0,hits:0,hunterX:0,hunterZ:0,water:null,
+    shelterMono:false,missMono:false,familyHitMono:false};
+  if(type==="water"){
+    ev.water=pickWaterTarget();
+    ev.t=ev.dur=waterTimeLimit(ev.water.dist);
+  }
+  if(type==="hunter"){
+    var ang=Math.random()*Math.PI*2;
+    ev.hunterX=clamp(player.pos.x+Math.sin(ang)*55,-78,24);
+    ev.hunterZ=clamp(player.pos.z+Math.cos(ang)*55,-84,44);
+    if(ev.hunterX>20)ev.hunterX=20; /* never on the cliff face */
+  }
+  G.seasonEvent=ev;
+  if(opts.record!==false){
+    G.eventCounts[type]=(G.eventCounts[type]||0)+1;
+    G.eventHistory.push({type:type,season:G.season,
+      age:Math.round(G.age*100)/100});
+    if(G.eventHistory.length>80)G.eventHistory.shift();
+  }
+  if(type==="storm"){
+    ENV.weather=G.season===3?"blizzard":"rain";
+    ENV.weatherT=ev.t;
+    preyPool.forEach(function(p){ /* prey vanish for the storm */
+      if(p.alive)retirePrey(p,ev.t+2,ev.t+6);
+    });
+    G.huntTarget=null;
+    noiseBurst(1.8,240,0.12);
+    if(windGain&&!muted)windGain.gain.value=0.14;
+  }else if(type==="bounty"){
+    var want=bountyPreyCounts(G.season,ownedMemories(),G.age);
+    var alive={rabbit:0,deer:0};
+    preyPool.forEach(function(p){if(p.alive)alive[p.kind]++;});
+    preyPool.forEach(function(p){ /* the herd is already here */
+      if(!p.alive&&alive[p.kind]<want[p.kind]){spawnPrey(p);alive[p.kind]++;}
+      else if(!p.alive)p.respawnT=Math.min(p.respawnT,rand(0.1,1.6));
+    });
+    triggerSlowmo(0.65,0.45);
+    birthSound();showToast(tr().toastBounty);
+    spawnRing(player.pos.x,player.pos.z,0xffd9a0,9,2.0,0);
+    spawnRing(player.pos.x,player.pos.z,0xfff2c0,6,1.7,0.35);
+  }else if(type==="hunter"){
+    $("dangerEdge").classList.add("on");
+    noiseBurst(0.22,2600,0.06,"highpass"); /* distant metallic click */
+  }else if(type==="calm"){
+    ENV.weather="clear";ENV.weatherT=0;G.weatherT=rand(14,22);
+  }
+  if(type!=="storm"){ENV.weather="clear";ENV.weatherT=0;}
+  if(!opts.silent){
+    showToast(tr().seasonEventToast(seasonEventName(type,ev.season)));
+    var key=type==="storm"?"evStorm"+G.season:
+      {water:"evWater",hunter:"evHunter",bounty:"evBounty",calm:"evCalm"}[type];
+    showEventMono(key,opts.seasonLines||null);
+  }
+  refreshObjective();
+  return ev;
+}
+function endSeasonEvent(reason,silent){
+  var ev=G.seasonEvent;
+  if(!ev)return;
+  G.seasonEvent=null;
+  if(ev.type==="storm"){
+    ENV.weather="clear";ENV.weatherT=0;G.weatherT=rand(11,20);
+    preyPool.forEach(function(p){ /* prey drift back */
+      if(!p.alive)p.respawnT=Math.min(p.respawnT,rand(0.5,2.5));
+    });
+    if(!silent&&reason==="timeout"&&!player.dead)showEventMono("evStormEnd");
+  }else if(ev.type==="hunter"){
+    if(!G.raid)$("dangerEdge").classList.remove("on");
+    if(!silent&&(reason==="timeout"||reason==="escaped")&&!player.dead)
+      showEventMono("evHunterEnd");
+  }else if(ev.type==="bounty"){
+    if(!silent&&reason==="timeout"&&!player.dead)showEventMono("evBountyEnd");
+  }
+  refreshObjective();
+}
+function fireHunterShot(ev){
+  ev.shots++;
+  gunshotSound();
+  puffDust(ev.aimX,groundH(ev.aimX,ev.aimZ)+0.25,ev.aimZ,9);
+  spawnRing(ev.aimX,ev.aimZ,0xd8a878,2.2,0.8,0);
+  var tgt=ev.target;
+  ev.shotT=rand(2.7,3.6);
+  if(!tgt||tgt.dead)return;
+  var moved=Math.hypot(tgt.pos.x-ev.aimX,tgt.pos.z-ev.aimZ);
+  var sheltered=isShelteredAt(tgt.pos.x,tgt.pos.z);
+  if(hunterShotHits(moved,sheltered,Math.random())){
+    ev.hits++;
+    puffSnow(tgt.pos.x,tgt.pos.y+0.5,tgt.pos.z,5);
+    damageActor(tgt,tgt===player?rand(11,16):rand(9,14),"hunter");
+    if(!player.dead){
+      if(tgt===player)showEventMono("evHunterHit");
+      else if(!ev.familyHitMono){
+        ev.familyHitMono=true;showEventMono("evHunterFamilyHit");
+      }
+    }
+  }else if(!ev.missMono){
+    ev.missMono=true;showEventMono("evHunterMiss");
+  }
+  refreshObjective();
+}
+function updateSeasonEvent(dt){
+  var ev=G.seasonEvent;
+  if(!ev||player.dead||G.ended)return;
+  var raidActive=!!(G.raid&&(G.raid.state==="warn"||G.raid.state==="fight"));
+  if(ev.type==="storm"){
+    ENV.weather=ev.season===3?"blizzard":"rain";
+    ENV.weatherT=Math.max(ENV.weatherT,0.5);
+    if(windGain&&!muted)windGain.gain.value=0.14;
+    if(!raidActive){
+      var cover=stormCover(),rates=stormRates(ev.season,cover);
+      if(cover===2&&!ev.shelterMono){
+        ev.shelterMono=true;showEventMono("evStormShelter");
+      }
+      G.belly=clamp(G.belly-dt*rates.belly,0,100);
+      player.hp-=dt*rates.hp;
+      if(player.hp<=0){player.hp=0;dieActor(player,"storm");return;}
+      family.slice().forEach(function(w){
+        if(w.dead)return;
+        var wCover=isShelteredAt(w.pos.x,w.pos.z)?2:cover;
+        w.hp-=dt*stormRates(ev.season,wCover).hp*0.55;
+        if(w.hp<=0){w.hp=0;dieActor(w,"storm");}
+      });
+    }
+    ev.t-=dt;
+    if(ev.t<=0)endSeasonEvent("timeout");
+    return;
+  }
+  if(ev.type==="water"){
+    if(raidActive)return; /* the thirst clock waits out a raid */
+    var w=ev.water;
+    var dist=Math.hypot(w.x-player.pos.x,w.z-player.pos.z);
+    if(dist<w.r){
+      var out=waterOutcome(true);
+      player.hp=Math.min(player.maxHp,player.hp+out.hp);
+      G.belly=clamp(G.belly+out.belly,0,100);
+      family.forEach(function(f){
+        if(!f.dead)f.hp=Math.min(f.maxHp,f.hp+8);
+      });
+      G.starveWarned=false;
+      triggerSlowmo(0.7,0.45);chime();
+      noiseBurst(0.7,700,0.07,"lowpass");
+      showToast(tr().toastWater);
+      spawnRing(player.pos.x,player.pos.z,0x9fd4ff,6,1.8,0);
+      spawnRing(w.x,w.z,0xbfe3ff,8,2.0,0.3);
+      showEventMono("evWaterDone");
+      endSeasonEvent("done",true);
+      return;
+    }
+    ev.t-=dt;
+    if(ev.t<=0){
+      var fail=waterOutcome(false);
+      G.belly=clamp(G.belly+fail.belly,0,100);
+      damageActor(player,-fail.hp,"thirst");
+      if(!player.dead)showEventMono("evWaterFail");
+      endSeasonEvent("fail",true);
+    }
+    return;
+  }
+  if(ev.type==="hunter"){
+    if(raidActive)return; /* one danger at a time */
+    if(Math.hypot(ev.hunterX-player.pos.x,ev.hunterZ-player.pos.z)>74){
+      endSeasonEvent("escaped");return;
+    }
+    ev.t-=dt;
+    if(ev.t<=0){endSeasonEvent("timeout");return;}
+    if(ev.aimT>0){
+      ev.aimT-=dt;
+      if(ev.aimT<=0)fireHunterShot(ev);
+    }else{
+      ev.shotT-=dt;
+      if(ev.shotT<=0&&ev.t>1.4){
+        var aliveFamily=family.filter(function(f){return !f.dead;});
+        ev.target=(aliveFamily.length&&Math.random()<0.3)?
+          aliveFamily[Math.floor(Math.random()*aliveFamily.length)]:player;
+        ev.aimX=ev.target.pos.x;ev.aimZ=ev.target.pos.z;
+        ev.aimT=0.95; /* dust telegraph: move or hide */
+        puffDust(ev.aimX,groundH(ev.aimX,ev.aimZ)+0.2,ev.aimZ,4);
+        spawnRing(ev.aimX,ev.aimZ,0xff8a6a,1.7,0.95,0);
+        noiseBurst(0.18,2600,0.05,"highpass");
+        refreshObjective();
+      }
+    }
+    return;
+  }
+  /* bounty / calm simply run their course */
+  ev.t-=dt;
+  if(ev.t<=0)endSeasonEvent("timeout");
+}
+function serializeSeasonEvent(){
+  var ev=G.seasonEvent;
+  if(!ev)return null;
+  return{type:ev.type,season:ev.season,t:ev.t,dur:ev.dur,
+    hunterX:ev.hunterX,hunterZ:ev.hunterZ,
+    water:ev.water?{x:ev.water.x,z:ev.water.z,r:ev.water.r}:null,
+    shots:ev.shots,hits:ev.hits};
+}
+function restoreSeasonEvent(d){
+  G.seasonEvent=null;
+  if(!d||SEASON_EVENTS.indexOf(d.type)<0)return;
+  var ev={type:d.type,season:(typeof d.season==="number"?d.season:G.season),
+    t:clamp(d.t||seasonEventDuration(d.type),0.1,40),
+    dur:d.dur||seasonEventDuration(d.type),shotT:2.6,aimT:0,aimX:0,aimZ:0,
+    target:null,shots:d.shots||0,hits:d.hits||0,
+    hunterX:d.hunterX||0,hunterZ:d.hunterZ||0,
+    water:d.water||null,shelterMono:false,missMono:false,familyHitMono:false};
+  if(ev.type==="water"&&!ev.water)ev.water=pickWaterTarget();
+  G.seasonEvent=ev;
+  if(ev.type==="storm"){
+    ENV.weather=ev.season===3?"blizzard":"rain";ENV.weatherT=ev.t;
+  }
+}
+
 /* ----- chapters & seasons ----- */
 function applyChapter(ch){
   G.chapter=ch;
@@ -2726,19 +3172,23 @@ function applyChapter(ch){
   updateStageChip();updateFamilyLine();refreshObjective();
 }
 function nextSeason(){
+  if(G.seasonEvent)endSeasonEvent("replaced",true);
   G.season=(G.season+1)%4;G.seasonT=0;G.seasonsSeen++;
   G.litterDone=false;G.mateCooldown=0;
   G.starveWarned=false;G.packHungryWarned=false;
   ENV.weather="clear";ENV.weatherT=0;G.weatherT=rand(7,15);
-  showSeasonTitle();
   if(G.stage>=4){
+    /* one seasonal event per season change, 20% each */
     var key=["seasonSpring","seasonSummer","seasonAutumn","seasonWinter"][G.season];
+    var seasonLines=[tr().events[key][0]];
     if(G.season===3&&hasMemory("winter")&&!G.recallWinter){
-      G.recallWinter=true;showEventMono(key,tr().events.recallWinter);
-    }else showEventMono(key);
+      G.recallWinter=true;seasonLines=tr().events.recallWinter.slice();
+    }
+    startSeasonEvent(pickSeasonEvent(Math.random()),{seasonLines:seasonLines});
   }
+  showSeasonTitle();
   if(G.season===1||G.season===0)chime();
-  updateStageChip();refreshObjective();
+  updateStageChip();refreshObjective();saveGame();
 }
 function startLifePhase(){
   if(!G.lifeStarted)G.seasonT=0; /* a full first winter of free hunting */
@@ -2873,8 +3323,16 @@ function updateLife(dt){
       dieActor(player,"old");
     }
   }
-  /* weather events */
-  if(ENV.weather!=="clear"){
+  /* seasonal event (storm / water / hunter / bounty / calm) */
+  updateSeasonEvent(dt);
+  /* weather events (ambient; a storm event owns the weather) */
+  if(seasonEventActive("storm")){
+    ENV.weather=G.seasonEvent.season===3?"blizzard":"rain";
+    ENV.weatherT=Math.max(G.seasonEvent.t,0.5);
+    if(Math.random()<dt*3)noiseBurst(0.5,1900,0.04,"highpass");
+  }else if(G.seasonEvent){
+    ENV.weather="clear"; /* ambient weather waits out the event */
+  }else if(ENV.weather!=="clear"){
     ENV.weatherT-=dt;
     if(ENV.weather==="rain"&&Math.random()<dt*3)noiseBurst(0.5,1900,0.035,"highpass");
     if(ENV.weatherT<=0){ENV.weather="clear";G.weatherT=rand(11,20);}
@@ -2900,7 +3358,8 @@ function updateLife(dt){
       if((G.season===0||G.season===1)&&G.dusk<0.45&&ENV.weather==="clear"&&Math.random()<0.8)chirp();
       if(G.season===1&&G.dusk>=0.45)cricket();
       if(windGain)windGain.gain.value=muted?0:
-        (ENV.weather==="blizzard"?0.11:ENV.weather==="rain"?0.07:
+        (seasonEventActive("storm")?0.14:
+         ENV.weather==="blizzard"?0.11:ENV.weather==="rain"?0.07:
          [0.035,0.028,0.05,0.065][G.season]);
     }
   }
@@ -2927,6 +3386,8 @@ function saveGame(){
       descendants:G.descendants,descendantsSurvived:G.descendantsSurvived,
       territory:G.territory,formerLeft:G.formerLeft,metMother:G.metMother,motherWp:G.motherWp,
       mateBonded:G.mateBonded,
+      seasonEvent:serializeSeasonEvent(),
+      eventCounts:G.eventCounts,eventHistory:G.eventHistory.slice(-80),
       mate:(G.mate&&!G.mate.dead)?{hp:G.mate.hp,x:G.mate.pos.x,z:G.mate.pos.z}:null,
       origin:(!G.formerLeft)?[mother,sib1,sib2].map(function(w){
         return{hp:w.hp,dead:w.dead,x:w.pos.x,z:w.pos.z};}):null,
@@ -2957,6 +3418,15 @@ function applySave(d){
   G.descendants=d.descendants||0;G.descendantsSurvived=d.descendantsSurvived||0;
   G.territory=!!d.territory;G.formerLeft=!!d.formerLeft;
   G.metMother=!!d.metMother;G.motherWp=d.motherWp||0;
+  /* seasonal events: absent in older saves -> none until next season */
+  G.eventCounts={storm:0,water:0,hunter:0,bounty:0,calm:0};
+  if(d.eventCounts)SEASON_EVENTS.forEach(function(type){
+    G.eventCounts[type]=Math.max(0,d.eventCounts[type]|0);
+  });
+  G.eventHistory=Array.isArray(d.eventHistory)?
+    d.eventHistory.filter(function(e){
+      return e&&SEASON_EVENTS.indexOf(e.type)>=0;}).slice(-80):[];
+  G.seasonEvent=null;
   player.maxHp=ageMaxHp(G.age);player.hp=clamp(d.hp,1,player.maxHp);
   player.pos.set(d.x,groundH(d.x,d.z),d.z);player.heading=d.heading||Math.PI;
   player.scale=ageScale(G.age);player.root.scale.setScalar(player.scale);
@@ -3004,6 +3474,7 @@ function applySave(d){
               k!=="skyTop"&&k!=="skyMid"&&k!=="horizon"&&k!=="fog"&&k!=="hemiSky"&&
               k!=="hemiGnd"&&k!=="sun"&&k!=="particle"&&k!=="spark")?src[k]:new THREE.Color(src[k]);
     });ENV.cur=cur;})();
+  restoreSeasonEvent(d.seasonEvent||null);
   updateStageChip();updateFamilyLine();
 }
 document.addEventListener("visibilitychange",function(){
@@ -3059,6 +3530,24 @@ function refreshObjective(){
   if(!G.started){setObjective(t.objWake);return;}
   if(G.raid&&(G.raid.state==="warn"||G.raid.state==="fight")){
     setObjective(G.raid.state==="warn"?t.objRaidWarn:t.objRaidFight);return;
+  }
+  if(G.seasonEvent&&G.stage>=4){
+    var ev=G.seasonEvent,sec=Math.max(0,Math.ceil(ev.t));
+    if(ev.type==="storm"){
+      var cover=stormCover();
+      setObjective(t.objStorm(sec,cover===2?"shelter":cover===1?"huddle":"exposed"));
+      return;
+    }
+    if(ev.type==="water"&&ev.water){
+      var dist=Math.max(0,Math.round(
+        Math.hypot(ev.water.x-player.pos.x,ev.water.z-player.pos.z)-ev.water.r));
+      setObjective(t.objWater(dist,sec));return;
+    }
+    if(ev.type==="hunter"){setObjective(t.objHunter(sec));return;}
+    if(ev.type==="bounty"){
+      var n=preyPool.filter(function(p){return p.alive;}).length;
+      setObjective(t.objBounty(sec,n));return;
+    }
   }
   if(G.stage===0){
     setObjective(mother.dead?t.objSoloHunt:(G.metMother?t.objFollow:t.objWake));return;
@@ -3375,7 +3864,22 @@ window.__wolfDebug={
     updateStageChip();refreshObjective();
   },
   setSeason:function(i){G.season=((i%4)+4)%4;G.seasonT=0;showSeasonTitle();updateStageChip();refreshObjective();},
-  nextSeason:function(){nextSeason();},
+  nextSeason:function(){nextSeason();return this.state();},
+  forceSeasonEvent:function(type){
+    if(SEASON_EVENTS.indexOf(type)<0)return null;
+    startSeasonEvent(type);showSeasonTitle();return this.state();},
+  endSeasonEvent:function(){endSeasonEvent("timeout");return this.state();},
+  seasonEventPick:function(r){return pickSeasonEvent(r);},
+  simulateSeasonEvents:function(n){
+    var counts={storm:0,water:0,hunter:0,bounty:0,calm:0};
+    for(var i=0;i<(n||10000);i++)counts[pickSeasonEvent(Math.random())]++;
+    return counts;},
+  hunterShot:function(moved,sheltered,r){return hunterShotHits(moved,sheltered,r);},
+  sheltered:function(x,z){
+    return isShelteredAt(x==null?player.pos.x:x,z==null?player.pos.z:z);},
+  waterTarget:function(){
+    var w=G.seasonEvent&&G.seasonEvent.water;
+    return w?{x:w.x,z:w.z,r:w.r}:null;},
   skipIntro:function(){if(!G.started)startGame();startLifePhase();},
   summonMate:function(){summonMate();},
   bondMate:function(){if(G.mate)bondMate();},
@@ -3438,6 +3942,20 @@ window.__wolfDebug={
       preyDetail:preyPool.map(function(pp){return pp.kind+(pp.alive?"*":"")+
         "("+Math.round(pp.respawnT*10)/10+")";}).join(" "),
       weather:ENV.weather,seasonLen:SEASON_LEN,yearLen:YEAR_LEN,
+      seasonEvent:G.seasonEvent?{type:G.seasonEvent.type,
+        name:seasonEventName(G.seasonEvent.type,G.seasonEvent.season),
+        t:Math.round(G.seasonEvent.t*10)/10,season:G.seasonEvent.season,
+        shots:G.seasonEvent.shots,hits:G.seasonEvent.hits,
+        aimT:Math.round((G.seasonEvent.aimT||0)*100)/100,
+        hunter:{x:Math.round(G.seasonEvent.hunterX),z:Math.round(G.seasonEvent.hunterZ)},
+        water:G.seasonEvent.water?{x:G.seasonEvent.water.x,z:G.seasonEvent.water.z,
+          r:G.seasonEvent.water.r}:null}:null,
+      eventCounts:Object.assign({},G.eventCounts),
+      eventHistory:G.eventHistory.slice(),
+      preyCounts:{rabbit:preyPool.filter(function(pp){return pp.alive&&pp.kind==="rabbit";}).length,
+        deer:preyPool.filter(function(pp){return pp.alive&&pp.kind==="deer";}).length},
+      sheltered:isShelteredAt(player.pos.x,player.pos.z),
+      stormCover:seasonEventActive("storm")?stormCover():null,
       rabbit:{alive:rabbit.alive,caught:rabbit.caught,visible:rabbit.root.visible,
         x:Math.round(rabbit.pos.x*10)/10,z:Math.round(rabbit.pos.z*10)/10,
         dist:Math.round(Math.hypot(rabbit.pos.x-player.pos.x,rabbit.pos.z-player.pos.z)*10)/10,
@@ -3598,12 +4116,33 @@ $("btnCopy").addEventListener("click",function(){
 });
 function causeText(){
   var t=tr();
-  return{fall:t.causeFall,enemy:t.causeEnemy,starve:t.causeStarve,old:t.causeOld}[G.cause]||t.causeOld;
+  return{fall:t.causeFall,enemy:t.causeEnemy,starve:t.causeStarve,old:t.causeOld,
+    storm:t.causeStorm,hunter:t.causeHunter,thirst:t.causeThirst}[G.cause]||t.causeOld;
+}
+function eventSummaryParts(){
+  var t=tr(),parts=[];
+  /* storm names differ by season, so count those per season */
+  var stormBySeason=[0,0,0,0];
+  G.eventHistory.forEach(function(e){
+    if(e.type==="storm")stormBySeason[e.season||0]++;
+  });
+  stormBySeason.forEach(function(n,season){
+    if(n>0)parts.push(t.eventCount(seasonEventName("storm",season),n));
+  });
+  if((G.eventCounts.storm||0)>stormBySeason.reduce(function(a,b){return a+b;},0))
+    parts.push(t.eventCount(seasonEventName("storm",G.season),
+      G.eventCounts.storm-stormBySeason.reduce(function(a,b){return a+b;},0)));
+  ["water","hunter","bounty","calm"].forEach(function(type){
+    if(G.eventCounts[type]>0)
+      parts.push(t.eventCount(seasonEventName(type),G.eventCounts[type]));
+  });
+  return parts;
 }
 function statStrings(){
   var t=tr();
   var packAlive=familyAliveCount()+1; /* including the player */
   var info=titleInfo(G.age);
+  var eventParts=eventSummaryParts();
   return{years:Math.round(G.age*10)/10,
     seasons:Math.max(G.seasonsSeen,Math.floor(Math.max(0,G.age-0.25)*4)+1),
     desc:G.descendants,
@@ -3611,7 +4150,10 @@ function statStrings(){
     hunt:G.prey,howl:G.howls,dist:Math.round(G.dist)+"m",
     raid:G.raidsRepelled,dead:player.dead,cause:causeText(),
     title:t.titles[info.key],titleInfo:info,
-    memories:META.memories.length};
+    memories:META.memories.length,
+    events:eventParts,
+    eventsLine:eventParts.length?
+      t.eventRecordHead+"："+eventParts.join(" / "):""};
 }
 function applyLang(){
   var t=tr();
@@ -3631,6 +4173,7 @@ function applyLang(){
   $("stTimeL").textContent=t.stTime;$("stDistL").textContent=t.stDist;$("stHuntL").textContent=t.stHunt;$("stHowlL").textContent=t.stHowl;
   $("stSeasonsL").textContent=t.stSeasons;$("stDescL").textContent=t.stDesc;
   $("hpName").textContent=t.hp;$("stFamilyL").textContent=t.stFamily;$("stRaidL").textContent=t.stRaid;
+  $("endEventHead").textContent=t.eventRecordHead;
   updateFamilyLine();updateMemoryStrip();updateStageChip();
   $("lblShare").textContent=t.share;$("lblCopy").textContent=t.copy;$("lblAgain").textContent=t.again;
   $("creditTitle").textContent=t.creditTitle;$("creditBody").textContent=t.creditBody;
@@ -3857,6 +4400,11 @@ function showEnd(){
   $("stFamily").textContent=s.pack;
   $("stDist").textContent=s.dist;$("stHunt").textContent=s.hunt;
   $("stHowl").textContent=s.howl;$("stRaid").textContent=s.raid;
+  $("endEventHead").textContent=t.eventRecordHead;
+  $("endEvents").innerHTML=s.events.length?
+    s.events.map(function(name){
+      return '<span class="memChip">'+name+"</span>";}).join(""):
+    '<span class="eventNone">'+t.eventRecordNone+"</span>";
   /* death hint, comparison with the previous life / personal best,
      the newly returned memory, and the next title rung */
   var result=G.recordResult||finalizeDeathRecord(G.cause||"old");
@@ -3936,17 +4484,20 @@ function frame(){
       if(G.eatT>0&&G.stage>=4)G.eatT-=dt;
       $("bellyFill").style.width=G.belly+"%";
       $("bellyVal").textContent=Math.round(G.belly);
-      if(!player.dead&&!(G.raid&&G.raid.state==="fight"))
+      if(!player.dead&&!(G.raid&&G.raid.state==="fight")&&
+         !seasonEventActive("storm"))
         player.hp=Math.min(player.maxHp,
           player.hp+dt*regenRate(G.age,G.belly,ownedMemories()));
       family.forEach(function(w){
-        if(!w.dead&&!(G.raid&&G.raid.state==="fight"))
+        if(!w.dead&&!(G.raid&&G.raid.state==="fight")&&
+           !seasonEventActive("storm"))
           w.hp=Math.min(w.maxHp,w.hp+dt*((G.age>=3&&G.age<9)?0.3:0.18));
       });
       $("hpFill").style.width=clamp(player.hp/player.maxHp*100,0,100)+"%";
       $("hpVal").textContent=Math.ceil(player.hp);
-      /* raid lottery: 30s-2min between attacks, paused for the howl finale */
-      if(!G.raid&&!player.dead&&G.howlCine<=0){
+      /* raid lottery: 30s-2min between attacks, paused for the howl
+         finale and while a hunter is already shooting */
+      if(!G.raid&&!player.dead&&G.howlCine<=0&&!seasonEventActive("hunter")){
         G.nextRaidIn-=dt;
         if(G.nextRaidIn<=0)startRaidWarning();
       }
@@ -3970,7 +4521,8 @@ function frame(){
     var fwdX=Math.sin(G.camYaw),fwdZ=Math.cos(G.camYaw);
     var rightX=-Math.cos(G.camYaw),rightZ=Math.sin(G.camYaw);
     var wishX=fwdX*(-iy)+rightX*ix, wishZ=fwdZ*(-iy)+rightZ*ix;
-    var maxSpeed=(running?7.4:3.5)*ageSpeedMul(G.age,ownedMemories())*(G.belly<15?0.82:1);
+    var maxSpeed=(running?7.4:3.5)*ageSpeedMul(G.age,ownedMemories())*(G.belly<15?0.82:1)*
+      (seasonEventActive("storm")&&stormCover()===0?0.9:1);
     if(!G.started||player.dead||player.howlT>0||G.eatT>0){wishX=0;wishZ=0;}
     var slip=updateSlip(player,dt,true);
     var slipSpeed=Math.hypot(slip.vx,slip.vz);
@@ -4059,8 +4611,9 @@ function frame(){
     }else if(G.stage>=1&&!mother.dead&&!G.formerLeft){
       if(!familyEngage(mother,dt,4.6,19)){
         /* mother watches from clearing edge, then gathers */
+        var mtK=seasonEventActive("storm")?0.45:1;
         var mt=G.stage===1?{x:-3.5,z:-43}:
-          (G.stage>=4?{x:player.pos.x-3.4,z:player.pos.z+2.2}:{x:player.pos.x-3.2,z:player.pos.z+1.5});
+          (G.stage>=4?{x:player.pos.x-3.4*mtK,z:player.pos.z+2.2*mtK}:{x:player.pos.x-3.2,z:player.pos.z+1.5});
         if(player.pos.x<33&&mt.x>29.2)mt.x=29.2;
         if(Math.hypot(mt.x-mother.pos.x,mt.z-mother.pos.z)>2.4)steerTo(mother,mt.x,mt.z,2.6,dt,2.6);
         else{mother.speed=lerp(mother.speed,0,dt*5);
@@ -4073,8 +4626,9 @@ function frame(){
       if(familyEngage(sib,dt,4.3,12))return;
       var anchor=(G.stage===0&&!mother.dead)?mother:player;
       var ang=elapsed*0.35+i*2.6;
-      var tx=anchor.pos.x+Math.sin(ang)*(2.6+i*0.9)+(i?-1.6:1.8);
-      var tz=anchor.pos.z+Math.cos(ang)*(2.2+i*0.7)+1.6;
+      var huddleK=seasonEventActive("storm")?0.42:1; /* huddle in a storm */
+      var tx=anchor.pos.x+(Math.sin(ang)*(2.6+i*0.9)+(i?-1.6:1.8))*huddleK;
+      var tz=anchor.pos.z+(Math.cos(ang)*(2.2+i*0.7)+1.6)*huddleK;
       if(G.stage===2){tx=player.pos.x+(i?-2.4:2.4);tz=player.pos.z+0.8;}
       if(player.pos.x<33&&tx>29.2)tx=29.2;
       var dd=Math.hypot(tx-sib.pos.x,tz-sib.pos.z);
@@ -4103,8 +4657,9 @@ function frame(){
       }
       var anchor=(w.role==="pup"&&G.mate&&!G.mate.dead&&(w.pupAge||0)<0.6)?G.mate:player;
       var ang2=elapsed*0.22+idx*2.2;
-      var tx2=anchor.pos.x+Math.sin(ang2)*(2.4+idx*0.8);
-      var tz2=anchor.pos.z+Math.cos(ang2)*(2.0+idx*0.6)+1.8;
+      var huddleK2=seasonEventActive("storm")?0.42:1;
+      var tx2=anchor.pos.x+Math.sin(ang2)*(2.4+idx*0.8)*huddleK2;
+      var tz2=anchor.pos.z+(Math.cos(ang2)*(2.0+idx*0.6)+1.8)*huddleK2;
       if(tx2>29.2&&player.pos.x<33)tx2=29.2;
       var dd2=Math.hypot(tx2-w.pos.x,tz2-w.pos.z);
       var topSpeed=(w.role==="pup"?4.6+3.4*w.scale:6.8);
@@ -4266,7 +4821,8 @@ function frame(){
     for(var i2=0;i2<SNOW_N;i2++){
       sp[i2*3+1]-=dt*fallBase*(0.75+((i2*37)%10)*0.07);
       sp[i2*3]+=Math.sin(elapsed*0.9+i2)*dt*swayAmp
-        -dt*(ENV.weather==="blizzard"?6.5:ENV.weather==="rain"?1.2:0.35);
+        -dt*(ENV.weather==="blizzard"?6.5:
+             ENV.weather==="rain"?(seasonEventActive("storm")?3.4:1.2):0.35);
       sp[i2*3+2]+=Math.cos(elapsed*0.7+i2*1.3)*dt*swayAmp*0.5;
       if(sp[i2*3+1]<groundH(sp[i2*3],sp[i2*3+2])){
         sp[i2*3]=player.pos.x+rand(-65,65);sp[i2*3+1]=rand(16,38);sp[i2*3+2]=player.pos.z+rand(-75,45);
@@ -4307,13 +4863,15 @@ function frame(){
     /* danger direction mark at the screen edge */
     (function(){
       var mark=$("dangerMark");
-      if(G.raid&&(G.raid.state==="warn"||G.raid.state==="fight")&&G.started&&!G.ended){
-        var tx=G.raid.state==="warn"?G.raid.spawnX:G.raid.actor.pos.x;
-        var tz=G.raid.state==="warn"?G.raid.spawnZ:G.raid.actor.pos.z;
+      var hunterEv=seasonEventActive("hunter")?G.seasonEvent:null;
+      if(((G.raid&&(G.raid.state==="warn"||G.raid.state==="fight"))||hunterEv)&&
+         G.started&&!G.ended){
+        var tx=G.raid?(G.raid.state==="warn"?G.raid.spawnX:G.raid.actor.pos.x):hunterEv.hunterX;
+        var tz=G.raid?(G.raid.state==="warn"?G.raid.spawnZ:G.raid.actor.pos.z):hunterEv.hunterZ;
         var dx=tx-player.pos.x,dz=tz-player.pos.z;
         var dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
         var relF=dx*fwdX+dz*fwdZ,relR=dx*rightX+dz*rightZ;
-        if(G.raid.state==="warn"||relF<0.55){
+        if(!G.raid||G.raid.state==="warn"||relF<0.55){
           var ang=Math.atan2(relR,relF);
           var rad=Math.min(innerWidth,innerHeight)*0.4;
           mark.style.display="flex";
@@ -4321,8 +4879,10 @@ function frame(){
           mark.style.top=(innerHeight/2-Math.cos(ang)*rad)+"px";
           mark.style.transform="rotate("+ang+"rad)";
         }else mark.style.display="none";
-        if(G.raid.state==="fight"&&dl<19)$("dangerEdge").classList.add("on");
-        else if(G.raid.state==="fight")$("dangerEdge").classList.remove("on");
+        if(G.raid&&G.raid.state==="fight"&&dl<19)$("dangerEdge").classList.add("on");
+        else if(G.raid&&G.raid.state==="fight")$("dangerEdge").classList.remove("on");
+        if(hunterEv&&hunterEv.aimT>0)$("dangerEdge").classList.add("on");
+        else if(hunterEv&&!G.raid)$("dangerEdge").classList.remove("on");
       }else mark.style.display="none";
     })();
     /* cliff-edge warning: crumbling snow + chip, before the drop */
@@ -4333,7 +4893,9 @@ function frame(){
       var slopeNow=Math.hypot(gNow.x,gNow.z);
       var nearEdge=player.pos.x>memoryEffects(ownedMemories()).cliffWarnX&&
         player.pos.x<30.8;
-      if(slopeNow>0.8){
+      if(seasonEventActive("hunter")&&G.seasonEvent.aimT>0){
+        warn.textContent=tr().warnHunterAim;warn.style.display="block";
+      }else if(slopeNow>0.8){
         warn.textContent=tr().warnSlip;warn.style.display="block";
       }else if(nearEdge){
         warn.textContent=tr().warnCliff;warn.style.display="block";
@@ -4350,7 +4912,11 @@ function frame(){
 
     /* beacon */
     var bTarget=null;
-    if(G.started&&G.stage===0)bTarget=mother.dead?{x:0,z:-45}:mother.pos;
+    if(G.started&&seasonEventActive("water")&&G.seasonEvent.water)
+      bTarget={x:G.seasonEvent.water.x,z:G.seasonEvent.water.z};
+    else if(G.started&&seasonEventActive("storm")&&stormCover()<2)
+      bTarget=nearestShelter(player.pos.x,player.pos.z);
+    else if(G.started&&G.stage===0)bTarget=mother.dead?{x:0,z:-45}:mother.pos;
     else if(G.stage===1&&rabbit.alive)bTarget=rabbit.pos;
     else if(G.stage>=4&&G.mate&&!G.mate.dead&&!G.mateBonded)bTarget=G.mate.pos;
     else if(G.stage>=4&&G.mateBonded&&!G.territory)bTarget={x:0,z:-45};
