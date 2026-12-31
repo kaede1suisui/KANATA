@@ -289,11 +289,11 @@ document.addEventListener("dblclick",function(e){e.preventDefault();});
 var LANG="ja";
 var T={
  ja:{stage:"子狼期",stageSub:"生後3ヶ月 ・ 冬の夕暮れ",belly:"おなか",howl:"遠吠え",run:"走る",pounce:"飛びかかる",
-  kicker:"A WOLF'S LIFE — 試作",title:"狼の一生",sub:"―転生したらオオカミだった―",
-  lede:"目覚めたら、雪原の子狼だった。母について歩き、初めての狩りを覚え、夕日に向かって吠える。最大20年の一生、その最初の夕暮れの試作。",
+  kicker:"A WOLF'S LIFE",title:"狼の一生",sub:"―転生したらオオカミだった―",
+  lede:"目覚めたら、雪原の子狼だった。母について歩き、初めての狩りを覚え、夕日に向かって吠える。最大20年の一生、その最初の夕暮れ。",
   start:"目覚める",ctrl:"スマホ：左スティックで移動 ／ 右ボタンで走る・遠吠え・飛びかかる<br>PC：WASD・矢印キー ／ Shift 走る ／ Space 飛びかかる ／ F 遠吠え",
   hint:"スティック：移動　走る：長押し or 切替　飛びかかる：獲物の近くで",
-  objWake:"母さんのもとへ行こう",objFollow:"母さんについて行こう",objHunt:"走ってウサギを追い、飛びかかろう",objHowl:"夕日に向かって遠吠えしよう",objEnd:"試作はここまで",
+  objWake:"母さんのもとへ行こう",objFollow:"母さんについて行こう",objHunt:"走ってウサギを追い、飛びかかろう",objHowl:"夕日に向かって遠吠えしよう",objEnd:"この一生は終わった",
   hp:"体力",famMother:"母",famSib:"兄弟",famDead:"死亡",
   objSoloHunt:"一匹で狩り場へ向かおう（北へ）",objRaidWarn:"何か、近づいてくる……",objRaidFight:"襲来を退けよう。飛びかかって戦える",
   objSoloHowl:"一匹で夕日に向かって遠吠えしよう",
@@ -329,13 +329,13 @@ var T={
   stTime:"生きた時間",stDist:"歩いた距離",stHunt:"獲物",stHowl:"遠吠え",share:"人生を共有",copy:"結果をコピー",copied:"コピーした",again:"もう一度生きる",
   creditTitle:"クレジット",close:"閉じる",
   creditBody:"Three.js（MIT License）を使用。ポストプロセス（ブルーム・色調・ビネット）、四季の環境遷移、地形・針葉樹・狼・鹿の手続き生成、簡易物理、バーチャルスティック、環境音・効果音合成は本作向けに自前実装（標準スタックの Postprocessing / EZ-Tree / Procedural Terrains / Rapier / nipplejs / ZzFX 相当を軽量に置換）。一生の途中セーブはこの端末のブラウザ内に保存されます。",
-  shareText:function(s){return "『狼の一生 ―転生したらオオカミだった―』試作\n"+(s.dead?"生後3ヶ月、一生は雪原で終わった。":"生後3ヶ月、初めての狩りに成功して家族と月へ吠えた。")+"\n生きた時間 "+s.time+" ／ 歩いた距離 "+s.dist+" ／ 獲物 "+s.hunt+(s.family?"\n家族の生存 "+s.family+" ／ 襲来を退けた "+s.raid:"")+"\n#狼の一生 #ブラウザゲーム";}},
+  shareText:function(s){return "『狼の一生 ―転生したらオオカミだった―』\n"+(s.dead?"生後3ヶ月、一生は雪原で終わった。":"生後3ヶ月、初めての狩りに成功して家族と月へ吠えた。")+"\n生きた時間 "+s.time+" ／ 歩いた距離 "+s.dist+" ／ 獲物 "+s.hunt+(s.family?"\n家族の生存 "+s.family+" ／ 襲来を退けた "+s.raid:"")+"\n#狼の一生 #ブラウザゲーム";}},
  en:{stage:"Puphood",stageSub:"3 months old · Winter dusk",belly:"Belly",howl:"Howl",run:"Run",pounce:"Pounce",
-  kicker:"A WOLF'S LIFE — PROTOTYPE",title:"A Wolf's Life",sub:"— Reborn as a Wolf —",
+  kicker:"A WOLF'S LIFE",title:"A Wolf's Life",sub:"— Reborn as a Wolf —",
   lede:"You wake as a wolf pup on a snowy plain. Follow your mother, learn your first hunt, and howl at the setting sun. The first dusk of a life that may last twenty years.",
   start:"Wake up",ctrl:"Phone: left stick to move / right buttons to run, howl, pounce<br>PC: WASD or arrows / Shift run / Space pounce / F howl",
   hint:"Stick: move · Run: hold or toggle · Pounce: near prey",
-  objWake:"Go to your mother",objFollow:"Follow your mother",objHunt:"Run down the rabbit and pounce",objHowl:"Howl toward the sunset",objEnd:"End of prototype",
+  objWake:"Go to your mother",objFollow:"Follow your mother",objHunt:"Run down the rabbit and pounce",objHowl:"Howl toward the sunset",objEnd:"This life has ended",
   hp:"Health",famMother:"Mother",famSib:"Siblings",famDead:"dead",
   objSoloHunt:"Head north to the hunting grounds, alone",objRaidWarn:"Something is coming…",objRaidFight:"Drive it off — pounce to fight",
   objSoloHowl:"Howl at the sunset, alone",
@@ -371,7 +371,7 @@ var T={
   stTime:"Time lived",stDist:"Distance",stHunt:"Prey",stHowl:"Howls",share:"Share this life",copy:"Copy result",copied:"Copied",again:"Live again",
   creditTitle:"Credits",close:"Close",
   creditBody:"Built with Three.js (MIT License). Post-processing (bloom, grading, vignette), seasonal environment transitions, procedural terrain, conifers, wolves and deer, simple physics, virtual stick and synthesized ambient audio are custom implementations for this game (lightweight stand-ins for Postprocessing / EZ-Tree / Procedural Terrains / Rapier / nipplejs / ZzFX). Your life in progress is saved in this browser on this device.",
-  shareText:function(s){return "A Wolf's Life — Reborn as a Wolf (prototype)\n"+(s.dead?"At 3 months old, this life ended on the snowfield.":"At 3 months old I caught my first prey and howled at the moon with my family.")+"\nTime "+s.time+" / Distance "+s.dist+" / Prey "+s.hunt+(s.family?"\nFamily alive "+s.family+" / Raids repelled "+s.raid:"")+"\n#AWolfsLife";}}
+  shareText:function(s){return "A Wolf's Life — Reborn as a Wolf\n"+(s.dead?"At 3 months old, this life ended on the snowfield.":"At 3 months old I caught my first prey and howled at the moon with my family.")+"\nTime "+s.time+" / Distance "+s.dist+" / Prey "+s.hunt+(s.family?"\nFamily alive "+s.family+" / Raids repelled "+s.raid:"")+"\n#AWolfsLife";}}
 };
 function tr(){return T[LANG];}
 
