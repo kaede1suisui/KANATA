@@ -264,40 +264,141 @@
     border-radius:5px; padding:0 6px; font-family:inherit; font-size:12px; color:var(--ink);
   }
 
-  /* ---------- Touch controls ---------- */
-  .touch{display:none; margin-top:14px; align-items:center; justify-content:space-between; gap:14px; padding:2px 2px 8px; touch-action:none;}
-  @media (pointer:coarse), (max-width:820px){
-    .touch{display:flex;}
+  /* ---------- Touch controls: translucent overlay pad ----------
+     On touch devices (coarse pointer only) the pad lives INSIDE
+     the play screen
+     instead of in a panel below it, so the stage can fill the
+     whole height under the goal bar. Fills stay at 40-45% opacity
+     with a dark outline plus a bright inner ring and bright
+     labels, so the pad reads on bright floors (village grass,
+     ice) and dark ones alike while enemies behind it stay
+     visible. Pressing deepens a button; after a few idle seconds
+     the whole pad fades further until touched again. The stick
+     is floating: touching the lower-left area makes that spot
+     its centre. Desktop (wide, fine pointer) keeps the keyboard
+     layout untouched and never shows the pad. */
+  .touch{display:none; touch-action:none;}
+  @media (pointer:coarse){
     .hintbar{display:none;}
   }
+  body.touchpad{
+    height:100dvh; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 32%, #1b2942, #0a0f1c 75%);
+    padding:6px 6px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  body.touchpad .wrap{
+    max-width:none; height:100%;
+    display:flex; flex-direction:column;
+  }
+  /* compact one-line goal bar: topic + objective (Ask Suzu lives
+     on the pad itself in this layout) */
+  body.touchpad .objective{
+    flex:0 0 auto; flex-wrap:nowrap; margin-bottom:6px;
+    padding:5px 8px; font-size:13.5px; height:56px;
+  }
+  body.touchpad .objective .tag,
+  body.touchpad .objective .room,
+  body.touchpad .askbtn{display:none;}
+  body.touchpad .objective .topic{
+    flex:0 0 auto;
+    font-size:11.5px; padding:1px 7px; max-width:46%;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  body.touchpad #objectiveText{
+    flex:1 1 auto; min-width:0; line-height:1.35;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+    overflow:hidden;
+  }
+  body.touchpad .stage{
+    flex:0 0 auto; align-self:center;
+    margin-top:auto; margin-bottom:auto;
+    border-width:2px; border-radius:12px;
+  }
+  body.touchpad .touch{
+    display:block; position:absolute; inset:0; z-index:5;
+    pointer-events:none; opacity:1;
+    transition:opacity .6s ease;
+  }
+  body.touchpad .touch.idle-fade{opacity:.36;}
+  body.touchpad.akazu .touch,
+  body.touchpad.movie .touch{display:none;}
+  /* message bars sit above the pad zone, never under the thumbs */
+  body.touchpad:not(.akazu):not(.movie) .msgbar{bottom:142px;}
+  body.touchpad .hud-overlay{max-width:calc(100% - 104px);}
+  .stick-zone{
+    position:absolute; left:0; bottom:0;
+    width:46%; height:min(46%,340px);
+    pointer-events:auto; touch-action:none;
+  }
   .stick-base{
-    width:min(35vw,158px); height:min(35vw,158px); border-radius:50%; flex:0 0 auto; position:relative;
-    background:var(--panel); border:3px solid var(--line); touch-action:none;
+    position:absolute; left:16px; bottom:14px;
+    width:118px; height:118px; border-radius:50%;
+    background:rgba(10,18,32,.40);
+    border:2px solid rgba(5,10,20,.80);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.50), 0 2px 10px rgba(0,0,0,.35);
+    touch-action:none; pointer-events:none;
   }
   .stick-base::before,.stick-base::after{
-    content:""; position:absolute; background:var(--line); opacity:.5;
+    content:""; position:absolute; background:rgba(255,255,255,.55);
+    box-shadow:0 0 3px rgba(0,0,0,.8);
   }
-  .stick-base::before{left:50%; top:10px; bottom:10px; width:2px; margin-left:-1px;}
-  .stick-base::after{top:50%; left:10px; right:10px; height:2px; margin-top:-1px;}
+  .stick-base::before{left:50%; top:12px; bottom:12px; width:2px; margin-left:-1px;}
+  .stick-base::after{top:50%; left:12px; right:12px; height:2px; margin-top:-1px;}
+  .stick-base.floating{bottom:auto; transform:translate(-50%,-50%);}
+  .stick-base.returning{transition:left .18s ease, bottom .18s ease, transform .18s ease;}
+  .stick-base.active{background:rgba(10,18,32,.58);}
   .stick-knob{
-    position:absolute; left:50%; top:50%; width:min(15vw,64px); height:min(15vw,64px); border-radius:50%;
-    background:var(--teal); border:3px solid rgba(0,0,0,.3);
+    position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%;
+    background:rgba(14,124,134,.55);
+    border:2px solid rgba(5,10,20,.85);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.65), 0 2px 8px rgba(0,0,0,.4);
     transform:translate(-50%,-50%); pointer-events:none;
   }
-  .tbtns{flex:1; max-width:360px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
-  .tbtn{
-    width:min(100%,84px); aspect-ratio:1; border-radius:50%; cursor:pointer; touch-action:none;
-    border:3px solid rgba(0,0,0,.35); color:#fff; font-family:inherit;
-    font-size:14px; font-weight:700; line-height:1.15; padding:2px;
+  .stick-base.active .stick-knob{background:rgba(14,150,160,.78);}
+  .tbtns{
+    position:absolute; right:10px; bottom:12px;
+    display:grid; grid-template-columns:repeat(3,52px); gap:8px;
+    pointer-events:none;
   }
-  .tbtn:active{filter:brightness(1.25);}
-  .tbtn.atk{background:#c0392b; width:min(100%,92px); font-size:18px; box-shadow:0 4px 0 rgba(0,0,0,.35);}
-  .tbtn.dash{background:#2563eb; font-size:12px;}
-  .tbtn.swap{background:#7c3aed;}
-  .tbtn.act{background:#0e7c86;}
-  .tbtn.rune{background:#475569; font-size:12px;}
-  .tbtn.suzu{background:#8a5a00; color:#ffe9a8; font-size:13px;}
   .tbtns .cell{display:flex; align-items:center; justify-content:center;}
+  .tbtn{
+    width:52px; height:52px; flex:0 0 auto; border-radius:50%;
+    cursor:pointer; touch-action:none; pointer-events:auto;
+    border:2px solid rgba(5,10,20,.82);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.52), 0 2px 10px rgba(0,0,0,.35);
+    color:#fff; font-family:inherit;
+    font-size:12.5px; font-weight:800; line-height:1.15; padding:2px;
+    text-shadow:0 1px 3px rgba(0,0,0,.95), 0 0 7px rgba(0,0,0,.65);
+    white-space:nowrap;
+  }
+  .tbtn.atk{background:rgba(192,57,43,.44); width:68px; height:68px; font-size:17px;}
+  .tbtn.dash{background:rgba(37,99,235,.42); font-size:10.5px;}
+  .tbtn.swap{background:rgba(124,58,237,.42);}
+  .tbtn.act{background:rgba(14,124,134,.44);}
+  .tbtn.rune{background:rgba(71,85,105,.46); font-size:11.5px;}
+  .tbtn.suzu{background:rgba(138,90,0,.46); color:#ffe9a8; font-size:12px;}
+  .tbtn.pressed{filter:brightness(1.45) saturate(1.2); transform:scale(.95);}
+  .tbtn.atk.pressed{background:rgba(192,57,43,.72);}
+  .tbtn.dash.pressed{background:rgba(37,99,235,.70);}
+  .tbtn.swap.pressed{background:rgba(124,58,237,.70);}
+  .tbtn.act.pressed{background:rgba(14,124,134,.72);}
+  .tbtn.rune.pressed{background:rgba(71,85,105,.74);}
+  .tbtn.suzu.pressed{background:rgba(160,104,0,.74);}
+  @media (prefers-reduced-motion: reduce){
+    body.touchpad .touch{transition:none;}
+    .stick-base.returning{transition:none;}
+    .tbtn.pressed{transform:none;}
+  }
+  /* short landscape phones: shrink the pad so it covers less */
+  @media (orientation:landscape) and (max-height:500px){
+    .stick-base{width:96px; height:96px; left:12px; bottom:10px;}
+    .stick-knob{width:44px; height:44px;}
+    .tbtns{grid-template-columns:repeat(3,46px); gap:7px; right:8px; bottom:10px;}
+    .tbtn{width:46px; height:46px; font-size:11px;}
+    .tbtn.atk{width:60px; height:60px; font-size:15px;}
+    body.touchpad:not(.akazu):not(.movie) .msgbar{bottom:118px;}
+    body.touchpad .objective{height:42px;}
+  }
 
   /* ---------- Full screens ---------- */
   .screen{
@@ -628,11 +729,14 @@
   @media (max-width:560px){
     .akazu-top{top:6px; left:6px; right:6px; gap:5px;}
     .akazu-stats{gap:3px;}
-    .akazu-stat{font-size:10.5px; padding:3px 6px; gap:3px;}
+    .akazu-top{gap:4px;}
+    .akazu-stats{gap:3px; min-width:0;}
+    .akazu-stat{font-size:10px; padding:2px 5px; gap:2px;}
     .akazu-stat b{font-size:13px;}
     .akazu-stat.time b{font-size:17px;}
     .akazu-stat.count b{font-size:15px;}
-    .akazu-smallbtn{min-height:32px; padding:4px 8px; font-size:11.5px;}
+    .akazu-actions{gap:4px;}
+    .akazu-smallbtn{min-height:32px; padding:4px 7px; font-size:11px;}
     .akazu-timebar{top:44px; left:8px; right:8px; height:6px;}
     .akazu-guide{display:none;}
     .akazu-keyrack{bottom:6px; gap:6px; width:calc(100% - 12px);}
@@ -781,23 +885,24 @@
       </div>
       <div class="akazu-keyrack" id="akazuKeyRack" role="group" aria-label="鍵を選ぶ"></div>
     </div>
+    <!-- translucent overlay pad (touch layouts only; see CSS) -->
+    <div class="touch" id="touch">
+      <div class="stick-zone" id="stickZone"></div>
+      <div class="stick-base" id="stick"><div class="stick-knob" id="knob"></div></div>
+      <div class="tbtns">
+        <div class="cell"><button class="tbtn swap" id="tSwap" type="button">武器<br>切替</button></div>
+        <div class="cell"><button class="tbtn act" id="tAct" type="button">調べる</button></div>
+        <div class="cell"><button class="tbtn rune" id="tRune" type="button">ルーン<br>切替</button></div>
+        <div class="cell"><button class="tbtn dash" id="tDash" type="button">ダッシュ</button></div>
+        <div class="cell"><button class="tbtn atk" id="tAtk" type="button">攻撃</button></div>
+        <div class="cell"><button class="tbtn suzu" id="tSuzu" type="button">スズに<br>聞く</button></div>
+      </div>
+    </div>
   </div>
 
   <div class="hintbar" id="hintbar">
     <kbd>WASD</kbd>/<kbd>←↑↓→</kbd> 移動　<kbd>J</kbd>/<kbd>Z</kbd> 攻撃(3段コンボ)　<kbd>K</kbd>/<kbd>X</kbd> 回避ダッシュ　
     <kbd>Q</kbd>/<kbd>1</kbd><kbd>2</kbd> 武器切替　<kbd>F</kbd> ルーン切替　<kbd>E</kbd> 調べる/開ける　<kbd>R</kbd> ブロックを戻す
-  </div>
-
-  <div class="touch" id="touch">
-    <div class="stick-base" id="stick"><div class="stick-knob" id="knob"></div></div>
-    <div class="tbtns">
-      <div class="cell"><button class="tbtn swap" id="tSwap" type="button">武器<br>切替</button></div>
-      <div class="cell"><button class="tbtn act" id="tAct" type="button">調べる</button></div>
-      <div class="cell"><button class="tbtn rune" id="tRune" type="button">ルーン<br>切替</button></div>
-      <div class="cell"><button class="tbtn dash" id="tDash" type="button">ダッシュ</button></div>
-      <div class="cell"><button class="tbtn atk" id="tAtk" type="button">攻撃</button></div>
-      <div class="cell"><button class="tbtn suzu" id="tSuzu" type="button">スズに<br>聞く</button></div>
-    </div>
   </div>
 </div>
 
@@ -902,7 +1007,7 @@
     <div class="langrow"><button class="hbtn langbtn bgmToggle" type="button" aria-pressed="true">BGM オン</button> <button class="hbtn langbtn seToggle" type="button" aria-pressed="true">効果音 オン</button> <button class="hbtn langbtn langToggle" type="button">English</button></div>
     <h2 class="px" id="helpTitle">操作とコツ</h2>
     <div class="controls" id="helpControls">
-      移動 <kbd>WASD</kbd> / <kbd>矢印</kbd> / スティック<br>
+      移動 <kbd>WASD</kbd> / <kbd>矢印</kbd> / スティック（タッチは画面左下の好きな場所を触ると、そこがスティックの中心になる。半透明の操作パッドは数秒触らないと薄くなり、触れると戻る）<br>
       攻撃 <kbd>J</kbd> / <kbd>Z</kbd>　回避ダッシュ <kbd>K</kbd> / <kbd>X</kbd><br>
       武器切替 <kbd>Q</kbd> / <kbd>1</kbd> <kbd>2</kbd>　ルーン切替 <kbd>F</kbd><br>
       調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br><br>
@@ -965,10 +1070,87 @@
    鍵守カナタ ―鈴と封印の扉― (RUNE DELVER) — 武器=鍵 の小ダンジョン (Canvas, 外部素材なし)
    ============================================================ */
 var W = 960, H = 640, T = 40;
-var VIEW_W = 960, VIEW_H = 720; /* camera shows ~16x12 tiles (short side = 12) */
+var VIEW_W = 960, VIEW_H = 720; /* desktop/landscape: camera shows 16x12 tiles */
 var cv = document.getElementById("cv");
 var ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
+
+/* ---------------- Layout: overlay pad + full-height stage ----------------
+   Touch devices (coarse pointer only; desktop windows keep the
+   keyboard layout) put a translucent pad inside the play screen
+   and stretch the stage over the full height under the goal bar.
+   A full-height portrait stage cannot keep the landscape 16x12
+   shape and draw tiles larger at the same time, so portrait
+   trades horizontal tiles for vertical ones: about 12.5 tiles
+   across at phone width (more on wider screens, capped at the
+   desktop 16) and as many rows as the tall stage holds. Each
+   tile is drawn larger and more tiles are visible in total;
+   the east/west view is narrower than desktop, which the edge
+   markers and minimap already cover. Dungeon rooms are 16 tiles tall, so in
+   portrait the whole room height is visible and the extra stage
+   height below the room is where the pad and message bar sit.
+   The intro movie and the festival stall keep their authored
+   960-wide framing (letterboxed inside the tall page, pad hidden);
+   wide desktop windows are completely unchanged. */
+var LAYOUT = {touch:false, portrait:false, stageW:0, stageH:0,
+              tilesWide:16, tilesHigh:12, tilePx:0};
+function syncLayout(){
+  var touch = !!(window.matchMedia &&
+    window.matchMedia("(pointer:coarse)").matches);
+  var portrait = touch && window.innerHeight >= window.innerWidth;
+  var wasPortrait = LAYOUT.portrait;
+  LAYOUT.touch = touch; LAYOUT.portrait = portrait;
+  document.body.classList.toggle("touchpad", touch);
+  document.body.classList.toggle("portrait", portrait);
+  var stage = document.getElementById("stage");
+  if(!touch){
+    VIEW_W = 960; VIEW_H = 720;
+    stage.style.width = ""; stage.style.height = "";
+    LAYOUT.stageW = stage.clientWidth; LAYOUT.stageH = stage.clientHeight;
+  } else {
+    var wrap = stage.parentNode;
+    var objective = document.getElementById("objectiveBar");
+    var objH = (objective && objective.offsetHeight)
+      ? objective.offsetHeight + 6 : 0;
+    var availW = Math.max(240, wrap.clientWidth);
+    var availH = Math.max(240, wrap.clientHeight - objH);
+    var stageW, stageH;
+    if(document.body.classList.contains("akazu")){
+      VIEW_W = 960; VIEW_H = 860;
+      stageW = Math.min(availW, availH * VIEW_W / VIEW_H);
+      stageH = stageW * VIEW_H / VIEW_W;
+    } else if(document.body.classList.contains("movie") || !portrait){
+      VIEW_W = 960; VIEW_H = 720;
+      stageW = Math.min(availW, availH * VIEW_W / VIEW_H);
+      stageH = stageW * VIEW_H / VIEW_W;
+    } else {
+      stageW = availW;
+      stageH = Math.min(availH, availW * 2.05);
+      var tilesWide = Math.min(16, Math.max(12.5, availW / 30));
+      VIEW_W = Math.round(tilesWide * T * 1.5);
+      VIEW_H = Math.round(VIEW_W * stageH / stageW);
+    }
+    stage.style.width = Math.round(stageW) + "px";
+    stage.style.height = Math.round(stageH) + "px";
+    LAYOUT.stageW = Math.round(stageW); LAYOUT.stageH = Math.round(stageH);
+  }
+  if(cv.width !== VIEW_W || cv.height !== VIEW_H){
+    cv.width = VIEW_W; cv.height = VIEW_H;
+    ctx.imageSmoothingEnabled = false;
+  }
+  LAYOUT.tilesWide = VIEW_W / (T * 1.5);
+  LAYOUT.tilesHigh = VIEW_H / (T * 1.5);
+  LAYOUT.tilePx = LAYOUT.stageW ? LAYOUT.stageW / LAYOUT.tilesWide : 0;
+  if(portrait !== wasPortrait && typeof cam !== "undefined" && cam)
+    cam.snap = true;
+  if(typeof G !== "undefined" && G && typeof updateObjective === "function")
+    updateObjective();
+  if(typeof padWake === "function") padWake();
+}
+window.addEventListener("resize", syncLayout);
+window.addEventListener("orientationchange", function(){
+  setTimeout(syncLayout, 60);
+});
 
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function dist(x1,y1,x2,y2){ var dx=x2-x1, dy=y2-y1; return Math.sqrt(dx*dx+dy*dy); }
@@ -994,11 +1176,11 @@ ja:{
   traitFreeze:"<b>凍結ルーン</b>敵を鈍らせ<br>水面を凍らせて渡る",
   traitFlame:"<b>炎ルーン</b>燃焼ダメージで<br>じわじわ削る",
   traitBlast:"<b>爆風ルーン</b>大ノックバックと<br>範囲ダメージ",
-  titleControls:"移動 <kbd>WASD</kbd> / <kbd>矢印</kbd>（スマホは左のスティック）<br>攻撃 <kbd>J</kbd> / <kbd>Z</kbd>（剣は3段コンボ、弓は矢、短剣は背後で大ダメージ）<br>回避ダッシュ <kbd>K</kbd> / <kbd>X</kbd>（短剣装備時は格子を抜ける影渡り）<br>武器切替 <kbd>Q</kbd> / <kbd>1</kbd>〜<kbd>4</kbd>　ルーン切替 <kbd>F</kbd><br>調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br>困ったらスズに聞く <kbd>T</kbd>（タッチは「スズに聞く」ボタン／スズをタップ）<br>ステータス <kbd>I</kbd> / <kbd>Tab</kbd> / 右上のボタン（武器・シャード・BGM/効果音・言語の変更）<br>里では攻撃ボタンが「話す」になる。宿屋で回復、掲示板で依頼、祠で進化、門から出発。広場の屋台『開かずの小箱』でも遊べる",
+  titleControls:"移動 <kbd>WASD</kbd> / <kbd>矢印</kbd>（スマホは画面左下を触るとスティックが出る）<br>攻撃 <kbd>J</kbd> / <kbd>Z</kbd>（剣は3段コンボ、弓は矢、短剣は背後で大ダメージ）<br>回避ダッシュ <kbd>K</kbd> / <kbd>X</kbd>（短剣装備時は格子を抜ける影渡り）<br>武器切替 <kbd>Q</kbd> / <kbd>1</kbd>〜<kbd>4</kbd>　ルーン切替 <kbd>F</kbd><br>調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br>困ったらスズに聞く <kbd>T</kbd>（タッチは「スズに聞く」ボタン／スズをタップ）<br>ステータス <kbd>I</kbd> / <kbd>Tab</kbd> / 右上のボタン（武器・シャード・BGM/効果音・言語の変更）<br>里では攻撃ボタンが「話す」になる。宿屋で回復、掲示板で依頼、祠で進化、門から出発。広場の屋台『開かずの小箱』でも遊べる",
   startBtn:"冒険をはじめる",
   footText:"必須の道具は必ず手に入ります。ランダムなルーンは近道と隠し宝箱のために。",
   helpTitle:"操作とコツ",
-  helpControls:"移動 <kbd>WASD</kbd> / <kbd>矢印</kbd> / スティック<br>攻撃 <kbd>J</kbd> / <kbd>Z</kbd>　ダッシュ/影渡り <kbd>K</kbd> / <kbd>X</kbd><br>武器切替 <kbd>Q</kbd> / <kbd>1</kbd>〜<kbd>4</kbd>　ルーン切替 <kbd>F</kbd><br>調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br>スズに聞く <kbd>T</kbd> / 「スズに聞く」ボタン / スズをタップ（繰り返し聞くと具体的に教えてくれる）<br>ステータス <kbd>I</kbd> / <kbd>Tab</kbd> / 右上の「ステータス」ボタン（開いている間は一時停止。武器名・シャード・タイマー・BGM/効果音・言語はここ）<br><br>・目的表示の「トピック」は、今何についての目的かを示す。<br>・盾持ちは正面からの剣が効かない。磁力ハンマーで盾を剥がそう。<br>・凍結ルーンや凍結の弓で水面を凍らせて渡れる。氷は時間で溶ける。<br>・影渡りの短剣を装備してダッシュすると、向いた方向へ影渡りして格子をすり抜ける（壁は抜けられない）。<br>・格子看守は正面が硬く背後が弱点。影渡りで背後に回って短剣で刺そう。<br>・燭台の灯りを消すと光の壁が影になって渡れる。<br>・里の広場の屋台『開かずの小箱』は30秒のスコアアタック。箱の紋と同じ鍵を下の3本から選んでドラッグで押し込み、何個開けられるか競う。金色の鈴箱は+3秒、間違った鍵や弾かれミスは-1秒。キーボードでは1/2/3で鍵選択、矢印キーで移動、Q・Eで角度、Space長押しで押し込む。<br>・里の祠のそばとダンジョン入口の「試練の鈴」を鳴らすと、その周回だけ任意の試練を受けられる（いつでも解除可能）。",
+  helpControls:"移動 <kbd>WASD</kbd> / <kbd>矢印</kbd> / スティック（タッチは画面左下の好きな場所を触ると、そこがスティックの中心になる。半透明の操作パッドは数秒触らないと薄くなり、触れると戻る）<br>攻撃 <kbd>J</kbd> / <kbd>Z</kbd>　ダッシュ/影渡り <kbd>K</kbd> / <kbd>X</kbd><br>武器切替 <kbd>Q</kbd> / <kbd>1</kbd>〜<kbd>4</kbd>　ルーン切替 <kbd>F</kbd><br>調べる・開ける <kbd>E</kbd>　ブロックを戻す <kbd>R</kbd><br>スズに聞く <kbd>T</kbd> / 「スズに聞く」ボタン / スズをタップ（繰り返し聞くと具体的に教えてくれる）<br>ステータス <kbd>I</kbd> / <kbd>Tab</kbd> / 右上の「ステータス」ボタン（開いている間は一時停止。武器名・シャード・タイマー・BGM/効果音・言語はここ）<br><br>・目的表示の「トピック」は、今何についての目的かを示す。<br>・盾持ちは正面からの剣が効かない。磁力ハンマーで盾を剥がそう。<br>・凍結ルーンや凍結の弓で水面を凍らせて渡れる。氷は時間で溶ける。<br>・影渡りの短剣を装備してダッシュすると、向いた方向へ影渡りして格子をすり抜ける（壁は抜けられない）。<br>・格子看守は正面が硬く背後が弱点。影渡りで背後に回って短剣で刺そう。<br>・燭台の灯りを消すと光の壁が影になって渡れる。<br>・里の広場の屋台『開かずの小箱』は30秒のスコアアタック。箱の紋と同じ鍵を下の3本から選んでドラッグで押し込み、何個開けられるか競う。金色の鈴箱は+3秒、間違った鍵や弾かれミスは-1秒。キーボードでは1/2/3で鍵選択、矢印キーで移動、Q・Eで角度、Space長押しで押し込む。<br>・里の祠のそばとダンジョン入口の「試練の鈴」を鳴らすと、その周回だけ任意の試練を受けられる（いつでも解除可能）。",
   helpClose:"もどる",
   deathTitle:"力尽きた…",
   deathLead:"スズ「大丈夫、鈴はまだ鳴ってるよ！」武器とルーンはそのままに、この部屋の入口から再挑戦できます。",
@@ -1321,7 +1503,7 @@ ja:{
   confirmYes:"はい、最初から", confirmNo:"やめる",
   tutIntro:"スズ「ここが磁力の小ダンジョン。まずは基本を一緒に覚えよう。画面の案内を見てね。困ったら私に聞いて！」",
   tutHead:"案内 {n}/{total}",
-  tut_move:"移動：WASD／矢印（スマホは左スティック）で歩いてみて。",
+  tut_move:"移動：WASD／矢印（スマホは画面左下を触るとスティックが出るよ）で歩いてみて。",
   tut_attack:"攻撃：J（攻撃ボタン）で剣を振り、スライムに当ててみて！",
   tut_dash:"ダッシュ：K（ダッシュボタン）で回避。少しの間だけ無敵だよ。",
   tut_chest:"宝箱：近づいて E（調べるボタン）。入手は上のバナーに出るよ。",
@@ -1445,11 +1627,11 @@ en:{
   traitFreeze:"<b>Frost Rune</b>Slows enemies and<br>freezes water to cross",
   traitFlame:"<b>Flame Rune</b>Burns enemies<br>down over time",
   traitBlast:"<b>Blast Rune</b>Huge knockback<br>and splash damage",
-  titleControls:"Move <kbd>WASD</kbd> / <kbd>Arrows</kbd> (left stick on touch)<br>Attack <kbd>J</kbd> / <kbd>Z</kbd> (sword combo; bow shoots; dagger backstabs)<br>Dodge dash <kbd>K</kbd> / <kbd>X</kbd> (with the dagger: Shadowstep through grates)<br>Swap weapon <kbd>Q</kbd> / <kbd>1</kbd>–<kbd>4</kbd>　Swap rune <kbd>F</kbd><br>Examine / open <kbd>E</kbd>　Reset block <kbd>R</kbd><br>Stuck? Ask Suzu with <kbd>T</kbd> (touch: the Ask Suzu button, or tap Suzu)<br>Status <kbd>I</kbd> / <kbd>Tab</kbd> / top-right button (weapons, shards, BGM/SFX, language)<br>In the village, Attack becomes Talk: heal at the inn, requests at the board, evolve at the shrine, depart at the gate, or play The Unopenable Box stall in the plaza",
+  titleControls:"Move <kbd>WASD</kbd> / <kbd>Arrows</kbd> (touch the lower-left of the screen for the stick)<br>Attack <kbd>J</kbd> / <kbd>Z</kbd> (sword combo; bow shoots; dagger backstabs)<br>Dodge dash <kbd>K</kbd> / <kbd>X</kbd> (with the dagger: Shadowstep through grates)<br>Swap weapon <kbd>Q</kbd> / <kbd>1</kbd>–<kbd>4</kbd>　Swap rune <kbd>F</kbd><br>Examine / open <kbd>E</kbd>　Reset block <kbd>R</kbd><br>Stuck? Ask Suzu with <kbd>T</kbd> (touch: the Ask Suzu button, or tap Suzu)<br>Status <kbd>I</kbd> / <kbd>Tab</kbd> / top-right button (weapons, shards, BGM/SFX, language)<br>In the village, Attack becomes Talk: heal at the inn, requests at the board, evolve at the shrine, depart at the gate, or play The Unopenable Box stall in the plaza",
   startBtn:"Begin the Adventure",
   footText:"Essential tools are always within reach. Random runes are for shortcuts and hidden chests.",
   helpTitle:"Controls & Tips",
-  helpControls:"Move <kbd>WASD</kbd> / <kbd>Arrows</kbd> / stick<br>Attack <kbd>J</kbd> / <kbd>Z</kbd>　Dash / Shadowstep <kbd>K</kbd> / <kbd>X</kbd><br>Swap weapon <kbd>Q</kbd> / <kbd>1</kbd>–<kbd>4</kbd>　Swap rune <kbd>F</kbd><br>Examine / open <kbd>E</kbd>　Reset block <kbd>R</kbd><br>Ask Suzu with <kbd>T</kbd> / the Ask Suzu button / tapping Suzu (ask again for a more specific hint)<br>Status <kbd>I</kbd> / <kbd>Tab</kbd> / the Status button (pauses the game; weapon names, shards, timer, BGM/SFX and language live there)<br><br>• The Topic in the goal bar shows what the current goal is about.<br>• A shield-bearer's front is proof against your sword. Strip the shield with the Magnet Hammer.<br>• A Frost Rune or the Frost Bow freezes water into a path. Ice melts over time.<br>• With the Shadow Dagger equipped, dash to Shadowstep through grates (not walls).<br>• Lattice Wardens are armored in front and weak from behind. Shadowstep behind them and stab.<br>• Snuff a candle to turn a wall of light into passable shadow.<br>• The Unopenable Box stall in the village plaza is a 30-second score attack: pick the key matching the box emblem from the rack of three and drag it in — how many boxes can you open? Golden bell boxes give +3s; wrong keys and bounce-outs cost 1s. On keyboard: 1/2/3 picks a key, arrows move, Q/E turn, hold Space to push.<br>• Ring the Trial Bell by the village shrine or at a dungeon entrance to take an optional trial for that run only (release it any time).",
+  helpControls:"Move <kbd>WASD</kbd> / <kbd>Arrows</kbd> / stick (on touch, press anywhere in the lower-left of the screen and that spot becomes the stick centre; the translucent pad fades after a few idle seconds and returns when touched)<br>Attack <kbd>J</kbd> / <kbd>Z</kbd>　Dash / Shadowstep <kbd>K</kbd> / <kbd>X</kbd><br>Swap weapon <kbd>Q</kbd> / <kbd>1</kbd>–<kbd>4</kbd>　Swap rune <kbd>F</kbd><br>Examine / open <kbd>E</kbd>　Reset block <kbd>R</kbd><br>Ask Suzu with <kbd>T</kbd> / the Ask Suzu button / tapping Suzu (ask again for a more specific hint)<br>Status <kbd>I</kbd> / <kbd>Tab</kbd> / the Status button (pauses the game; weapon names, shards, timer, BGM/SFX and language live there)<br><br>• The Topic in the goal bar shows what the current goal is about.<br>• A shield-bearer's front is proof against your sword. Strip the shield with the Magnet Hammer.<br>• A Frost Rune or the Frost Bow freezes water into a path. Ice melts over time.<br>• With the Shadow Dagger equipped, dash to Shadowstep through grates (not walls).<br>• Lattice Wardens are armored in front and weak from behind. Shadowstep behind them and stab.<br>• Snuff a candle to turn a wall of light into passable shadow.<br>• The Unopenable Box stall in the village plaza is a 30-second score attack: pick the key matching the box emblem from the rack of three and drag it in — how many boxes can you open? Golden bell boxes give +3s; wrong keys and bounce-outs cost 1s. On keyboard: 1/2/3 picks a key, arrows move, Q/E turn, hold Space to push.<br>• Ring the Trial Bell by the village shrine or at a dungeon entrance to take an optional trial for that run only (release it any time).",
   helpClose:"Back",
   deathTitle:"You have fallen…",
   deathLead:"Suzu: “It's okay — my bell is still ringing!” Your weapons and runes stay with you. Retry from this room's entrance.",
@@ -1772,7 +1954,7 @@ en:{
   confirmYes:"Yes, Start Over", confirmNo:"Cancel",
   tutIntro:"Suzu: “This is the Magnet Dungeon. Let's learn the basics together — watch the guide on screen, and ask me if you get stuck!”",
   tutHead:"Guide {n}/{total}",
-  tut_move:"Move: WASD / arrows (left stick on touch).",
+  tut_move:"Move: WASD / arrows (touch the lower-left of the screen for the stick).",
   tut_attack:"Attack: swing with J (Attack button). Hit the slime!",
   tut_dash:"Dash: dodge with K (Dash button). Briefly invincible.",
   tut_chest:"Chest: stand close, press E (Check). Pickups show up top.",
@@ -2803,6 +2985,7 @@ function startVillage(preserve){
     .forEach(function(id){ document.getElementById(id).classList.remove("show"); });
   document.body.classList.remove("akazu");
   document.getElementById("akazuOverlay").classList.remove("show");
+  syncLayout();
   statusReturn = false; helpReturn = null;
   hideMessage();
   setBgm(villageBgm()); sfx("ui"); sfx("bell");
@@ -3238,7 +3421,9 @@ function updateObjective(){
   document.getElementById("roomName").textContent = t(room().nameKey);
   var topic = topicKey(), phase = phaseId();
   document.getElementById("topicText").textContent =
-    t("topicLabel") + (LANG==="ja" ? "：" : ": ") + t(topic);
+    (typeof LAYOUT!=="undefined" && LAYOUT.touch)
+      ? t(topic)
+      : t("topicLabel") + (LANG==="ja" ? "：" : ": ") + t(topic);
   if(lastPhase!==null && phase!==lastPhase && G.mode==="playing"){
     var bar = document.getElementById("objectiveBar");
     bar.classList.remove("pulse"); void bar.offsetWidth; bar.classList.add("pulse");
@@ -4265,13 +4450,16 @@ function addFloater(x,y,text,color){ G.floaters.push({x:x,y:y,t:1.1,text:text,co
 /* ---------------- Update ---------------- */
 var cam={x:0,y:0,zoom:1.5,snap:true};
 function updateCamera(dt){
-  var targetZoom=(!inVillage() && isBossRoom() && !room().bossDown) ? 1.22 : 1.5;
+  /* boss rooms zoom out; portrait starts narrower, so it zooms
+     out less (the room band stays above the overlay pad) */
+  var bossZoom = LAYOUT.portrait ? 1.38 : 1.22;
+  var targetZoom=(!inVillage() && isBossRoom() && !room().bossDown) ? bossZoom : 1.5;
   if(cam.snap) cam.zoom=targetZoom;
   else cam.zoom+=(targetZoom-cam.zoom)*Math.min(1,dt*2.2);
   var vw=VIEW_W/cam.zoom, vh=VIEW_H/cam.zoom;
   var BW=inVillage()?VW:W, BH=inVillage()?VH:H;
-  var tx=clamp(G.player.x-vw/2,0,Math.max(0,BW-vw));
-  var ty=clamp(G.player.y-vh/2,0,Math.max(0,BH-vh));
+  var tx=vw>=BW ? (BW-vw)/2 : clamp(G.player.x-vw/2,0,BW-vw);
+  var ty=vh>=BH ? (BH-vh)*0.38 : clamp(G.player.y-vh/2,0,BH-vh);
   if(cam.snap){ cam.x=tx; cam.y=ty; cam.snap=false; }
   else {
     var k=Math.min(1,dt*7);
@@ -5113,6 +5301,10 @@ function drawFestivalStall(tNow){
 function drawVillage(tNow){
   var lit = TOWN.stage>=1;
   pxRect(0,0,VIEW_W,VIEW_H,"#1d3320");
+  /* deep-forest backdrop beyond the fence (tall portrait stages) */
+  for(var fy2=18;fy2<VIEW_H;fy2+=54)
+    for(var fx2=18+((fy2/54)%2)*27;fx2<VIEW_W;fx2+=54)
+      pxRect(fx2,fy2,10,16,"rgba(20,44,24,0.85)");
   ctx.save();
   ctx.scale(cam.zoom,cam.zoom);
   ctx.translate(-cam.x,-cam.y);
@@ -5350,6 +5542,12 @@ function draw(){
   if(inVillage()){ drawVillage(performance.now()/1000); return; }
   var rm=room(), th=THEMES[rm.theme], tNow=performance.now()/1000;
   pxRect(0,0,VIEW_W,VIEW_H,"#05080f");
+  /* dark stone backdrop beyond the room walls: in portrait the
+     stage is taller than the 16-tile room, and this band below
+     the room is where the overlay pad / message bar rest */
+  ctx.strokeStyle="rgba(71,85,105,0.20)"; ctx.lineWidth=2;
+  for(var by=30;by<VIEW_H;by+=60){ ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(VIEW_W,by); ctx.stroke(); }
+  for(var bx2=30;bx2<VIEW_W;bx2+=60){ ctx.beginPath(); ctx.moveTo(bx2,0); ctx.lineTo(bx2,VIEW_H); ctx.stroke(); }
   ctx.save();
   ctx.scale(cam.zoom,cam.zoom);
   ctx.translate(-cam.x,-cam.y);
@@ -6807,8 +7005,10 @@ function openAkazu(origin){
     .forEach(function(id){ document.getElementById(id).classList.remove("show"); });
   document.body.classList.remove("movie");
   document.body.classList.add("akazu");
+  document.getElementById("bossbar").classList.remove("show");
+  document.getElementById("stage").classList.remove("boss-on");
   document.getElementById("akazuOverlay").classList.add("show");
-  if(cv.height!==AKAZU_H){ cv.height = AKAZU_H; ctx.imageSmoothingEnabled = false; }
+  syncLayout(); /* stall keeps its authored 960x860 framing */
   statusReturn = false; helpReturn = null;
   clearHeldInput(); hideMessage(); hideTutGuide();
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -6825,7 +7025,7 @@ function closeAkazu(dest){
   document.getElementById("akazuOverlay").classList.remove("show");
   document.getElementById("akazuOverlay").classList.remove("is-result");
   document.getElementById("akazuResult").classList.remove("show");
-  if(cv.height!==VIEW_H){ cv.height = VIEW_H; ctx.imageSmoothingEnabled = false; }
+  syncLayout(); /* back to the play-screen framing */
   clearHeldInput();
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   sfx("ui");
@@ -7662,6 +7862,9 @@ function startMovie(){
     .forEach(function(id){ document.getElementById(id).classList.remove("show"); });
   statusReturn = false; helpReturn = null;
   document.body.classList.add("movie");
+  document.getElementById("bossbar").classList.remove("show");
+  document.getElementById("stage").classList.remove("boss-on");
+  syncLayout(); /* movie keeps its authored 960x720 framing */
   hideTutGuide();
   setBgm("title");
   MOVIE = {scene:0, t:0};
@@ -7698,6 +7901,7 @@ function movieNext(){
 function finishMovie(){
   MOVIE = null;
   document.body.classList.remove("movie");
+  syncLayout();
   PROGRESS.movieSeen = true; saveProgress();
   try{ window.localStorage.setItem("runeDelverOpeningSeen","1"); }catch(e){}
   hideMessage();
@@ -8008,6 +8212,7 @@ function startGame(stage, opts){
   });
   document.body.classList.remove("akazu");
   document.getElementById("akazuOverlay").classList.remove("show");
+  syncLayout();
   statusReturn=false; helpReturn=null;
   hideMessage();
   /* stage start card: stage name + what this key means */
@@ -8128,7 +8333,13 @@ document.getElementById("msgSkip").addEventListener("click",function(ev){
 var helpReturn=null, statusReturn=false;
 function clearHeldInput(){
   keys={}; touchVec.x=0; touchVec.y=0; stickId=null;
+  if(typeof padPointers!=="undefined") padPointers={};
   document.getElementById("knob").style.transform="translate(-50%,-50%)";
+  var st=document.getElementById("stick");
+  if(st){ st.classList.remove("floating","active"); st.style.left=""; st.style.top=""; }
+  document.querySelectorAll(".tbtn.pressed").forEach(function(b){
+    b.classList.remove("pressed");
+  });
 }
 function openStatus(){
   if(!G || G.mode!=="playing" || G.message) return;
@@ -8201,43 +8412,90 @@ document.querySelectorAll(".seToggle").forEach(function(btn){
   });
 });
 
-/* ---------------- Touch controls ---------------- */
+/* ---------------- Touch controls: translucent overlay pad ----------------
+   Floating stick: touching the lower-left area of the play screen
+   makes that spot the stick centre (clamped so the base stays on
+   screen); releasing sends the base back to its home corner.
+   Buttons deepen while pressed, and the whole pad fades further
+   after a few seconds without pad input, returning on touch.
+   Pad events never bubble into the stage tap handler (tapping
+   Suzu / village targets), which the old below-stage panel
+   could not trigger either. */
 var stick=document.getElementById("stick"), knob=document.getElementById("knob");
-var stickId=null;
+var stickZone=document.getElementById("stickZone");
+var stickId=null, stickCx=0, stickCy=0;
+var padIdleTimer=null, padPointers={};
+function padWake(){
+  var pad=document.getElementById("touch");
+  if(pad) pad.classList.remove("idle-fade");
+  if(padIdleTimer) clearTimeout(padIdleTimer);
+  padIdleTimer=setTimeout(function(){
+    if(padPointers && Object.keys(padPointers).length){ padWake(); return; }
+    var p=document.getElementById("touch");
+    if(p) p.classList.add("idle-fade");
+  }, 4500);
+}
 function stickMove(ev){
-  var rect=stick.getBoundingClientRect();
-  var cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
-  var dx=ev.clientX-cx, dy=ev.clientY-cy;
-  var d=Math.sqrt(dx*dx+dy*dy), max=rect.width/2-8;
+  var dx=ev.clientX-stickCx, dy=ev.clientY-stickCy;
+  var d=Math.sqrt(dx*dx+dy*dy);
+  var max=Math.max(30, stick.offsetWidth/2-19);
   if(d>max){ dx*=max/d; dy*=max/d; d=max; }
   knob.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";
-  var dead=8;
-  if(d<dead){ touchVec.x=0; touchVec.y=0; }
+  if(d<7){ touchVec.x=0; touchVec.y=0; }
   else { touchVec.x=dx/max; touchVec.y=dy/max; }
 }
-stick.addEventListener("pointerdown",function(ev){
-  ev.preventDefault(); audioInit();
-  stickId=ev.pointerId; stick.setPointerCapture(ev.pointerId); stickMove(ev);
+stickZone.addEventListener("pointerdown",function(ev){
+  ev.preventDefault(); ev.stopPropagation(); audioInit(); padWake();
+  if(stickId!==null) return;
+  stickId=ev.pointerId; padPointers[ev.pointerId]=1;
+  try{ stickZone.setPointerCapture(ev.pointerId); }catch(e){}
+  var stage=document.getElementById("stage"), rect=stage.getBoundingClientRect();
+  var r=stick.offsetWidth/2;
+  stickCx=clamp(ev.clientX, rect.left+r+4, rect.right-r-4);
+  stickCy=clamp(ev.clientY, rect.top+r+4, rect.bottom-r-4);
+  stick.classList.remove("returning");
+  stick.classList.add("floating","active");
+  stick.style.left=(stickCx-rect.left)+"px";
+  stick.style.top=(stickCy-rect.top)+"px";
+  stickMove(ev);
 });
-stick.addEventListener("pointermove",function(ev){
-  if(ev.pointerId===stickId){ ev.preventDefault(); stickMove(ev); }
+stickZone.addEventListener("pointermove",function(ev){
+  if(ev.pointerId===stickId){ ev.preventDefault(); ev.stopPropagation(); padWake(); stickMove(ev); }
 });
 function stickEnd(ev){
   if(ev.pointerId!==stickId) return;
-  stickId=null; touchVec.x=0; touchVec.y=0;
+  ev.preventDefault(); ev.stopPropagation();
+  stickId=null; delete padPointers[ev.pointerId];
+  touchVec.x=0; touchVec.y=0;
   knob.style.transform="translate(-50%,-50%)";
+  stick.classList.remove("floating","active");
+  stick.classList.add("returning");
+  stick.style.left=""; stick.style.top="";
+  setTimeout(function(){ stick.classList.remove("returning"); }, 220);
+  padWake();
 }
-stick.addEventListener("pointerup",stickEnd);
-stick.addEventListener("pointercancel",stickEnd);
+stickZone.addEventListener("pointerup",stickEnd);
+stickZone.addEventListener("pointercancel",stickEnd);
+stickZone.addEventListener("contextmenu",function(ev){ ev.preventDefault(); });
 function bindTouch(id, fn){
   var el=document.getElementById(id);
   el.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); audioInit();
+    ev.preventDefault(); ev.stopPropagation(); audioInit(); padWake();
+    padPointers[ev.pointerId]=1;
+    el.classList.add("pressed");
+    try{ el.setPointerCapture(ev.pointerId); }catch(e){}
     if(G.mode==="movie"){ advanceMessage(); return; }
     if(G.mode!=="playing") return;
     if(G.message){ advanceMessage(); return; }
     fn();
   });
+  function release(ev){
+    delete padPointers[ev.pointerId];
+    el.classList.remove("pressed");
+    padWake();
+  }
+  el.addEventListener("pointerup",release);
+  el.addEventListener("pointercancel",release);
   el.addEventListener("contextmenu",function(ev){ ev.preventDefault(); });
 }
 bindTouch("tAtk",doAttack);
@@ -8313,8 +8571,10 @@ document.addEventListener("wheel",function(ev){
 },{passive:false});
 
 /* ---------------- Main loop ---------------- */
+syncLayout();
 resetGame();
 applyLang();
+syncLayout(); /* goal-bar text may have changed its height */
 if(location.hash==="#akazu") openAkazu("title");
 var lastT=performance.now();
 function loop(now){
@@ -8344,6 +8604,8 @@ window.__runeDelver={ get state(){return G;}, start:startGame, retry:retryRoom, 
   nearestVillage:nearestVillageTarget, evolveCost:EVOLVE_COST,
   get bannerQueue(){return bannerQueue;},
   get cam(){return cam;},
+  get layout(){return LAYOUT;}, syncLayout:syncLayout,
+  get view(){return {w:VIEW_W,h:VIEW_H};},
   openAkazu:openAkazu, closeAkazu:closeAkazu, akazuReset:akazuResetRound,
   akazuSelect:akazuSelectKey, akazuNextBox:akazuNextBox,
   akazuFinish:akazuFinishRun, akazuOpened:akazuBoxOpened, akazuMiss:akazuMiss,
