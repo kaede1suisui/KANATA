@@ -50,6 +50,23 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 @media (max-width:640px){#hpWrap{width:112px}#warn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 248px)}}
 @media (prefers-reduced-motion:reduce){#dangerEdge.on{animation:none}}
 #fps{font-size:10px;color:rgba(255,240,214,.55);letter-spacing:.1em;padding-left:2px}
+#springLine{display:none;color:#bfe3ff!important;letter-spacing:.18em!important;font-weight:700!important}
+#toast{left:50%;transform:translate(-50%,-6px);top:calc(env(safe-area-inset-top,0px) + 62px);max-width:min(520px,86vw);
+ background:rgba(24,20,38,.62);border:1px solid rgba(255,217,160,.55);border-radius:99px;padding:8px 18px;
+ font-family:"Kaisei Tokumin",serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-align:center;
+ opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:13}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#huntFlash{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at 50% 52%,transparent 42%,rgba(255,190,90,.5) 100%)}
+.memoryStrip{margin-top:14px;max-width:460px;background:rgba(8,10,24,.42);border:1px solid rgba(255,225,180,.3);
+ border-radius:14px;padding:10px 13px;backdrop-filter:blur(5px)}
+.memoryStrip .memHead{font-size:11px;letter-spacing:.24em;color:#ffc98a;font-weight:900;display:flex;justify-content:space-between;gap:12px}
+.memoryStrip .memBest{letter-spacing:.08em;color:rgba(255,240,216,.85);font-weight:700}
+.memoryStrip .memList{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.memChip{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#ffe9c8;background:rgba(255,190,100,.14);
+ border:1px solid rgba(255,217,160,.4);border-radius:99px;padding:3px 9px}
+.memChip.locked{color:rgba(255,240,216,.42);background:rgba(255,255,255,.04);border-color:rgba(255,225,180,.16)}
+.memoryStrip .memNote{font-size:10.5px;line-height:1.6;color:rgba(255,240,216,.72);margin-top:6px}
 #objective{top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);max-width:min(46vw,430px);text-align:center;font-size:13.5px;font-weight:700;letter-spacing:.04em;padding:8px 16px;border-radius:99px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #objective .dot{color:#ffb45e;margin-right:7px}
 #topRight{top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:7px}
@@ -95,6 +112,24 @@ h1 .sub{display:block;font-size:.42em;letter-spacing:.14em;color:#ffe7c2;margin-
 .record .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ghostBtn{border:1px solid rgba(255,225,180,.5);background:rgba(255,255,255,.06);border-radius:99px;padding:12px 22px;font-weight:900;font-size:14px;letter-spacing:.08em;text-decoration:none;color:#fff3dd;display:inline-flex;align-items:center}
 .credits{margin-top:16px;font-size:10px;line-height:1.7;color:rgba(255,240,216,.55)}
+.compareLine{font-family:"Kaisei Tokumin",serif;font-size:15px;font-weight:700;color:#ffe2b8;margin:-4px 0 12px;line-height:1.6}
+.compareLine .best{color:#ffd166}
+.hintBox{text-align:left;background:rgba(255,190,100,.1);border:1px solid rgba(255,217,160,.42);
+ border-radius:14px;padding:11px 14px;margin:0 0 12px}
+.hintBox .hintHead{font-size:10.5px;letter-spacing:.26em;color:#ffc98a;font-weight:900;margin-bottom:4px}
+.hintBox .hintText{font-family:"Kaisei Tokumin",serif;font-size:15px;line-height:1.65;color:#fdf3df}
+.unlockBox{text-align:left;background:rgba(120,160,255,.1);border:1px solid rgba(170,200,255,.42);
+ border-radius:14px;padding:11px 14px;margin:0 0 12px}
+.unlockBox .hintHead{font-size:10.5px;letter-spacing:.26em;color:#bcd4ff;font-weight:900;margin-bottom:4px}
+.unlockBox .unlockName{font-family:"Kaisei Tokumin",serif;font-size:17px;font-weight:800;color:#eef4ff}
+.unlockBox .unlockDesc{font-size:12px;line-height:1.65;color:rgba(238,244,255,.85);margin-top:2px}
+.memoryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.memCell{border:1px solid rgba(255,225,180,.28);background:rgba(255,190,100,.09);border-radius:10px;
+ padding:7px 4px;font-size:11px;font-weight:700;color:#ffe9c8;line-height:1.35}
+.memCell.locked{color:rgba(255,240,216,.38);background:rgba(255,255,255,.03);border-color:rgba(255,225,180,.13)}
+.memCell.new{border-color:#ffd166;color:#fff3d6;box-shadow:0 0 0 1px rgba(255,209,102,.45) inset}
+.nextTitle{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:rgba(255,240,216,.88);margin:0 0 16px;line-height:1.6}
+.nextTitle b{color:#ffd9a0}
 #seasonTitle{position:fixed;z-index:9;left:50%;top:24%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
 #seasonTitle.on{opacity:1}
 #seasonTitle .big{font-family:"Kaisei Tokumin",serif;font-size:clamp(44px,10vw,84px);font-weight:800;letter-spacing:.34em;text-indent:.34em;text-shadow:0 4px 34px rgba(0,0,0,.8)}
@@ -106,7 +141,7 @@ h1 .sub{display:block;font-size:.42em;letter-spacing:.14em;color:#ffe7c2;margin-
 #creditModal.show{display:flex}
 #creditModal .record{text-align:left}
 #creditModal p{font-size:12.5px;line-height:1.9;color:#f3e8d2}
-body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #stickZone,body:not(.playing) #buttons,body:not(.playing) #hint,body:not(.playing) #mono,body:not(.playing) #warn{display:none!important}
+body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #stickZone,body:not(.playing) #buttons,body:not(.playing) #hint,body:not(.playing) #mono,body:not(.playing) #warn,body:not(.playing) #toast{display:none!important}
 #endCard.hidden{display:none}
 #err{position:fixed;z-index:99;left:10px;right:10px;top:70px;display:none;background:rgba(120,20,20,.92);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;white-space:pre-wrap}
 @media (max-width:640px){
@@ -120,6 +155,21 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
  #stickBase{left:20px;width:108px;height:108px}
  #buttons{width:158px;height:148px;right:10px}
  #btnPounce{width:80px;height:80px}
+ #toast{top:calc(env(safe-area-inset-top,0px) + 252px);font-size:12.5px;padding:7px 14px}
+ .record{padding:20px 18px 18px}
+ .record h2{font-size:24px}
+ .record .verdict{font-size:14.5px;margin:10px 0 12px}
+ .stats{margin-bottom:12px}
+ .stat{padding:7px 4px}
+ .stat b{font-size:17px}
+ .memoryStrip{max-width:calc(100vw - 36px);padding:9px 11px}
+ .record .credits{display:none}
+ .lede{line-height:1.7}
+}
+@media (max-height:560px){
+ .lede{display:none}
+ .ctrlNote{display:none}
+ h1{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){.overlay{transition:none}}
 </style>
@@ -128,12 +178,13 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
 <div id="game"></div>
 <div id="vignette"></div>
 <div id="dangerEdge"></div>
+<div id="huntFlash"></div>
 <div id="dangerMark">▲</div>
 <div id="seasonTitle"><div class="big" id="seasonBig">冬</div><div class="small" id="seasonSmall">雪原と飢え</div></div>
 <div id="err"></div>
 
 <div class="hud" id="topLeft">
-  <div class="chip" id="stageChip"><span id="stageName">子狼期</span><small id="stageSub">生後3ヶ月 ・ 冬の夕暮れ</small></div>
+  <div class="chip" id="stageChip"><span id="stageName">子狼期</span><small id="stageSub">生後3ヶ月 ・ 冬の夕暮れ</small><small id="springLine"></small></div>
   <div class="chip" id="bellyWrap"><div id="bellyLabel"><span id="bellyName">おなか</span><span id="bellyVal">72</span></div><div id="bellyBar"><div id="bellyFill"></div></div></div>
   <div class="chip" id="hpWrap"><div id="hpLabel"><span id="hpName">体力</span><span id="hpVal">100</span></div><div id="hpBar"><div id="hpFill"></div></div>
   <div id="familyLine"></div></div>
@@ -149,6 +200,7 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
 <div class="hud" id="mono" role="button" aria-label="Next"><div id="monoText"></div><div id="monoNext">▼ TAP</div></div>
 <div class="hud" id="hint"></div>
 <div class="hud" id="warn"></div>
+<div class="hud" id="toast" aria-live="polite"></div>
 
 <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
 <div id="buttons">
@@ -167,6 +219,7 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
       <button class="ghostBtn" id="btnNewLife"><span id="lblNewLife">新しい一生</span></button>
     </div>
     <div class="ctrlNote" id="ctrlNote">スマホ：左スティックで移動 ／ 右ボタンで走る・遠吠え・飛びかかる<br>PC：WASD・矢印キー ／ Shift 走る ／ Space 飛びかかる ／ F 遠吠え</div>
+    <div class="memoryStrip" id="memoryStrip"></div>
   </div>
 </div>
 
@@ -185,6 +238,11 @@ body:not(.playing) #topLeft,body:not(.playing) #objective,body:not(.playing) #st
       <div class="stat"><b id="stDist">0m</b><span id="stDistL">歩いた距離</span></div>
       <div class="stat"><b id="stHowl">0</b><span id="stHowlL">遠吠え</span></div>
     </div>
+    <div class="compareLine" id="endCompare"></div>
+    <div class="hintBox" id="endHintBox"><div class="hintHead" id="endHintHead">前世への言伝</div><div class="hintText" id="endHint"></div></div>
+    <div class="unlockBox" id="endUnlockBox"><div class="hintHead" id="endUnlockHead">前世の記憶が戻った</div><div class="unlockName" id="endUnlockName"></div><div class="unlockDesc" id="endUnlockDesc"></div></div>
+    <div class="memoryGrid" id="endMemoryGrid"></div>
+    <div class="nextTitle" id="endNextTitle"></div>
     <div class="row">
       <a class="bigBtn" id="btnShare" target="_blank" rel="noopener" style="text-decoration:none;font-size:15px;padding:13px 26px">𝕏 <span id="lblShare">人生を共有</span></a>
       <button class="ghostBtn" id="btnCopy"><span id="lblCopy">結果をコピー</span></button>
@@ -419,6 +477,111 @@ Object.assign(T.en.events,{
  oldAge:["Sleepy. …It was a long dream.","The moon has come for me."]
 });
 
+/* ---- severe-life text: memories, hints, titles, comparisons ---- */
+Object.assign(T.ja,{
+ lede:"目覚めたら、雪原の子狼だった。襲来、崖、飢え。四季を巡り、群れを離れ、伴侶と子を育て、老いて月へ吠える。最大20年。死ぬたびに、前世の記憶をひとつ思い出す。",
+ springIn:function(d){return "春まであと"+d+"日";},
+ memoryHead:"前世の記憶",memoryNote:"死ぬたびに、ひとつ思い出す。次の一生が、少しだけ生きやすくなる。",
+ memoryBest:function(y){return y>0?("自己ベスト "+(Math.round(y*10)/10)+"年"):"";},
+ memoryCount:function(n,total){return n+" / "+total;},
+ hintHead:"前世への言伝",unlockHead:"前世の記憶が戻った",
+ memoryAllUnlocked:"前世の記憶は、すべて戻った。",
+ deathHints:{
+  fall:"雪崩れの音がしたら、すぐ戻れ。崖際で踏みとどまるな。",
+  enemy:"予兆の音がしたら、まず距離を取れ。戦うのは、群れが揃ってからだ。",
+  starve:"おなかが半分を切ったら狩りを始めろ。冬は獲物が少ない。",
+  old:"老いたら無理に先頭で戦うな。群れに守られて、静かに生きろ。"},
+ memories:{
+  raid:{name:"襲来の予兆",desc:"襲来の気配に早く気づく。警告が長くなり、逃げる時間が増える。"},
+  prey:{name:"獲物の気配",desc:"空腹のとき、獲物の匂いが光の柱で分かる。獲物の戻りも早くなる。"},
+  cliff:{name:"崖の記憶",desc:"崖際の警告が早く出て、滑っても踏みとどまる時間が長くなる。"},
+  hunger:{name:"飢えの記憶",desc:"獲物を無駄なく食べる。おなかの減りが少し遅くなる。"},
+  pack:{name:"群れの声",desc:"遠吠えに応える群れが強くなる。しばらく群れの攻撃が上がる。"},
+  hunt:{name:"風下の狩り",desc:"飛びかかりが強く、遠くまで届く。獲物も疲れやすくなる。"},
+  winter:{name:"冬の備え",desc:"冬のおなかの減りが遅くなり、ウサギが少し増える。"},
+  wounds:{name:"傷の手当て",desc:"傷の回復が早くなり、獲物で体力がよく戻る。"},
+  old:{name:"老いの知恵",desc:"老いても足取りが衰えにくく、静かな最期が少し遠のく。"}},
+ titles:{snowPup:"雪に消えた子狼",pup:"雪原の子狼",wanderer:"巣立ちの旅狼",seeker:"縄張りを求める狼",
+  youngHunter:"若き狩人",hunter:"雪原の狩人",packLeader:"群れの長",guardian:"群れの守護者",
+  seasoned:"熟練の狩人",forestGuard:"森の番人",survivor:"生き抜いた狼",whiteElder:"白毛の長老",
+  elder:"森の長老",winterElder:"冬を越えた長老",moonWolf:"月に近い狼",nearLegend:"伝説に近い狼",
+  legend:"伝説の狼",legend20:"二十年の伝説"},
+ compareFirst:"初めての一生だった。ここから、記憶が積み重なっていく。",
+ compareBest:function(d){return '<span class="best">自己ベスト更新！</span> 前回より'+d+'年長生きした。';},
+ compareLonger:function(d){return "前回より"+d+"年長生きした。";},
+ compareShorter:function(d,best){return "前回より"+d+"年短い一生だった。自己ベストは"+best+"年。";},
+ compareSame:function(best){return "前回と同じ年数だった。自己ベストは"+best+"年。";},
+ nextTitleText:function(name,remain){return '次の称号「<b>'+name+'</b>」まであと'+remain+'年';},
+ titleMaxText:"最高の称号に到達した。",
+ toastPack:"群れが、応えた",toastDistant:"遠くで、誰かが応えた",toastBirth:"子が生まれた",
+ toastHunt:"獲物を捕らえた",toastDeer:"鹿を倒した",
+ creditBody:"Three.js（MIT License）を使用。ポストプロセス（ブルーム・色調・ビネット）、四季の環境遷移、地形・針葉樹・狼・鹿の手続き生成、簡易物理、バーチャルスティック、環境音・効果音合成は本作向けに自前実装。一生の途中セーブと、前世の記憶・自己ベストは、この端末のブラウザ内に別々に保存されます。",
+ shareText:function(s){return "『狼の一生 ―転生したらオオカミだった―』\n"+
+   s.years+"年"+s.seasons+"季節を生き、子孫"+s.desc+"匹、襲来を"+s.raid+"回退けた。\n"+
+   "最期は"+s.cause+"。称号は「"+s.title+"」。前世の記憶 "+s.memories+"/9。\n#狼の一生 #ブラウザゲーム";}
+});
+Object.assign(T.ja.events,{
+ recallRaid:["……前世の記憶だ。この音のあとに、死が来た。","まず距離を取るんだ。"],
+ recallCliff:["……思い出した。雪崩れの音がしたら、すぐ戻れ。"],
+ recallPrey:["……前世で飢えた記憶が、鼻を利かせる。獲物の匂いだ。"],
+ recallWinter:["……冬だ。前世の飢えを思い出して、備えよう。"],
+ packAnswer:["群れの遠吠えが、重なった。","一人じゃない。"],
+ distantAnswer:["遠くで、知らない狼が応えた。","森は、まだ俺の声を覚えている。"],
+ birthCelebration:["巣穴から、小さな鳴き声がする。","子が生まれた。俺も、親になったんだ。","この温もりを、守り抜く。"]
+});
+Object.assign(T.en,{
+ lede:"You wake as a wolf pup on a snowy plain. Attacks, cliffs, hunger. Live through the seasons, leave the pack, raise pups, and grow old howling at the moon. Up to twenty years — and each death returns one memory of a past life.",
+ springIn:function(d){return d+(d===1?" day":" days")+" to spring";},
+ memoryHead:"PAST-LIFE MEMORIES",memoryNote:"Each death returns one memory. The next life gets a little easier.",
+ memoryBest:function(y){return y>0?("Best "+(Math.round(y*10)/10)+" yrs"):"";},
+ memoryCount:function(n,total){return n+" / "+total;},
+ hintHead:"A MESSAGE TO YOUR NEXT LIFE",unlockHead:"A PAST-LIFE MEMORY RETURNS",
+ memoryAllUnlocked:"Every past-life memory has returned.",
+ deathHints:{
+  fall:"When the snow starts to crumble, turn back at once. Never linger on the edge.",
+  enemy:"When you hear the warning signs, make distance first. Fight only with your pack beside you.",
+  starve:"Start hunting before your belly is half empty. Winter prey is scarce.",
+  old:"When you are old, do not lead the fight. Let the pack guard you, and live quietly."},
+ memories:{
+  raid:{name:"Signs of Attack",desc:"You sense raids earlier. The warning lasts longer, giving you more time to flee."},
+  prey:{name:"Scent of Prey",desc:"When hungry, prey scent shows as a pillar of light, and prey returns sooner."},
+  cliff:{name:"Memory of Cliffs",desc:"Cliff warnings come earlier, and you can dig in longer before sliding."},
+  hunger:{name:"Memory of Hunger",desc:"You waste nothing of a kill. Your belly empties more slowly."},
+  pack:{name:"Voice of the Pack",desc:"The pack answers your howl more strongly, and fights harder for a while."},
+  hunt:{name:"Downwind Hunt",desc:"Your pounce hits harder and reaches farther. Prey tires faster."},
+  winter:{name:"Winter Stores",desc:"Winter hunger drains you more slowly, and rabbits are a little more plentiful."},
+  wounds:{name:"Tending Wounds",desc:"Wounds mend faster, and prey restores more health."},
+  old:{name:"Wisdom of Age",desc:"Your legs fail more slowly in old age, and the quiet end comes later."}},
+ titles:{snowPup:"Pup Lost to Snow",pup:"Pup of the Snowfield",wanderer:"Wolf Who Left the Den",
+  seeker:"Wolf Seeking Territory",youngHunter:"Young Hunter",hunter:"Hunter of the Snowfield",
+  packLeader:"Leader of the Pack",guardian:"Guardian of the Pack",seasoned:"Seasoned Hunter",
+  forestGuard:"Guardian of the Forest",survivor:"The One Who Lived",whiteElder:"White-Furred Elder",
+  elder:"Elder of the Forest",winterElder:"Elder Who Outlived Winter",moonWolf:"Wolf Near the Moon",
+  nearLegend:"Nearly a Legend",legend:"Legendary Wolf",legend20:"Twenty-Year Legend"},
+ compareFirst:"Your first life. From here, the memories begin to gather.",
+ compareBest:function(d){return '<span class="best">New personal best!</span> You lived '+d+' years longer than last time.';},
+ compareLonger:function(d){return "You lived "+d+" years longer than last time.";},
+ compareShorter:function(d,best){return "This life was "+d+" years shorter than the last. Your best is "+best+" years.";},
+ compareSame:function(best){return "The same span as last time. Your best is "+best+" years.";},
+ nextTitleText:function(name,remain){return 'Next title “<b>'+name+'</b>” in '+remain+' years';},
+ titleMaxText:"You reached the highest title.",
+ toastPack:"The pack answered",toastDistant:"Someone answered, far away",toastBirth:"Pups are born",
+ toastHunt:"Prey caught",toastDeer:"Deer brought down",
+ creditBody:"Built with Three.js (MIT License). Post-processing, seasonal transitions, procedural terrain, conifers, wolves and deer, simple physics, virtual stick and synthesized audio are custom implementations. Your life in progress, past-life memories and personal best are saved separately in this browser on this device.",
+ shareText:function(s){return "A Wolf's Life — Reborn as a Wolf\n"+
+   "Lived "+s.years+" years and "+s.seasons+" seasons, "+s.desc+" descendants, repelled "+s.raid+" attacks.\n"+
+   "The end came by "+s.cause+". Title: "+s.title+". Past-life memories "+s.memories+"/9.\n#AWolfsLife";}
+});
+Object.assign(T.en.events,{
+ recallRaid:["…A past-life memory. Death came after this sound.","Make distance first."],
+ recallCliff:["…I remember. When the snow crumbles, turn back at once."],
+ recallPrey:["…Hunger from a past life sharpens my nose. Prey, that way."],
+ recallWinter:["…Winter. Remember the hunger of a past life, and prepare."],
+ packAnswer:["The pack's howls overlapped mine.","I am not alone."],
+ distantAnswer:["Far away, an unknown wolf answered.","The forest still remembers my voice."],
+ birthCelebration:["Small cries from the den.","Pups. I am a parent now.","I will protect this warmth."]
+});
+
 /* ================= helpers ================= */
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function lerp(a,b,t){return a+(b-a)*t;}
@@ -440,16 +603,24 @@ function groundH(x,z){
 function raidInterval(r){return 30+r*90;} /* 30s..120s lottery between raids */
 function fallDamage(drop){
   if(drop<3)return 0;
-  if(drop<6)return 14;
-  if(drop<8.5)return 34;
-  return 62; /* full cliff: lethal when already hurt, sometimes even fresh */
+  if(drop<6)return 20;
+  if(drop<8.5)return 46;
+  return 82; /* full cliff: usually lethal for a pup, grave at any age */
 }
 function enemyStats(type){
-  if(type==="bear")return{hp:135,speed:4.6,dmgMin:17,dmgMax:29,scale:1.55,range:2.3};
-  if(type==="lynx")return{hp:58,speed:6.4,dmgMin:8,dmgMax:14,scale:0.82,range:1.5};
-  return{hp:78,speed:5.9,dmgMin:10,dmgMax:18,scale:1.14,range:1.8}; /* rival wolf */
+  if(type==="bear")return{hp:145,speed:4.8,dmgMin:17,dmgMax:29,scale:1.55,range:2.3};
+  if(type==="lynx")return{hp:60,speed:6.6,dmgMin:8,dmgMax:15,scale:0.82,range:1.5};
+  return{hp:84,speed:6.0,dmgMin:10,dmgMax:18,scale:1.14,range:1.8}; /* rival wolf */
 }
-function pickEnemyType(r){return r<0.34?"bear":(r<0.72?"rival":"lynx");}
+function pickEnemyType(r,age,season){
+  /* pups meet predators, young wolves meet rivals over territory,
+     prime packs draw bears, old wolves are stalked by lynx and rivals */
+  var w=(age==null||age<1)?[0.28,0.38,0.34]:
+        age<3?[0.26,0.58,0.16]:
+        age<9?[0.55,0.30,0.15]:[0.24,0.40,0.36];
+  if(season===3){w[0]+=0.05;w[2]-=0.05;} /* hungry bears in winter */
+  return r<w[0]?"bear":(r<w[0]+w[1]?"rival":"lynx");
+}
 function objectiveKey(stage,motherAlive,familyAlive,raidState){
   if(raidState==="warn")return"objRaidWarn";
   if(raidState==="fight")return"objRaidFight";
@@ -471,57 +642,154 @@ function ageScale(age){
   if(age<9)return 1.06;
   return lerp(1.06,0.96,clamp((age-9)/8,0,1));
 }
-function ageSpeedMul(age){
-  if(age<1)return lerp(0.78,0.95,age);
-  if(age<3)return lerp(0.95,1.05,(age-1)/2);
-  if(age<9)return 1.06;
-  return lerp(1.06,0.62,clamp((age-9)/7,0,1));
+function ageSpeedMul(age,owned){
+  if(age<1)return lerp(0.74,0.92,age);
+  if(age<3)return lerp(0.92,1.03,(age-1)/2);
+  if(age<9)return 1.05;
+  var floor=(owned&&owned.indexOf("old")>=0)?0.68:0.58;
+  return lerp(1.05,floor,clamp((age-9)/7,0,1));
 }
 function ageMaxHp(age){
-  if(age<1)return Math.round(lerp(92,112,age));
-  if(age<3)return Math.round(lerp(112,128,(age-1)/2));
-  if(age<9)return 132;
-  return Math.round(lerp(132,68,clamp((age-9)/8,0,1)));
+  if(age<1)return Math.round(lerp(84,102,age));
+  if(age<3)return Math.round(lerp(106,126,(age-1)/2));
+  if(age<9)return 128;
+  return Math.round(lerp(128,60,clamp((age-9)/8,0,1)));
 }
-function bellyDrain(season,age,running){ /* per second; season 0 spring..3 winter.
-     Rates are 1.5x the old 45s-season values, so hunger per season/year is unchanged. */
-  var base=[0.30,0.255,0.375,0.60][season];
-  var ageK=age<1?0.8:(age>=9?0.9:1.05);
-  return base*ageK+(running?0.15:0);
+function bellyDrain(season,age,running,owned){ /* per second; season 0 spring..3 winter.
+     Severe hunger: a winter pup must hunt roughly every half season. */
+  var base=[0.36,0.30,0.46,0.68][season];
+  var ageK=age<1?0.92:(age<3?0.9:(age>=9?0.88:1.08)); /* prime feeds a pack */
+  var mem=1;
+  if(owned){
+    if(owned.indexOf("hunger")>=0)mem*=0.92;
+    if(season===3&&owned.indexOf("winter")>=0)mem*=0.90;
+  }
+  return (base*ageK+(running?0.2:0))*mem;
 }
-function raidIntervalFor(season,age,r){ /* keeps the 30s-2min lottery, season/age shift it */
-  var k=[1.0,1.18,0.92,0.72][season]*(age<1?1.1:(age>=9?1.05:0.92));
-  return clamp(raidInterval(r)*k,30,120);
+function raidIntervalFor(season,age,r){ /* the 30s-2min lottery is kept;
+     season and age only reshape it inside that range */
+  var k=[1.0,1.14,0.9,0.72][season]*(age<1?0.8:(age<3?1.05:(age>=9?0.98:0.8)));
+  return clamp(30+(raidInterval(r)-30)*k,30,120);
 }
 function raidStrength(season,age){
-  return [0.95,0.88,1.02,1.16][season]*(age<1?0.85:(age<3?1.0:(age<9?1.14:0.96)));
+  /* prime years are the reward: relatively weaker raids against a pack */
+  return [1.0,0.92,1.06,1.15][season]*(age<1?0.92:(age<3?0.76:(age<9?1.24:0.96)));
 }
-function preyCounts(season){ /* {rabbit,deer} alive at once */
-  return[{rabbit:5,deer:2},{rabbit:4,deer:3},{rabbit:3,deer:3},{rabbit:2,deer:1}][season];
+function preyCounts(season,owned,age){ /* {rabbit,deer} alive at once */
+  var c=[{rabbit:5,deer:2},{rabbit:4,deer:2},{rabbit:3,deer:3},{rabbit:3,deer:1}][season];
+  if(season===3&&owned&&owned.indexOf("winter")>=0)c={rabbit:c.rabbit+1,deer:c.deer};
+  return c;
 }
-function oldAgeDeathRate(age){ /* per second hazard from age 9; certain by 20.
-     1.5x the old rate, so the lifespan distribution in years is unchanged
-     at the faster 2-minutes-per-year clock (8-12 years a fine life). */
+function raidWarnDuration(age,owned){ /* fair telegraphs: time to flee */
+  return 4.0+(age>=3&&age<9?0.5:0)+((owned&&owned.indexOf("raid")>=0)?1.6:0);
+}
+function playerTargetBias(age){ /* predators pick the pup; the pack shields
+     the prime wolf; the old wolf is targeted again */
+  return age<1?0.52:(age<3?1.0:(age<9?0.88:0.9));
+}
+function pounceDamageRange(age,owned){
+  var r=age<1?[14,21]:(age<3?[20,30]:(age<9?[22,34]:[14,22]));
+  var k=(owned&&owned.indexOf("hunt")>=0)?1.18:1;
+  return[r[0]*k,r[1]*k];
+}
+function regenRate(age,belly,owned){ /* wounds linger early; prime packs mend */
+  if(belly<=40)return 0;
+  var base=age<1?0.18:(age<3?0.22:(age<9?0.18:0.16));
+  if(belly<=55)base*=0.45;
+  if(owned&&owned.indexOf("wounds")>=0)base*=1.6;
+  return base;
+}
+function starveDamageRate(age){return age<3?3.0:2.6;}
+function foodValue(kind,owned){
+  var k=(owned&&owned.indexOf("hunger")>=0)?1.15:1;
+  return (kind==="deer"?78:36)*k;
+}
+function daysToSpring(season,seasonT){ /* one game day per second of winter */
+  if(season!==3)return 0;
+  return Math.max(1,Math.ceil(SEASON_LEN-seasonT));
+}
+function oldAgeDeathRate(age,owned){ /* per second hazard from age 9; certain
+     by 20. Reaching 12 is rare on a first life; 20 stays legendary. */
   if(age<9)return 0;
   if(age>=20)return 1e9;
   var t=(age-9)/11;
-  return 0.0009+Math.pow(t,2.4)*0.03;
+  var rate=0.0017+Math.pow(t,1.7)*0.0065;
+  if(owned&&owned.indexOf("old")>=0)rate*=0.72;
+  return rate;
 }
 function firstRabbitSpeed(tired,boost){ /* scripted first rabbit: fresh it outruns a
      walking pup, but misses and a long chase tire it below pup running speed */
   var k=clamp(1-(tired||0)*0.42,0.58,1);
   return 5.1*k+(boost>0?1.25*(1-(tired||0)*0.5):0);
 }
-function lifeTitleKey(years,desc,raids,packAlive){
-  if(years>=18)return"legend";
-  if(desc>=10)return"parent";
-  if(raids>=10&&packAlive>0)return"guardian";
-  if(years>=12)return"elder";
-  if(years>=8)return packAlive>0?"guardian":"survivor";
-  if(desc>=3)return"parent";
-  if(years>=3)return"hunter";
-  if(years>=1)return"wanderer";
-  return"pup";
+/* fine-grained title ladder: the next rung is always visible on the record */
+var TITLE_LADDER=[
+ {age:0,key:"snowPup"},{age:0.5,key:"pup"},{age:1,key:"wanderer"},
+ {age:1.5,key:"seeker"},{age:2,key:"youngHunter"},{age:3,key:"hunter"},
+ {age:4,key:"packLeader"},{age:5,key:"guardian"},{age:6,key:"seasoned"},
+ {age:7,key:"forestGuard"},{age:8,key:"survivor"},{age:9,key:"whiteElder"},
+ {age:10,key:"elder"},{age:12,key:"winterElder"},{age:14,key:"moonWolf"},
+ {age:16,key:"nearLegend"},{age:18,key:"legend"},{age:20,key:"legend20"}];
+function titleInfo(years){
+  var cur=TITLE_LADDER[0],next=null;
+  for(var i=0;i<TITLE_LADDER.length;i++){
+    if(years>=TITLE_LADDER[i].age)cur=TITLE_LADDER[i];
+    else{next=TITLE_LADDER[i];break;}
+  }
+  return{key:cur.key,age:cur.age,nextKey:next?next.key:null,
+    nextAge:next?next.age:null,
+    remain:next?Math.max(0.1,Math.round((next.age-years)*10)/10):0};
+}
+function lifeTitleKey(years){return titleInfo(years).key;}
+function deathHintKey(cause){
+  return{fall:"fall",enemy:"enemy",starve:"starve",old:"old"}[cause]||"old";
+}
+function recordComparison(age,prevAge,bestAge){
+  var round1=function(v){return Math.round(v*10)/10;};
+  if(prevAge==null||!(prevAge>0))
+    return{first:true,isBest:true,deltaPrev:0,best:round1(age)};
+  var delta=round1(age-prevAge);
+  return{first:false,isBest:age>(bestAge||0),deltaPrev:delta,
+    best:round1(Math.max(bestAge||0,age))};
+}
+/* past-life memories: one unlocks per death, cause-related first */
+var MEMORY_DEFS=[
+ {id:"raid",cause:"enemy"},{id:"prey",cause:"starve"},{id:"cliff",cause:"fall"},
+ {id:"hunger",cause:"starve"},{id:"pack",cause:null},{id:"hunt",cause:null},
+ {id:"winter",cause:"starve"},{id:"wounds",cause:"enemy"},{id:"old",cause:"old"}];
+function memoryUnlockOrder(cause,owned){
+  owned=owned||[];
+  var priority={
+    enemy:["raid","pack","wounds"],
+    fall:["cliff","raid","wounds"],
+    starve:["prey","hunger","winter","hunt"],
+    old:["old","winter","pack"]
+  }[cause]||[];
+  var order=priority.concat(MEMORY_DEFS.map(function(d){return d.id;}));
+  for(var i=0;i<order.length;i++)
+    if(owned.indexOf(order[i])<0)return order[i];
+  return null;
+}
+var _memEffCache={key:null,val:null};
+function memoryEffects(owned){
+  owned=owned||[];
+  var cacheKey=owned.join(",");
+  if(_memEffCache.key===cacheKey)return _memEffCache.val;
+  var has=function(id){return owned.indexOf(id)>=0;};
+  var val={
+    raidWarnBonus:has("raid")?1.6:0,
+    preySense:has("prey"),preyRespawnMul:has("prey")?0.72:1,
+    cliffWarnX:has("cliff")?23.4:25.6,slipGrace:has("cliff")?1.3:0.8,
+    slideMul:has("cliff")?0.8:1,
+    bellyMul:(has("hunger")?0.92:1),winterBellyMul:(has("winter")?0.9:1),
+    packDamageMul:has("pack")?1.25:1,
+    pounceDamageMul:has("hunt")?1.18:1,pounceReachBonus:has("hunt")?0.35:0,
+    preyStaminaMul:has("hunt")?1.35:1,
+    regenMul:has("wounds")?1.6:1,foodHealMul:has("wounds")?1.25:1,
+    oldHazardMul:has("old")?0.72:1
+  };
+  _memEffCache={key:cacheKey,val:val};
+  return val;
 }
 /* === END LIFE LOGIC === */
 
@@ -1921,6 +2189,40 @@ var beaconRing=new THREE.Mesh(new THREE.RingGeometry(0.85,1.05,36),
   new THREE.MeshBasicMaterial({color:0xffc27a,transparent:true,opacity:0.65,side:THREE.DoubleSide,depthWrite:false}));
 beaconRing.rotation.x=-Math.PI/2;scene.add(beaconRing);
 
+/* expanding ground rings: howl answers, hunt success, births */
+var ringPool=[];
+for(var rgi=0;rgi<14;rgi++){
+  var rgm=new THREE.Mesh(new THREE.RingGeometry(0.92,1.0,48),
+    new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,
+      side:THREE.DoubleSide,depthWrite:false}));
+  rgm.rotation.x=-Math.PI/2;rgm.visible=false;rgm.renderOrder=2;scene.add(rgm);
+  ringPool.push({m:rgm,t:0,life:0,maxR:6,delay:0});
+}
+function spawnRing(x,z,color,maxR,life,delay){
+  for(var i=0;i<ringPool.length;i++){
+    var r=ringPool[i];
+    if(r.life<=0){
+      r.m.position.set(x,groundH(x,z)+0.12,z);
+      r.m.material.color.setHex(color||0xffd9a0);
+      r.t=0;r.life=life||1.6;r.maxR=maxR||6;r.delay=delay||0;
+      r.m.visible=r.delay<=0;r.m.scale.setScalar(0.4);
+      return;
+    }
+  }
+}
+function updateRings(dt){
+  ringPool.forEach(function(r){
+    if(r.life<=0)return;
+    if(r.delay>0){r.delay-=dt;if(r.delay>0)return;r.m.visible=true;}
+    r.t+=dt;
+    var k=r.t/r.life;
+    if(k>=1){r.life=0;r.m.visible=false;return;}
+    var e=1-Math.pow(1-k,2.2);
+    r.m.scale.setScalar(0.4+e*r.maxR);
+    r.m.material.opacity=Math.sin(k*Math.PI)*0.75;
+  });
+}
+
 /* ================= post-processing ================= */
 var composer=null,bloomPass=null,gradePass=null;
 try{
@@ -2020,6 +2322,40 @@ function chime(){
   });
 }
 
+function huntSuccessSound(big){
+  if(!AC||muted)return;
+  var t0=AC.currentTime;
+  /* low thump, then a rising pair: the dopamine hit of a catch */
+  [big?98:130,big?147:196].forEach(function(f,i){
+    var o=AC.createOscillator();o.type="sine";o.frequency.value=f;
+    var g=AC.createGain();var t=t0+i*0.07;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(big?0.22:0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.45);
+  });
+  [660,880,1320].forEach(function(f,i){
+    var o=AC.createOscillator();o.type="triangle";o.frequency.value=f;
+    var g=AC.createGain();var t=t0+0.08+i*0.09;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(big?0.09:0.065,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.85);
+  });
+  noiseBurst(0.3,big?520:760,0.1,"bandpass");
+}
+function birthSound(){
+  if(!AC||muted)return;
+  var t0=AC.currentTime;
+  [523,659,784,1046].forEach(function(f,i){
+    var o=AC.createOscillator();o.type="sine";o.frequency.value=f;
+    var g=AC.createGain();var t=t0+i*0.16;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.07,t+0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+1.3);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.35);
+  });
+}
 function growlSound(kind){
   if(!AC||muted)return;
   var t0=AC.currentTime;
@@ -2076,9 +2412,58 @@ Object.assign(G,{
   mate:null,mateBonded:false,mateCooldown:0,litterDone:false,
   lifeStarted:false,formerLeft:false,saveT:0,ambientT:2,weatherT:9,
   starveWarned:false,packHungryWarned:false,huntTarget:null,hudT:0,
-  formerActors:[],_continue:false
+  formerActors:[],_continue:false,
+  slowmoT:0,slowmoScale:1,packBuffT:0,deathFinalized:false,recordResult:null,
+  recallRaid:false,recallCliff:false,recallPrey:false,recallWinter:false,
+  toastT:0,springShown:-1
 });
 var SAVE_KEY="wolfLifeSaveV1";
+/* past-life memories + personal best: persisted separately from the
+   in-progress life save, and never cleared by starting a new life */
+var META_KEY="wolfLifeMemoriesV1";
+function loadMeta(){
+  try{
+    var raw=localStorage.getItem(META_KEY);
+    if(!raw)return{memories:[],deaths:0,prevAge:null,bestAge:0,lastCause:null};
+    var d=JSON.parse(raw);
+    var valid=MEMORY_DEFS.map(function(x){return x.id;});
+    return{
+      memories:(Array.isArray(d.memories)?d.memories:[]).filter(function(id){
+        return valid.indexOf(id)>=0;}),
+      deaths:d.deaths|0,
+      prevAge:(typeof d.prevAge==="number"&&d.prevAge>0)?d.prevAge:null,
+      bestAge:(typeof d.bestAge==="number"&&d.bestAge>0)?d.bestAge:0,
+      lastCause:d.lastCause||null};
+  }catch(e){return{memories:[],deaths:0,prevAge:null,bestAge:0,lastCause:null};}
+}
+var META=loadMeta();
+function saveMeta(){
+  try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}
+}
+function hasMemory(id){return META.memories.indexOf(id)>=0;}
+function ownedMemories(){return META.memories.slice();}
+function triggerSlowmo(dur,scale){
+  if(typeof reduceMotion!=="undefined"&&reduceMotion)return;
+  G.slowmoT=Math.max(G.slowmoT,dur);G.slowmoScale=scale;
+}
+function showToast(text){
+  var el=$("toast");el.textContent=text;el.classList.add("on");
+  G.toastT=2.6;
+}
+function updateMemoryStrip(){
+  var t=tr(),el=$("memoryStrip");
+  if(!el)return;
+  var chips=MEMORY_DEFS.map(function(d){
+    var owned=hasMemory(d.id);
+    return '<span class="memChip'+(owned?"":" locked")+'">'+
+      (owned?t.memories[d.id].name:"？？？")+"</span>";
+  }).join("");
+  el.innerHTML='<div class="memHead"><span>'+t.memoryHead+" "+
+    t.memoryCount(META.memories.length,MEMORY_DEFS.length)+
+    '</span><span class="memBest">'+t.memoryBest(META.bestAge)+"</span></div>"+
+    '<div class="memList">'+chips+"</div>"+
+    '<div class="memNote">'+t.memoryNote+"</div>";
+}
 var PUP_COLORS=[["#9a8a76","#5a4c3c","#e2d4ba"],["#6f6257","#38302a","#c9bba4"],
   ["#8d7d6b","#4c4034","#d9cbb4"],["#7b7268","#3d3833","#cfc6b4"],["#a89a86","#6b5c4a","#ece0ca"]];
 
@@ -2094,6 +2479,13 @@ function updateStageChip(){
   var t=tr();
   $("stageName").textContent=t.chapterNames[G.chapter];
   $("stageSub").textContent=t.ageFmt(G.age)+" ・ "+t.seasonNames[G.season];
+  var days=daysToSpring(G.season,G.seasonT);
+  var el=$("springLine");
+  if(days>0&&G.stage>=4){
+    el.style.display="block";
+    el.textContent=t.springIn(days);
+  }else el.style.display="none";
+  G.springShown=days;
 }
 
 /* ----- prey pool (rabbits + deer, counts by season) ----- */
@@ -2101,12 +2493,12 @@ var preyPool=[];
 (function buildPreyPool(){
   for(var i=0;i<5;i++){
     var r=makeRabbit();r.root.visible=false;
-    preyPool.push({actor:r,kind:"rabbit",hp:30,maxHp:30,alive:false,respawnT:rand(0,4),
+    preyPool.push({actor:r,kind:"rabbit",hp:26,maxHp:26,alive:false,respawnT:rand(0,4),
       stamina:1,grazeT:rand(1,4),boost:0});
   }
   for(var j=0;j<3;j++){
     var d=makeDeer();d.root.visible=false;
-    preyPool.push({actor:d,kind:"deer",hp:110,maxHp:110,alive:false,respawnT:rand(0,6),
+    preyPool.push({actor:d,kind:"deer",hp:96,maxHp:96,alive:false,respawnT:rand(0,6),
       stamina:1,grazeT:rand(1,4),boost:0,migrating:false});
   }
 })();
@@ -2128,7 +2520,8 @@ function spawnPrey(p){
   if(p.kind==="deer"&&G.season===2){ /* autumn migration: enter from the east */
     pos={x:rand(38,52),z:rand(-70,-6)};p.migrating=true;a.heading=-Math.PI/2+rand(-0.3,0.3);
   }else{
-    pos=preySpawnPos(26,48);p.migrating=false;a.heading=rand(0,Math.PI*2);
+    pos=hasMemory("prey")?preySpawnPos(17,34):preySpawnPos(22,42);
+    p.migrating=false;a.heading=rand(0,Math.PI*2);
   }
   a.pos.set(pos.x,groundH(pos.x,pos.z),pos.z);
   a.speed=0;a.root.visible=true;
@@ -2140,7 +2533,7 @@ function retirePrey(p,respawnMin,respawnMax){ /* escaped / recycled prey always
   if(G.huntTarget===p)G.huntTarget=null;
 }
 function maintainPrey(dt){
-  var want=preyCounts(G.season),seen={rabbit:0,deer:0};
+  var want=preyCounts(G.season,ownedMemories(),G.age),seen={rabbit:0,deer:0};
   preyPool.forEach(function(p){if(p.alive)seen[p.kind]++;});
   preyPool.forEach(function(p){
     var dist=Math.hypot(p.actor.pos.x-player.pos.x,p.actor.pos.z-player.pos.z);
@@ -2166,15 +2559,23 @@ function damagePrey(p,amt){
 }
 function catchPrey(p){
   p.alive=false;p.actor.dead=true;p.actor.speed=0;
-  p.respawnT=p.kind==="deer"?rand(11,17):rand(5,9); /* scaled to 30s seasons */
+  var respawnMul=memoryEffects(ownedMemories()).preyRespawnMul;
+  p.respawnT=(p.kind==="deer"?rand(12,18):rand(6,10))*respawnMul;
   if(G.huntTarget===p)G.huntTarget=null;
   G.prey++;
-  var food=p.kind==="deer"?72:34;
-  G.belly=clamp(G.belly+food,0,100);G.eatT=Math.max(G.eatT,1.6);
-  player.hp=Math.min(player.maxHp,player.hp+(p.kind==="deer"?42:26));
-  family.forEach(function(w){if(!w.dead)w.hp=Math.min(w.maxHp,w.hp+(p.kind==="deer"?30:16));});
-  G.starveWarned=false;G.packHungryWarned=false;
-  chime();noiseBurst(0.22,660,0.08);
+  var owned=ownedMemories();
+  G.belly=clamp(G.belly+foodValue(p.kind,owned),0,100);
+  G.eatT=Math.max(G.eatT,1.15);
+  var healMul=memoryEffects(owned).foodHealMul;
+  player.hp=Math.min(player.maxHp,player.hp+(p.kind==="deer"?20:11)*healMul);
+  family.forEach(function(w){if(!w.dead)w.hp=Math.min(w.maxHp,w.hp+(p.kind==="deer"?12:6)*healMul);});
+  G.starveWarned=false;G.packHungryWarned=false;G.recallPrey=false;
+  /* dopamine: slow motion, sound, golden ring */
+  triggerSlowmo(p.kind==="deer"?1.05:0.7,p.kind==="deer"?0.3:0.38);
+  huntSuccessSound(p.kind==="deer");
+  spawnRing(p.actor.pos.x,p.actor.pos.z,0xffc46b,p.kind==="deer"?7:4.5,1.5,0);
+  puffSnow(p.actor.pos.x,p.actor.pos.y+0.5,p.actor.pos.z,8);
+  showToast(p.kind==="deer"?tr().toastDeer:tr().toastHunt);
   if(p.kind==="deer")showEventMono("deerCaught");
   setTimeout(function(){if(!p.alive)p.actor.root.visible=false;},2600);
   refreshObjective();
@@ -2194,13 +2595,14 @@ function updatePrey(dt){
     p.boost=Math.max(0,p.boost-dt);
     if(G.huntTarget===p&&dist>60)G.huntTarget=null; /* it escaped: hunt anew */
     if(threat){
-      p.stamina=Math.max(0.25,p.stamina-dt*(p.kind==="deer"?0.055:0.09));
+      p.stamina=Math.max(0.25,p.stamina-dt*(p.kind==="deer"?0.075:0.12)*
+        memoryEffects(ownedMemories()).preyStaminaMul);
       var fleeH=Math.atan2(dx,dz)+Math.sin(elapsed*2.4+a.phase)*0.4;
       if(a.pos.x>21)fleeH=angLerp(fleeH,-Math.PI/2,0.7); /* away from cliff */
       if(Math.hypot(a.pos.x,a.pos.z+14)>76)
         fleeH=angLerp(fleeH,Math.atan2(-a.pos.x,-14-a.pos.z),0.65);
       a.heading=angLerp(a.heading,fleeH,clamp(dt*4.6,0,1));
-      var top=(p.kind==="deer"?7.6:5.4)*p.stamina+(p.boost>0?1.4:0);
+      var top=(p.kind==="deer"?7.3:5.2)*p.stamina+(p.boost>0?1.3:0);
       a.speed=lerp(a.speed,top,dt*3.2);
     }else{
       p.stamina=Math.min(1,p.stamina+dt*0.05);
@@ -2245,7 +2647,7 @@ function summonMate(){
     G.mate.role="mate";
   }
   var m=G.mate,pos=preySpawnPos(34,42);
-  m.dead=false;m.maxHp=122;m.hp=122;m.scale=1.0;m.root.scale.setScalar(1.0);
+  m.dead=false;m.maxHp=112;m.hp=112;m.scale=1.0;m.root.scale.setScalar(1.0);
   m.body.rotation.set(0,0,0);m.body.position.y=0;m._slip=null;
   m.pos.set(pos.x,groundH(pos.x,pos.z),pos.z);
   m.heading=Math.atan2(player.pos.x-m.pos.x,player.pos.z-m.pos.z);
@@ -2269,14 +2671,25 @@ function birthLitter(){
   for(var i=0;i<n;i++){
     var c=PUP_COLORS[Math.floor(Math.random()*PUP_COLORS.length)];
     var pup=makeWolf({scale:0.34,base:c[0],dark:c[1],light:c[2]});
-    pup.role="pup";pup.pupAge=0;pup.maxHp=58;pup.hp=58;pup.biteT=0;
+    pup.role="pup";pup.pupAge=0;pup.maxHp=48;pup.hp=48;pup.biteT=0;
     var a=rand(0,Math.PI*2);
     pup.pos.set(player.pos.x+Math.sin(a)*2.2,0,player.pos.z+Math.cos(a)*2.2);
     pup.pos.y=groundH(pup.pos.x,pup.pos.z);
     pup.heading=rand(0,Math.PI*2);
     family.push(pup);G.descendants++;
   }
-  showEventMono("pupsBorn");chime();
+  /* birth celebration: slow motion, rings, chime, the mate answers */
+  triggerSlowmo(1.15,0.42);
+  birthSound();showToast(tr().toastBirth);
+  spawnRing(player.pos.x,player.pos.z,0xffd9a0,8,2.0,0);
+  spawnRing(player.pos.x,player.pos.z,0xfff2c0,5.5,1.7,0.35);
+  family.forEach(function(w,i){
+    if(w.dead)return;
+    spawnRing(w.pos.x,w.pos.z,0xffc98a,3.2,1.5,0.2+i*0.22);
+    puffSnow(w.pos.x,w.pos.y+0.4,w.pos.z,4);
+  });
+  if(G.mate&&!G.mate.dead){G.mate.howlT=3.2;G.mate.howlDur=3.2;howlSound(587,3.2,0.11,0.5);}
+  showEventMono("birthCelebration");
   updateFamilyLine();refreshObjective();
 }
 function makeFormer(w,wanderHome){
@@ -2318,7 +2731,12 @@ function nextSeason(){
   G.starveWarned=false;G.packHungryWarned=false;
   ENV.weather="clear";ENV.weatherT=0;G.weatherT=rand(7,15);
   showSeasonTitle();
-  if(G.stage>=4)showEventMono(["seasonSpring","seasonSummer","seasonAutumn","seasonWinter"][G.season]);
+  if(G.stage>=4){
+    var key=["seasonSpring","seasonSummer","seasonAutumn","seasonWinter"][G.season];
+    if(G.season===3&&hasMemory("winter")&&!G.recallWinter){
+      G.recallWinter=true;showEventMono(key,tr().events.recallWinter);
+    }else showEventMono(key);
+  }
   if(G.season===1||G.season===0)chime();
   updateStageChip();refreshObjective();
 }
@@ -2327,7 +2745,7 @@ function startLifePhase(){
   G.stage=4;G.lifeStarted=true;G.howlCine=0;
   if(G.pendingChapter>=0){applyChapter(G.pendingChapter);G.pendingChapter=-1;}
   showEventMono("lifeContinues");
-  refreshObjective();saveGame();
+  updateStageChip();refreshObjective();saveGame();
 }
 
 /* ----- ambient seasonal audio ----- */
@@ -2390,14 +2808,18 @@ function updateLife(dt){
     m.color.setRGB(1+whiteK*0.85,1+whiteK*0.9,1+whiteK*1.0);
   });
   /* starvation */
+  if(G.belly<=35&&!player.dead&&!G.raid&&
+     (hasMemory("prey")||hasMemory("hunger"))&&!G.recallPrey){
+    G.recallPrey=true;showEventMono("recallPrey");
+  }
   if(G.belly<=0&&!player.dead){
-    player.hp-=dt*2.55; /* per-season starvation pressure unchanged */
+    player.hp-=dt*starveDamageRate(G.age);
     if(!G.starveWarned){G.starveWarned=true;showEventMono("starving");}
     if(player.hp<=0){player.hp=0;dieActor(player,"starve");}
   }
-  /* pack hunger when the belly is empty, worst in winter */
-  if(G.belly<22&&familyAliveCount()>0){
-    var drain=dt*(G.season===3?0.9:0.48);
+  /* pack hunger when the belly is low, worst in winter */
+  if(G.belly<28&&familyAliveCount()>0){
+    var drain=dt*(G.season===3?1.3:0.7);
     family.slice().forEach(function(w){
       if(w.dead)return;
       w.hp-=drain;
@@ -2421,6 +2843,8 @@ function updateLife(dt){
   /* territory */
   if(G.mateBonded&&!G.territory&&Math.hypot(player.pos.x-0,player.pos.z+45)<7.5){
     G.territory=true;showEventMono("territory");chime();refreshObjective();
+    /* claiming ground is heard: a rival answers within the raid lottery */
+    if(!G.raid)G.nextRaidIn=clamp(G.nextRaidIn,30,45);
   }
   /* spring litter */
   if(G.season===0&&!G.litterDone&&G.seasonT>3.5&&G.mateBonded&&G.mate&&!G.mate.dead&&
@@ -2433,7 +2857,7 @@ function updateLife(dt){
     w.pupAge=(w.pupAge||0)+dt/YEAR_LEN;
     w.scale=lerp(0.34,0.98,clamp(w.pupAge/2,0,1));
     w.root.scale.setScalar(w.scale);
-    w.maxHp=Math.round(lerp(58,118,clamp(w.pupAge/2,0,1)));
+    w.maxHp=Math.round(lerp(48,108,clamp(w.pupAge/2,0,1)));
     if(w.pupAge>=2){
       family.splice(family.indexOf(w),1);
       G.descendantsSurvived++;
@@ -2444,7 +2868,7 @@ function updateLife(dt){
   });
   /* old age */
   if(G.age>=9&&!player.dead){
-    if(Math.random()<oldAgeDeathRate(G.age)*dt){
+    if(Math.random()<oldAgeDeathRate(G.age,ownedMemories())*dt){
       showEventMono("oldAge");
       dieActor(player,"old");
     }
@@ -2482,6 +2906,7 @@ function updateLife(dt){
   }
   updatePrey(dt);
   updateFormer(dt);
+  if(G.packBuffT>0)G.packBuffT-=dt;
   /* HUD refresh */
   G.hudT-=dt;
   if(G.hudT<=0){G.hudT=0.5;updateStageChip();refreshObjective();}
@@ -2551,7 +2976,7 @@ function applySave(d){
   }
   if(d.mate){
     if(!G.mate){G.mate=makeWolf({scale:1.0,base:"#c9bda6",dark:"#7d6c58",light:"#f0e6d2"});G.mate.role="mate";}
-    G.mate.dead=false;G.mate.maxHp=122;G.mate.hp=d.mate.hp;
+    G.mate.dead=false;G.mate.maxHp=112;G.mate.hp=Math.min(d.mate.hp,112);
     G.mate.pos.set(d.mate.x,groundH(d.mate.x,d.mate.z),d.mate.z);
     G.mate.root.visible=true;G.mateBonded=!!d.mateBonded;
     if(G.mateBonded)family.push(G.mate);
@@ -2562,7 +2987,7 @@ function applySave(d){
     pup.role="pup";pup.pupAge=pd.pupAge||0;pup.dead=!!pd.dead;
     pup.scale=lerp(0.34,0.98,clamp(pup.pupAge/2,0,1));
     pup.root.scale.setScalar(pup.scale);
-    pup.maxHp=Math.round(lerp(58,118,clamp(pup.pupAge/2,0,1)));
+    pup.maxHp=Math.round(lerp(48,108,clamp(pup.pupAge/2,0,1)));
     pup.hp=clamp(pd.hp,0,pup.maxHp);
     pup.pos.set(pd.x,groundH(pd.x,pd.z),pd.z);
     family.push(pup);
@@ -2610,8 +3035,9 @@ $("mono").addEventListener("pointerdown",function(e){e.stopPropagation();initAud
 
 /* ================= survival: HP, family death, raids, cliff slips ================= */
 player.role="player";mother.role="mother";sib1.role="sib";sib2.role="sib";
-mother.maxHp=125;mother.hp=125;
-sib1.maxHp=72;sib1.hp=72;sib2.maxHp=72;sib2.hp=72;
+player.maxHp=ageMaxHp(G.age);player.hp=player.maxHp;
+mother.maxHp=118;mother.hp=118;
+sib1.maxHp=58;sib1.hp=58;sib2.maxHp=58;sib2.hp=58;
 var enemyActors=null;
 function ensureEnemyActors(){
   if(enemyActors)return;
@@ -2667,8 +3093,12 @@ function updateFamilyLine(){
   if(pups.length)parts.push(t.famPup+" "+pups.map(dot).join(""));
   $("familyLine").innerHTML=parts.join("　");
 }
-function showEventMono(key){
-  G.monoKey=key;G.monoLines=tr().events[key]||[""];G.monoIdx=0;G.monoTimer=0;
+function showEventMono(key,extraLines,extraFirst){
+  G.monoKey=key;
+  G.monoLines=(tr().events[key]||[""]).slice();
+  if(extraLines)G.monoLines=extraFirst?
+    extraLines.concat(G.monoLines):G.monoLines.concat(extraLines);
+  G.monoIdx=0;G.monoTimer=0;
   $("monoText").textContent=G.monoLines[0];
   $("monoNext").style.visibility=G.monoLines.length>1?"visible":"hidden";
   $("mono").style.display="block";
@@ -2684,11 +3114,28 @@ function damageActor(w,amt,cause){
   }
   if(w.hp<=0)dieActor(w,cause);
 }
+function finalizeDeathRecord(cause){
+  if(G.deathFinalized)return G.recordResult;
+  G.deathFinalized=true;
+  var comparison=recordComparison(G.age,META.prevAge,META.bestAge);
+  var unlocked=memoryUnlockOrder(cause,META.memories);
+  if(unlocked)META.memories.push(unlocked);
+  META.deaths++;
+  META.prevAge=Math.round(G.age*100)/100;
+  META.bestAge=Math.max(META.bestAge,G.age);
+  META.lastCause=cause;
+  saveMeta();
+  G.recordResult={cause:cause,age:G.age,comparison:comparison,
+    unlocked:unlocked,memories:META.memories.slice(),deaths:META.deaths};
+  updateMemoryStrip();
+  return G.recordResult;
+}
 function dieActor(w,cause){
   w.dead=true;w.speed=0;w.howlT=0;w.pounceT=0;
   puffSnow(w.pos.x,w.pos.y+0.3,w.pos.z,7);
   if(w===player){
     G.cause=cause;G.deathT=2.6;
+    finalizeDeathRecord(cause);
     clearSave();
     setObjective(tr().objEnd);
     return;
@@ -2712,7 +3159,7 @@ function damageEnemy(amt,fromPlayer){
   puffSnow(e.pos.x,e.pos.y+0.8*e.scale,e.pos.z,4);
   noiseBurst(0.16,750,0.08,"bandpass");
   if(fromPlayer)raid.target=player;
-  var fleeAt=e.maxHp*(raid.type==="bear"?0.16:0.24);
+  var fleeAt=e.maxHp*((G.age>=3&&G.age<9)?0.18:(raid.type==="bear"?0.18:0.26));
   if(e.hp<=0){
     e.dead=true;e.speed=0;e.pounceT=0;
     raid.state="down";raid.t=7;
@@ -2733,20 +3180,24 @@ function endRaidVisuals(){
 function startRaidWarning(forceType){
   if(G.raid||G.ended||player.dead)return;
   ensureEnemyActors();
-  var type=forceType||pickEnemyType(Math.random());
+  var type=forceType||pickEnemyType(Math.random(),G.age,G.season);
   var ang=Math.random()*Math.PI*2;
-  var sx=player.pos.x+Math.sin(ang)*40,sz=player.pos.z+Math.cos(ang)*40;
+  var sx=player.pos.x+Math.sin(ang)*42,sz=player.pos.z+Math.cos(ang)*42;
   var rr2=Math.hypot(sx,sz+14);
   if(rr2>82){sx*=82/rr2;sz=(sz+14)*82/rr2-14;}
   if(sx>25&&sx<42)sx=24; /* never spawn on the cliff face */
-  G.raid={state:"warn",type:type,actor:enemyActors[type],t:3.2,
+  G.raid={state:"warn",type:type,actor:enemyActors[type],
+    t:raidWarnDuration(G.age,ownedMemories()),
     strength:raidStrength(G.season,G.age),
     spawnX:sx,spawnZ:sz,target:player,attackT:1,retargetT:0,pendingHit:0};
   G.raidsFaced++;
   if(type==="rival")howlSound(330,2.6,0.13,0);
   else growlSound(type);
   $("dangerEdge").classList.add("on");
-  showEventMono(type==="bear"?"raidWarnBear":type==="rival"?"raidWarnRival":"raidWarnLynx");
+  var warnKey=type==="bear"?"raidWarnBear":type==="rival"?"raidWarnRival":"raidWarnLynx";
+  if(hasMemory("raid")&&!G.recallRaid){
+    G.recallRaid=true;showEventMono(warnKey,tr().events.recallRaid,true);
+  }else showEventMono(warnKey);
   refreshObjective();
 }
 function spawnEnemy(){
@@ -2799,9 +3250,11 @@ function updateRaid(dt){
   if(raid.retargetT<=0||!raid.target||raid.target.dead){
     raid.retargetT=0.6;
     var candidates=[player].concat(family).filter(function(w){return !w.dead;});
+    var bias=playerTargetBias(G.age);
     candidates.sort(function(a,b){
-      return Math.hypot(a.pos.x-e.pos.x,a.pos.z-e.pos.z)
-            -Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z);
+      var da=Math.hypot(a.pos.x-e.pos.x,a.pos.z-e.pos.z)*(a===player?bias:1);
+      var db=Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z)*(b===player?bias:1);
+      return da-db;
     });
     raid.target=candidates[0]||player;
   }
@@ -2825,9 +3278,9 @@ function updateRaid(dt){
     e.speed=lerp(e.speed,0,dt*6);
     e.heading=angLerp(e.heading,Math.atan2(tgt.pos.x-e.pos.x,tgt.pos.z-e.pos.z),clamp(dt*6,0,1));
     if(raid.attackT<=0&&!tgt.dead){
-      raid.attackT=rand(1.35,2.0);
+      raid.attackT=rand(1.15,1.7);
       e.pounceT=0.42;e.pounceDur=0.42;
-      raid.pendingHit=0.22;
+      raid.pendingHit=0.28; /* visible wind-up: dodgeable */
       growlSound(raid.type);
     }
   }
@@ -2850,7 +3303,11 @@ function updateSlip(w,dt,isPlayer){
   var slope=Math.hypot(g.x,g.z);
   var accel=slideAccel(slope);
   if(accel>0){
-    if(sl.fallY===null){sl.fallY=w.pos.y;sl.grace=0.8;} /* moment to dig in */
+    if(isPlayer)accel*=memoryEffects(ownedMemories()).slideMul;
+    if(sl.fallY===null){
+      sl.fallY=w.pos.y;
+      sl.grace=isPlayer?memoryEffects(ownedMemories()).slipGrace:0.8;
+    } /* moment to dig in */
     if(sl.grace>0){sl.grace-=dt;accel*=0.2;}
     sl.vx+=(-g.x/slope)*accel*dt;
     sl.vz+=(-g.z/slope)*accel*dt;
@@ -2863,7 +3320,7 @@ function updateSlip(w,dt,isPlayer){
       if(drop>=3){
         puffSnow(w.pos.x,w.pos.y+0.2,w.pos.z,9);
         noiseBurst(0.3,380,0.12);
-        damageActor(w,fallDamage(drop)*rand(0.9,1.65),"fall"); /* a fresh pup can still die */
+        damageActor(w,fallDamage(drop)*rand(0.95,1.35),"fall"); /* the cliff is grave */
         if(isPlayer&&!w.dead)showEventMono("slipped");
       }
     }
@@ -2893,7 +3350,9 @@ function familyEngage(w,dt,speed,leash){
     if(w.biteT<=0){
       w.biteT=rand(1.1,1.7);
       w.pounceT=0.35;w.pounceDur=0.35;
-      damageEnemy((w===mother||w.role==="mate")?rand(8,15):rand(4,10)*w.scale,false);
+      var packK=(G.age>=3&&G.age<9?0.95:1)*
+        memoryEffects(ownedMemories()).packDamageMul*(G.packBuffT>0?1.2:1);
+      damageEnemy(((w===mother||w.role==="mate")?rand(8,15):rand(4,10)*w.scale)*packK,false);
     }
   }
   return true;
@@ -2941,7 +3400,7 @@ window.__wolfDebug={
     for(var i=0;i<n;i++){
       if(G.ended)break;
       G.time+=step;
-      G.belly=clamp(G.belly-step*bellyDrain(G.season,G.age,false),G.stage<4?18:0,100);
+      G.belly=clamp(G.belly-step*bellyDrain(G.season,G.age,false,ownedMemories()),G.stage<4?18:0,100);
       if(!player.dead)updateLife(step);
       if(G.raid)updateRaid(step);
       if(G.deathT>0){G.deathT-=step;if(G.deathT<=0&&!G.ended)showEnd();}
@@ -2951,6 +3410,19 @@ window.__wolfDebug={
   snapEnv:function(){applyDusk(G.dusk,10);},
   save:function(){saveGame();return loadSaveData();},
   clearSave:function(){clearSave();},
+  meta:function(){return JSON.parse(JSON.stringify(META));},
+  clearMeta:function(){
+    META={memories:[],deaths:0,prevAge:null,bestAge:0,lastCause:null};
+    saveMeta();updateMemoryStrip();return this.meta();},
+  setMeta:function(m){
+    META=Object.assign(loadMeta(),m||{});saveMeta();updateMemoryStrip();
+    return this.meta();},
+  unlockMemory:function(id){
+    if(MEMORY_DEFS.some(function(d){return d.id===id;})&&!hasMemory(id)){
+      META.memories.push(id);saveMeta();updateMemoryStrip();}
+    return this.meta();},
+  record:function(){return G.recordResult;},
+  showEnd:function(){showEnd();return this.state();},
   state:function(){
     return{stage:G.stage,age:Math.round(G.age*100)/100,season:G.season,
       seasonT:Math.round(G.seasonT),seasonsSeen:G.seasonsSeen,chapter:G.chapter,
@@ -2972,7 +3444,12 @@ window.__wolfDebug={
         tired:Math.round((rabbit.tired||0)*100)/100,misses:G.rabbitMisses,
         huntT:Math.round(G.huntT*10)/10},
       huntTarget:G.huntTarget?G.huntTarget.kind:null,
-      raid:G.raid?{type:G.raid.type,state:G.raid.state}:null,
+      raid:G.raid?{type:G.raid.type,state:G.raid.state,t:Math.round(G.raid.t*10)/10}:null,
+      memories:META.memories.slice(),deaths:META.deaths,
+      bestAge:Math.round(META.bestAge*100)/100,prevAge:META.prevAge,
+      springDays:daysToSpring(G.season,G.seasonT),
+      slowmoT:Math.round(G.slowmoT*100)/100,
+      title:titleInfo(G.age),
       nextRaidIn:Math.round(G.nextRaidIn),raidsFaced:G.raidsFaced,
       raidsRepelled:G.raidsRepelled,ended:G.ended,cause:G.cause,
       objective:$("objectiveText").textContent,
@@ -3048,21 +3525,44 @@ function doHowl(){
   if(!G.started||G.ended||player.dead||player.howlT>0)return;
   player.howlT=3.6;player.howlDur=3.6;G.howls++;
   howlSound(392,3.4,0.16,0);
+  spawnRing(player.pos.x,player.pos.z,0xffd9a0,9,2.2,0);
+  spawnRing(player.pos.x,player.pos.z,0xbcd4ff,6,1.8,0.4);
+  var answered=0;
+  function answer(w,i,base,delay){
+    if(w.dead||!w.root.visible)return;
+    answered++;
+    w.howlT=3.6;w.howlDur=3.6;
+    w.heading=angLerp(w.heading,
+      Math.atan2(player.pos.x-w.pos.x,player.pos.z-w.pos.z),0.8);
+    howlSound(base,3.4,0.1,delay);
+    spawnRing(w.pos.x,w.pos.z,0xffc98a,5.5,1.9,delay);
+  }
   if(G.stage===2&&G.howlCine===0){
     G.howlCine=3.6;
     family.forEach(function(w,i){
-      if(w.dead)return; /* the dead do not answer */
-      w.howlT=3.8;w.howlDur=3.8;
-      howlSound(i===0?262:520+i*60,3.6,0.11,0.55+i*0.5);
+      answer(w,i,i===0?262:520+i*60,0.55+i*0.5); /* the dead do not answer */
     });
   }
   if(G.stage>=4){
-    family.filter(function(w){return !w.dead;}).slice(0,4).forEach(function(w,i){
-      w.howlT=3.4;w.howlDur=3.4;
-      howlSound(w.role==="pup"?620+i*70:(w.role==="mate"?523:330),3.2,0.09,0.5+i*0.45);
+    family.filter(function(w){return !w.dead;}).slice(0,5).forEach(function(w,i){
+      answer(w,i,w.role==="pup"?620+i*70:(w.role==="mate"?523:330),0.5+i*0.45);
     });
-    if(G.chapter>=1&&G.chapter<3&&(!G.mate||G.mate.dead)&&G.mateCooldown<=0)
+    if(answered===0){
+      /* grown pups and the old pack answer from far away */
+      G.formerActors.filter(function(w){return !w.dead&&w.root.visible;})
+        .slice(0,3).forEach(function(w,i){answer(w,i,294+i*44,0.9+i*0.6);});
+      if(answered>0){showToast(tr().toastDistant);showEventMono("distantAnswer");}
+      else howlSound(196,3.8,0.05,1.15); /* only the echo */
+    }else{
+      showToast(tr().toastPack);
+      if(hasMemory("pack"))G.packBuffT=20;
+      if(familyAliveCount()>=2&&Math.random()<0.5)showEventMono("packAnswer");
+    }
+    if(G.chapter>=1&&G.chapter<3&&(!G.mate||G.mate.dead)&&G.mateCooldown<=0){
       summonMate();
+      /* a howl carries: rivals hear it too (inside the 30s-2min lottery) */
+      if(!G.raid&&!G.territory&&G.nextRaidIn>42)G.nextRaidIn=42;
+    }
   }
 }
 function startGame(){
@@ -3072,7 +3572,7 @@ function startGame(){
   G.started=true;initAudio();document.body.classList.add("playing");
   $("titleCard").classList.add("hidden");
   G.nextRaidIn=raidIntervalFor(G.season,G.age,Math.random());
-  updateStageChip();updateFamilyLine();
+  updateStageChip();updateFamilyLine();updateMemoryStrip();
   refreshObjective();
   if(resumed)showEventMono("lifeContinues");
   else{showMono(0,0);showSeasonTitle();}
@@ -3103,14 +3603,15 @@ function causeText(){
 function statStrings(){
   var t=tr();
   var packAlive=familyAliveCount()+1; /* including the player */
-  var titleKey=lifeTitleKey(G.age,G.descendants,G.raidsRepelled,familyAliveCount());
+  var info=titleInfo(G.age);
   return{years:Math.round(G.age*10)/10,
     seasons:Math.max(G.seasonsSeen,Math.floor(Math.max(0,G.age-0.25)*4)+1),
     desc:G.descendants,
     pack:packAlive+(LANG==="ja"?"匹":""),packAlive:packAlive,
     hunt:G.prey,howl:G.howls,dist:Math.round(G.dist)+"m",
     raid:G.raidsRepelled,dead:player.dead,cause:causeText(),
-    title:t.titles[titleKey]};
+    title:t.titles[info.key],titleInfo:info,
+    memories:META.memories.length};
 }
 function applyLang(){
   var t=tr();
@@ -3130,7 +3631,7 @@ function applyLang(){
   $("stTimeL").textContent=t.stTime;$("stDistL").textContent=t.stDist;$("stHuntL").textContent=t.stHunt;$("stHowlL").textContent=t.stHowl;
   $("stSeasonsL").textContent=t.stSeasons;$("stDescL").textContent=t.stDesc;
   $("hpName").textContent=t.hp;$("stFamilyL").textContent=t.stFamily;$("stRaidL").textContent=t.stRaid;
-  updateFamilyLine();
+  updateFamilyLine();updateMemoryStrip();updateStageChip();
   $("lblShare").textContent=t.share;$("lblCopy").textContent=t.copy;$("lblAgain").textContent=t.again;
   $("creditTitle").textContent=t.creditTitle;$("creditBody").textContent=t.creditBody;
   $("btnCreditClose").textContent=t.close;$("endCredits").textContent=t.creditBody;
@@ -3320,10 +3821,16 @@ function toHuntStage(){
 }
 function catchRabbit(){
   rabbit.caught=true;rabbit.alive=false;rabbit.speed=0;
-  G.prey++;G.belly=clamp(G.belly+32,0,100);G.eatT=2.0;
-  player.hp=Math.min(player.maxHp,player.hp+30); /* a meal mends wounds */
-  family.forEach(function(w){if(!w.dead)w.hp=Math.min(w.maxHp,w.hp+18);});
-  showMono(3,0);chime();noiseBurst(0.2,700,0.08);
+  G.prey++;
+  G.belly=clamp(G.belly+foodValue("rabbit",ownedMemories()),0,100);G.eatT=2.0;
+  var healMul=memoryEffects(ownedMemories()).foodHealMul;
+  player.hp=Math.min(player.maxHp,player.hp+16*healMul); /* a meal mends wounds */
+  family.forEach(function(w){if(!w.dead)w.hp=Math.min(w.maxHp,w.hp+9*healMul);});
+  triggerSlowmo(0.85,0.34);huntSuccessSound(false);
+  spawnRing(rabbit.pos.x,rabbit.pos.z,0xffc46b,5,1.6,0);
+  puffSnow(rabbit.pos.x,rabbit.pos.y+0.4,rabbit.pos.z,8);
+  showToast(tr().toastHunt);
+  showMono(3,0);
 }
 function toHowlStage(){
   G.stage=2;G.duskTarget=1;
@@ -3350,6 +3857,35 @@ function showEnd(){
   $("stFamily").textContent=s.pack;
   $("stDist").textContent=s.dist;$("stHunt").textContent=s.hunt;
   $("stHowl").textContent=s.howl;$("stRaid").textContent=s.raid;
+  /* death hint, comparison with the previous life / personal best,
+     the newly returned memory, and the next title rung */
+  var result=G.recordResult||finalizeDeathRecord(G.cause||"old");
+  var cmp=result.comparison;
+  var fmt=function(v){return (Math.round(v*10)/10).toString();};
+  $("endCompare").innerHTML=cmp.first?t.compareFirst:
+    cmp.isBest?t.compareBest(fmt(Math.abs(cmp.deltaPrev))):
+    cmp.deltaPrev>0?t.compareLonger(fmt(cmp.deltaPrev)):
+    cmp.deltaPrev<0?t.compareShorter(fmt(Math.abs(cmp.deltaPrev)),fmt(cmp.best)):
+    t.compareSame(fmt(cmp.best));
+  $("endHintHead").textContent=t.hintHead;
+  $("endHint").textContent=t.deathHints[deathHintKey(result.cause)];
+  $("endUnlockHead").textContent=t.unlockHead;
+  if(result.unlocked){
+    $("endUnlockName").textContent=t.memories[result.unlocked].name;
+    $("endUnlockDesc").textContent=t.memories[result.unlocked].desc;
+  }else{
+    $("endUnlockName").textContent=t.memoryHead+" "+t.memoryCount(MEMORY_DEFS.length,MEMORY_DEFS.length);
+    $("endUnlockDesc").textContent=t.memoryAllUnlocked;
+  }
+  $("endMemoryGrid").innerHTML=MEMORY_DEFS.map(function(d){
+    var owned=META.memories.indexOf(d.id)>=0;
+    return '<div class="memCell'+(owned?"":" locked")+
+      (result.unlocked===d.id?" new":"")+'">'+
+      (owned?t.memories[d.id].name:"？？？")+"</div>";
+  }).join("");
+  $("endNextTitle").innerHTML=s.titleInfo.nextKey?
+    t.nextTitleText(t.titles[s.titleInfo.nextKey],fmt(s.titleInfo.remain)):
+    t.titleMaxText;
   $("btnShare").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(tr().shareText(s));
   $("endCard").classList.remove("hidden");
   $("mono").style.display="none";
@@ -3378,6 +3914,12 @@ function frame(){
     G._lastFrameMs=nowMs;
     var rawDt=(nowMs-lastNow)/1000;
     var dt=Math.min(rawDt,0.05);lastNow=nowMs;
+    if(G.slowmoT>0){ /* hunt / birth slow motion (real-time timer) */
+      G.slowmoT-=rawDt;
+      dt*=G.slowmoScale;
+      $("huntFlash").style.opacity=clamp(G.slowmoT*0.85,0,0.75);
+    }else $("huntFlash").style.opacity=0;
+    if(G.toastT>0){G.toastT-=rawDt;if(G.toastT<=0)$("toast").classList.remove("on");}
     elapsed+=dt;
     fpsCount++;fpsTimer+=rawDt; /* real fps, not dt-capped */
     if(fpsTimer>=0.5){lastFps=fpsCount/fpsTimer;$("fps").textContent=Math.round(lastFps)+" fps";fpsCount=0;fpsTimer=0;}
@@ -3388,16 +3930,18 @@ function frame(){
       if(G.monoTimer>4.0)advanceMono();
       /* the intro never starves the pup into the slow, unwinnable chase */
       G.belly=clamp(G.belly-dt*bellyDrain(G.season,G.age,
-        input.run||input.runToggle||keys.ShiftLeft||keys.ShiftRight),
+        input.run||input.runToggle||keys.ShiftLeft||keys.ShiftRight,
+        ownedMemories()),
         G.stage<4?18:0,100);
       if(G.eatT>0&&G.stage>=4)G.eatT-=dt;
       $("bellyFill").style.width=G.belly+"%";
       $("bellyVal").textContent=Math.round(G.belly);
-      if(!player.dead&&G.belly>45&&!(G.raid&&G.raid.state==="fight"))
-        player.hp=Math.min(player.maxHp,player.hp+dt*0.55);
+      if(!player.dead&&!(G.raid&&G.raid.state==="fight"))
+        player.hp=Math.min(player.maxHp,
+          player.hp+dt*regenRate(G.age,G.belly,ownedMemories()));
       family.forEach(function(w){
         if(!w.dead&&!(G.raid&&G.raid.state==="fight"))
-          w.hp=Math.min(w.maxHp,w.hp+dt*0.4);
+          w.hp=Math.min(w.maxHp,w.hp+dt*((G.age>=3&&G.age<9)?0.3:0.18));
       });
       $("hpFill").style.width=clamp(player.hp/player.maxHp*100,0,100)+"%";
       $("hpVal").textContent=Math.ceil(player.hp);
@@ -3426,7 +3970,7 @@ function frame(){
     var fwdX=Math.sin(G.camYaw),fwdZ=Math.cos(G.camYaw);
     var rightX=-Math.cos(G.camYaw),rightZ=Math.sin(G.camYaw);
     var wishX=fwdX*(-iy)+rightX*ix, wishZ=fwdZ*(-iy)+rightZ*ix;
-    var maxSpeed=(running?7.4:3.5)*ageSpeedMul(G.age)*(G.belly<15?0.82:1);
+    var maxSpeed=(running?7.4:3.5)*ageSpeedMul(G.age,ownedMemories())*(G.belly<15?0.82:1);
     if(!G.started||player.dead||player.howlT>0||G.eatT>0){wishX=0;wishZ=0;}
     var slip=updateSlip(player,dt,true);
     var slipSpeed=Math.hypot(slip.vx,slip.vz);
@@ -3441,9 +3985,10 @@ function frame(){
       player.speed=8;
       if(G.raid&&G.raid.state==="fight"&&!player.pounceChecked&&pk>0.35){
         var ed=Math.hypot(G.raid.actor.pos.x-player.pos.x,G.raid.actor.pos.z-player.pos.z);
-        if(ed<2.7){
+        if(ed<2.7+memoryEffects(ownedMemories()).pounceReachBonus){
           player.pounceChecked=true;
-          damageEnemy(rand(16,24),true);
+          var dmgR=pounceDamageRange(G.age,ownedMemories());
+          damageEnemy(rand(dmgR[0],dmgR[1]),true);
           if(G.raid&&G.raid.state==="fight"){
             var e2=G.raid.actor;
             if(!e2._slip)e2._slip={vx:0,vz:0,grace:0,fallY:null};
@@ -3457,12 +4002,14 @@ function frame(){
         preyPool.forEach(function(pp){
           if(!pp.alive)return;
           var pd2=Math.hypot(pp.actor.pos.x-player.pos.x,pp.actor.pos.z-player.pos.z);
-          var reach=pp.kind==="deer"?3.2:2.6;
+          var reach=(pp.kind==="deer"?3.2:2.6)+
+            memoryEffects(ownedMemories()).pounceReachBonus;
           if(pd2<reach&&pd2<bestD){bestD=pd2;bestPrey=pp;}
         });
         if(bestPrey){
           player.pounceChecked=true;
-          damagePrey(bestPrey,22+ageScale(G.age)*15);
+          var pdmg=pounceDamageRange(G.age,ownedMemories());
+          damagePrey(bestPrey,rand(pdmg[0],pdmg[1])*(bestPrey.kind==="deer"?1.15:1));
         }
       }
       if(G.stage===1&&rabbit.alive&&pk>0.2){
@@ -3549,7 +4096,8 @@ function frame(){
           w.speed=lerp(w.speed,0,dt*6);
           w.heading=angLerp(w.heading,Math.atan2(ht.actor.pos.x-w.pos.x,ht.actor.pos.z-w.pos.z),clamp(dt*7,0,1));
           if(w.biteT<=0){w.biteT=rand(1.2,1.8);w.pounceT=0.35;w.pounceDur=0.35;
-            damagePrey(ht,rand(7,13)*w.scale);}
+            damagePrey(ht,rand(7,13)*w.scale*
+              memoryEffects(ownedMemories()).packDamageMul);}
         }
         return;
       }
@@ -3702,7 +4250,7 @@ function frame(){
     camera.position.copy(G.camPos);
     camTarget.lerp(look,clamp(dt*4.2,0,1));
     camera.lookAt(camTarget);
-    var targetFov=(running&&player.speed>4.5&&!reduceMotion)?60:55;
+    var targetFov=G.slowmoT>0?50:((running&&player.speed>4.5&&!reduceMotion)?60:55);
     if(Math.abs(camera.fov-targetFov)>0.05){
       camera.fov=lerp(camera.fov,targetFov,dt*3);camera.updateProjectionMatrix();
     }
@@ -3737,6 +4285,7 @@ function frame(){
       flyGeo.attributes.position.needsUpdate=true;
     }
     sparkMat.opacity=0.45+0.4*Math.abs(Math.sin(elapsed*1.8));
+    updateRings(dt);
     clouds.forEach(function(cl){
       cl.position.x+=cl.userData.v*dt;
       if(cl.position.x>300)cl.position.x=-300;
@@ -3782,14 +4331,20 @@ function frame(){
       if(!G.started||G.ended||player.dead){warn.style.display="none";return;}
       var gNow=groundGradient(player.pos.x,player.pos.z);
       var slopeNow=Math.hypot(gNow.x,gNow.z);
-      var nearEdge=player.pos.x>25.6&&player.pos.x<30.8;
+      var nearEdge=player.pos.x>memoryEffects(ownedMemories()).cliffWarnX&&
+        player.pos.x<30.8;
       if(slopeNow>0.8){
         warn.textContent=tr().warnSlip;warn.style.display="block";
       }else if(nearEdge){
         warn.textContent=tr().warnCliff;warn.style.display="block";
         if(Math.random()<dt*7)puffSnow(player.pos.x+rand(0.4,1.2),
           groundH(player.pos.x+1,player.pos.z)+0.15,player.pos.z+rand(-0.8,0.8),2);
-        if(!G.cliffWarned){G.cliffWarned=true;showEventMono("cliffWarn");}
+        if(!G.cliffWarned){
+          G.cliffWarned=true;
+          if(hasMemory("cliff")&&!G.recallCliff){
+            G.recallCliff=true;showEventMono("cliffWarn",tr().events.recallCliff,true);
+          }else showEventMono("cliffWarn");
+        }
       }else warn.style.display="none";
     })();
 
@@ -3799,6 +4354,15 @@ function frame(){
     else if(G.stage===1&&rabbit.alive)bTarget=rabbit.pos;
     else if(G.stage>=4&&G.mate&&!G.mate.dead&&!G.mateBonded)bTarget=G.mate.pos;
     else if(G.stage>=4&&G.mateBonded&&!G.territory)bTarget={x:0,z:-45};
+    else if(G.stage>=4&&hasMemory("prey")&&G.belly<48&&!player.dead){
+      var nearest=null,nearestD=1e9;
+      preyPool.forEach(function(pp){
+        if(!pp.alive)return;
+        var pd3=Math.hypot(pp.actor.pos.x-player.pos.x,pp.actor.pos.z-player.pos.z);
+        if(pd3<nearestD){nearestD=pd3;nearest=pp;}
+      });
+      if(nearest)bTarget=nearest.actor.pos;
+    }
     if(bTarget){
       beacon.visible=beaconRing.visible=true;
       var pulse=1+Math.sin(elapsed*3.2)*0.18;
