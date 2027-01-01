@@ -251,6 +251,11 @@
     background:rgba(3,12,18,.66);border:1px solid rgba(232,201,126,.4);border-radius:999px;padding:3px 13px;
     opacity:0;transition:opacity .15s;text-shadow:0 1px 2px #000}
   #targetLabel.show{opacity:1}
+  #guideLabel{position:absolute;left:50%;top:calc(50% + 58px);transform:translateX(-50%);z-index:15;
+    pointer-events:none;font-size:12px;font-weight:700;letter-spacing:.05em;color:#cfe6de;white-space:nowrap;
+    background:rgba(3,12,18,.55);border:1px solid rgba(150,210,200,.35);border-radius:999px;padding:3px 11px;
+    opacity:0;transition:opacity .2s;text-shadow:0 1px 2px #000;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #guideLabel.show{opacity:1}
   #joyBase{position:absolute;left:20px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:118px;height:118px;border-radius:50%;z-index:25;touch-action:none;
     background:radial-gradient(circle,rgba(20,48,58,.32),rgba(8,24,34,.55));
@@ -347,13 +352,14 @@
       <div id="tideMeter"><div id="tideFill"></div></div>
       <span id="tideNext"></span>
     </div>
-    <button class="hud-btn" id="waitBtn" aria-label="潮が変わるまで待つ">潮を待つ</button>
+    <button class="hud-btn" id="waitBtn" aria-label="満潮を待つ">満潮を待つ</button>
   </div>
 
   <div id="sceneWrap" aria-label="一人称視点の洞窟">
     <div id="vignette"></div>
     <div id="crosshair" aria-hidden="true"><span></span></div>
     <div id="targetLabel" aria-live="polite"></div>
+    <div id="guideLabel" aria-hidden="true"></div>
     <div id="toast" role="status"></div>
     <div id="joyBase" aria-label="移動スティック"><div id="joyKnob"></div></div>
     <button id="actionBtn" aria-label="調べる"><span id="actionVerb">調べる</span><small id="actionTarget"></small></button>
@@ -922,6 +928,14 @@ function onHotspot(id){
   var before=selected;
   hotspotAction(id);
   if(selected===before && before) selected=null;
+  if(!flag("light") && has("flashlight") && has("battery") && !flag("combineHintLight")){
+    setFlag("combineHintLight");
+    setTimeout(function(){ toast("持ち物で懐中電灯→乾電池の順にタップで組み合わせ"); },1800);
+  }
+  if(!has("hookrope") && !flag("ropeFixed") && has("rope") && has("hook") && !flag("combineHintRope")){
+    setFlag("combineHintRope");
+    setTimeout(function(){ toast("持ち物でロープ→鉄のフックの順にタップで組み合わせ"); },1800);
+  }
   renderAll();
 }
 function hotspotAction(id){
@@ -941,8 +955,11 @@ function hotspotAction(id){
   else if(room==="entrance" && id==="rope"){ setFlag("ropeTaken");
     pickup("rope",["漁に使うロープが置かれていた。丈夫そうだ。\n先に何か引っ掛けるものがあれば、使い道が広がりそうだ。"]); }
   else if(room==="entrance" && id==="graffiti"){
-    if(flag("satisfyDone")){ examine("壁の落書き");
-      seq(["落書きが変わっている。\n「ありがとう」「また　きてね」\n……もう、怖くはなかった。"]); }
+    if(flag("satisfyDone")){
+      if(S.anomalies.indexOf("graffiti")<0) anomaly("graffiti","壁の落書き",
+        ["落書きが変わっている。\n「ありがとう」「また　きてね」\nいつの間に書き換えたのだろう。……もう、怖くはなかった。"]);
+      else { examine("壁の落書き");
+        seq(["落書きは「ありがとう」「また　きてね」のままだ。\n……もう、怖くはなかった。"]); } }
     else if(flag("quizDone")) anomaly("graffiti","壁の落書き",
       ["落書きが、増えている。\nさっきまで「かえして」だけだったのに、今は「まだ　いる」「きこえる？」とある。",
        "書いたばかりのように、文字が湿っていた。"]);
@@ -1042,7 +1059,7 @@ function hotspotAction(id){
   else if(room==="shaft" && id==="raft"){ examine("浮き板");
     if(!flag("doorOpen")) seq(["封印の扉の向こうに、浮き板が見える。まずは扉を開けよう。"]);
     else if(!flag("ropeFixed")) seq(["浮き板に乗っても、縦穴の壁はつるつるだ。\n上の岩に引っ掛けるものが要る。"]);
-    else if(tideLevel()<0.65) seq(["浮き板は底に着いている。\n満潮になって水位が上がれば、出口の近くまで浮かび上がるはずだ。\n「潮を待つ」で時間をつぶそう。"]);
+    else if(tideLevel()<0.65) seq(["浮き板は底に着いている。\n満潮になって水位が上がれば、出口の近くまで浮かび上がるはずだ。\n「満潮を待つ」で時間をつぶそう。"]);
     else escapeEnding(); }
   else if(room==="shaft" && id==="light"){ examine("縦穴の光");
     seq(["縦穴の上から、朝に近い光が差している。\n海鳥の声が、遠くで聞こえた。\n出口は、もうすぐそこだ。"]); }
@@ -1186,8 +1203,8 @@ function goRoom(n){
     seq(["回廊の奥は真っ暗だ。明かりがないと進めない。\n懐中電灯を直そう。"]); return;
   }
   if((to==="kairou"||from==="kairou") && !corridorPassable()){
-    if(from==="kairou") seq(["回廊は水没している。今出たら流されてしまう。\n「潮を待つ」で、潮が引くまで待とう。"]);
-    else seq(["水没回廊は、満ちた潮でいっぱいだ。今は通れない。\n潮が引くまで待とう。「潮を待つ」で時間をつぶせる。"]);
+    if(from==="kairou") seq(["回廊は水没している。今出たら流されてしまう。\n「干潮を待つ」で、潮が引くまで待とう。"]);
+    else seq(["水没回廊は、満ちた潮でいっぱいだ。今は通れない。\n潮が引くまで待とう。「干潮を待つ」で時間をつぶせる。"]);
     return;
   }
   if(to==="hibun" && !flag("quizDone")){
@@ -1228,6 +1245,9 @@ function goRoom(n){
 /* ================= inventory / combine ================= */
 function onInventoryTap(id){
   initAudio();
+  if(S.ended) return;
+  if(msgQueue.length||msgDone){ toast("まず、メッセージを進めて"); return; }
+  if(choicesKind && id!=="letter"){ toast("まず、選んでほしい"); return; }
   if(selected && selected!==id){
     if(tryCombine(selected,id)) return;
     showMsg("組み合わせても、何も起きなさそうだ。");
@@ -1268,18 +1288,31 @@ var WAIT_FLAVOR=[
   "壁の落書きを見ていたら、時間が過ぎていた。\n文字が、少し増えた気がする。気のせいだろう。",
   "水滴の音を数えて待った。\n途中で、ひとつ多い音が混ざった。"
 ];
+function nextTideWait(){
+  /* the next extreme in time: peak (t=100, 満潮) or trough (t=200, 干潮) */
+  return (S.tide % TIDE_CYCLE) < 100 ? "満潮" : "干潮";
+}
 function waitTide(){
   initAudio();
+  if(S.ended) return;
+  if(msgQueue.length||msgDone){ toast("まず、メッセージを進めて"); return; }
   if(choicesKind==="confirm"||choicesKind==="name"){ toast("まず、選んでほしい"); return; }
-  S.tide += nextBoundIn()+0.5;
+  var cur=S.tide % TIDE_CYCLE;
+  var dest=cur<100 ? 100 : TIDE_CYCLE;   /* 満潮の頂点 / 干潮の底 */
+  S.tide += (dest-cur);
   S.waits++;
   sndSplash();
   var phase=tidePhase();
   var msgs=[WAIT_FLAVOR[(S.waits-1)%WAIT_FLAVOR.length],
             "潮が変わった。今は「"+phase+"」だ。"];
+  if(S.room==="iwashiba" && highTide()) msgs.push("水位が上がって、木箱が浮いてきた。流れ着いた瓶も探そう。");
+  if(S.room==="iwashiba" && poolOpen()) msgs.push("潮が引いて、潮だまりの底と岩の文字が見えるようになった。");
   if(S.room==="kairou" && corridorPassable()) msgs.push("回廊の水が引いて、通れるようになった。");
-  if(S.room==="iwashiba" && highTide()) msgs.push("水位が上がって、木箱が浮いてきた。");
-  if(S.room==="iwashiba" && poolOpen()) msgs.push("潮が引いて、潮だまりの底が見える。");
+  if(S.room==="kairou" && !corridorPassable()) msgs.push("回廊は水没した。「干潮を待つ」で出られるようになる。");
+  if(S.room==="entrance" && !corridorPassable()) msgs.push("水没回廊は満ちた潮で通れない。岩場の満潮の探しものをするか、「干潮を待つ」かだ。");
+  if(S.room==="entrance" && corridorPassable() && flag("light")) msgs.push("水没回廊を通れるようになった。");
+  if(S.room==="shaft" && flag("doorOpen") && flag("ropeFixed") && tideLevel()>=0.65)
+    msgs.push("浮き板が出口の近くまで上がった。浮き板に乗って脱出しよう。");
   if(Math.random()<0.55) setTimeout(showShadow,700);
   lastPhase=phase;
   renderAll();
@@ -1298,46 +1331,46 @@ function showShadow(){
 
 /* ================= objective & hints ================= */
 function currentStage(){
-  if(!flag("light")) return {key:"light",objective:"明かりを確保する",hints:[
+  if(!flag("light")) return {key:"light",objective:"明かりを確保する（崩落広間）",hints:[
     "崩落広間をよく調べよう。落ちているものと、自分の持ち物があるはずだ。",
     "リュックの中に乾電池、地面に懐中電灯がある。",
     "持ち物で懐中電灯を選び、次に乾電池をタップすると組み合わせられる。"]};
-  if(!flag("hookTaken")) return {key:"hook",objective:"潮だまりの底を探る",hints:[
+  if(!flag("hookTaken")) return {key:"hook",objective:"潮だまりの底を探る（岩場・干潮）",hints:[
     "干潮のときだけ見える場所がある。潮位メーターを確認しよう。",
     "潮だまりの岩場で、干潮時に潮だまりを調べると底のものが取れる。",
-    "今が干潮でなければ「潮を待つ」で時間を進めよう。待つ間に碑文の間へ行くのも手だ。"]};
-  if(!has("hookrope") && !flag("ropeFixed")) return {key:"hookrope",objective:"引っ掛ける道具を作る",hints:[
+    "今が干潮でなければ「干潮を待つ」で時間を進めよう。待つ間に碑文の間へ行くのも手だ。"]};
+  if(!has("hookrope") && !flag("ropeFixed")) return {key:"hookrope",objective:"引っ掛ける道具を作る（組み合わせ）",hints:[
     "ロープと、潮だまりで拾ったものを組み合わせられないだろうか。",
     "崩落広間のロープと鉄のフックを組み合わせよう。",
     "持ち物でロープを選び、鉄のフックをタップする。"]};
-  if(!flag("quizDone")) return {key:"quiz",objective:"碑文の間の問いに答える",hints:[
+  if(!flag("quizDone")) return {key:"quiz",objective:"碑文の間の問いに答える（回廊の先）",hints:[
     "水没回廊の先に、碑文の間がある。回廊は満潮では通れない。",
     "碑文の間に入ると、クイズに答えるまで出られない。壁画も手がかりになる。",
     "答えは「潮の水」「4人」「巻貝」。間違えても罰はない。"]};
-  if(!flag("bellTaken")||!flag("nameKnown")) return {key:"bell",objective:"満潮の岩場で探しものをする",hints:[
+  if(!flag("bellTaken")||!flag("nameKnown")) return {key:"bell",objective:"鈴とあの子の名前を探す（岩場・満潮）",hints:[
     "満潮のときだけ届くもの、流れ着くものがある。",
     "満潮の岩場で、浮いてきた木箱と流れ着いた瓶を調べよう。",
     "木箱は引っ掛けロープで引き寄せる。瓶の中の手紙に、あの子の名前が書いてある。"]};
-  if(!flag("satisfyDone") && !has("waterbottle") && S.satisfy===0) return {key:"water",objective:"真水を用意する",hints:[
+  if(!flag("satisfyDone") && !has("waterbottle") && S.satisfy===0) return {key:"water",objective:"真水を用意する（崩落広間・岩清水）",hints:[
     "声の主は、のどが渇いているらしい。",
     "崩落広間の岩清水を、空き瓶に汲もう。",
     "空き瓶を持って岩清水に照準を合わせ、「汲む」を押そう。"]};
-  if(!flag("satisfyDone")) return {key:"hokora",objective:"祠の声を満たす",hints:[
+  if(!flag("satisfyDone")) return {key:"hokora",objective:"祠の声を満たす（碑文の間の奥）",hints:[
     "碑文の間の奥、祠の間に声の主がいる。入る前に持ち物を確認しよう。",
     "要求は3つ。真水、鈴の音、そして名前を呼ぶこと。",
     "真水の瓶と真鍮の鈴を祠に使い、最後に名前「シオ」を呼ぼう。"]};
-  if(!flag("doorOpen")) return {key:"door",objective:"封印の扉を開ける",hints:[
+  if(!flag("doorOpen")) return {key:"door",objective:"封印の扉を開ける（最深部）",hints:[
     "最深部の扉には、窪みと鍵穴がある。",
     "潮の紋章と封印の鍵、両方を持って扉を調べよう。",
     "紋章と鍵を持って封印の扉に照準を合わせ、「はめる」を押そう。"]};
-  if(!flag("ropeFixed")) return {key:"rope",objective:"登る足がかりを作る",hints:[
+  if(!flag("ropeFixed")) return {key:"rope",objective:"登る足がかりを作る（縦穴・岩の突起）",hints:[
     "縦穴の壁はつるつるだ。上の岩に何か掛けられないだろうか。",
     "引っ掛けロープを、岩の突起に掛けよう。",
     "引っ掛けロープを持って岩の突起に照準を合わせ、「掛ける」を押そう。"]};
-  return {key:"raft",objective:"満潮に乗って脱出する",hints:[
+  return {key:"raft",objective:"満潮に乗って脱出する（縦穴・浮き板）",hints:[
     "浮き板は、水位が上がれば出口に近づく。",
     "満潮のときに浮き板を調べよう。",
-    "今が満潮でなければ「潮を待つ」で時間を進めよう。"]};
+    "今が満潮でなければ「満潮を待つ」で時間を進めよう。"]};
 }
 
 /* ================= panels ================= */
@@ -1364,7 +1397,7 @@ function howtoHTML(){
     +"<li>アイテムを選んだまま対象に照準を合わせてボタンを押すと、その場所で使う・はめる</li>"
     +"<li>メッセージをタップ：文章を進める</li></ul>"
     +"<h3>潮の満ち引き</h3>"
-    +"<p>潮は約3分20秒で一周する。満潮では水没回廊が通れなくなり、干潮では潮だまりの底が見える。満潮でしか届かないもの、干潮でしか読めない文字がある。行き詰まったら「潮を待つ」で時間を進めよう。詰みはない。</p>"
+    +"<p>潮は約3分20秒で一周する。満潮では水没回廊が通れなくなり、干潮では潮だまりの底が見える。満潮でしか届かないもの、干潮でしか読めない文字がある。行き詰まったら画面上の「満潮を待つ／干潮を待つ」で、次の満潮・干潮まで一気に時間を進められる。詰みはない。画面中央の「次：」表示が、次に行く場所と方向を示してくれる。</p>"
     +"<h3>違和感</h3>"
     +"<p>洞窟のあちこちに、小さな違和感が8つ隠れている。脱出に必須ではないが、見つけるほど結末で分かることが増える。</p>"
     +"<p class='small'>怖さは5/10。大きな音や即死はない。音が出るので、イヤホン推奨。セーブはメニューのセーブコードで。</p>"
@@ -1587,7 +1620,7 @@ function startFresh(){
   seq([
     "目覚めたら、洞窟の中だった。\n入口は崩れ、潮風と波の音だけが入ってくる。",
     "奥で、水の音がする。……誰かが、待っている気がした。",
-    "左のスティックで歩き、画面をドラッグして見回そう。気になるものに照準を合わせて「調べる」。潮は時間で満ち引きし、通れる場所が変わるよ。"
+    "左のスティックで歩き、画面をドラッグして見回そう。気になるものに照準を合わせると名前が出て、右下のボタンで調べる・取る・はめるができる。画面中央の「次：」が行き先を示すよ。潮は時間で満ち引きし、通れる場所が変わる。"
   ]);
 }
 setInterval(function(){
@@ -1599,8 +1632,8 @@ setInterval(function(){
     lastPhase=phase; sndSplash();
     toast("潮が変わった："+phase);
     renderAll();
-    if(S.room==="kairou" && !corridorPassable() && !choicesKind){
-      showMsg("水位が上がってきた。回廊が水没して、出られなくなった。\n潮が引くまで「潮を待つ」で待とう。");
+    if(S.room==="kairou" && !corridorPassable() && !choicesKind && !msgQueue.length && !msgDone){
+      showMsg("水位が上がってきた。回廊が水没して、出られなくなった。\n「干潮を待つ」で、潮が引くまで待とう。");
     }
   }else{
     updateTideHUD();
@@ -2458,7 +2491,7 @@ joyBase.addEventListener("pointercancel",joyEnd);
 $("actionBtn").addEventListener("click",function(){ initAudio(); doInteract(); this.blur(); });
 
 /* ---------- gates (dynamic barriers) ---------- */
-var bumpAt=0;
+var bumpAt=-10000;
 function gates(){
   var list=[];
   function gate(x,active,msg){
@@ -2468,14 +2501,14 @@ function gates(){
     gate(2.5,true,"回廊の奥は真っ暗だ。明かりがないと進めない。\n懐中電灯を直そう。");
   else if(!corridorPassable())
     gate(2.5,true,player.x<2.5
-      ?"水没回廊は、満ちた潮でいっぱいだ。今は通れない。\n潮が引くまで待とう。「潮を待つ」で時間をつぶせる。"
-      :"回廊は水没している。今出たら流されてしまう。\n「潮を待つ」で、潮が引くまで待とう。");
+      ?"水没回廊は、満ちた潮でいっぱいだ。今は通れない。\n潮が引くまで待とう。「干潮を待つ」で時間をつぶせる。"
+      :"回廊は水没している。今出たら流されてしまう。\n「干潮を待つ」で、潮が引くまで待とう。");
   if(flag("quizLocked"))
     gate(13.5,true,"石扉は閉じている。\n「問いに応えるまで、出られないよ」");
   else if(!flag("quizDone"))
     gate(13.5,true,"石の扉が閉じている。照準を合わせて調べると、入れそうだ。");
   else if(!corridorPassable())
-    gate(13.5,true,"回廊が水没していて、戻れない。\n「潮を待つ」で、潮が引くまで待とう。");
+    gate(13.5,true,"回廊が水没していて、戻れない。\n「干潮を待つ」で、潮が引くまで待とう。");
   if(flag("satisfyLocked"))
     gate(24.5,true,"扉は開かない。\n「満たしてくれるまで、出られないよ」");
   else if(!flag("satisfyDone"))
@@ -2549,7 +2582,7 @@ function bump(msg){
   var now=performance.now();
   if(now-bumpAt<4200)return;
   bumpAt=now;
-  if(!msgQueue.length&&!choicesKind)showMsg(msg);
+  if(!msgQueue.length&&!msgDone&&!choicesKind)showMsg(msg);
 }
 
 /* ---------- interactables ---------- */
@@ -2568,9 +2601,14 @@ function verbFor(t){
   }
   if(id==="sealedDoor")return (!flag("doorOpen")&&has("emblem")&&has("key"))?"はめる・回す":"調べる";
   if(id==="rock")return (!flag("ropeFixed")&&has("hookrope"))?"掛ける":"調べる";
-  if(id==="raft")return "乗る";
+  if(id==="raft")return (flag("doorOpen")&&flag("ropeFixed")&&tideLevel()>=0.65)?"乗る":"調べる";
+  if(id==="tablet")return flag("quizLocked")?"答える":"調べる";
   if(id==="mural"||id==="graffiti"||id==="carving"||id==="tally")return "見る";
-  if(t.custom)return "開ける";
+  if(id==="gateKairou")return (flag("light")&&corridorPassable())?"進む":"調べる";
+  if(id==="doorHibun")return flag("quizDone")?"進む":"開ける";
+  if(id==="doorHokora")return flag("satisfyDone")?"進む":"開ける";
+  if(id==="doorShaft")return flag("satisfyDone")?"進む":"調べる";
+  if(t.custom)return "進む";
   return "調べる";
 }
 var TARGETS=[
@@ -2581,9 +2619,12 @@ var TARGETS=[
   {id:"graffiti",room:"entrance",label:"壁の落書き",x:-0.5,z:-5.6,y:1.85,r:3.8},
   {id:"spring",room:"entrance",label:"岩清水",x:0.6,z:-4.3,y:0.9,r:3.4},
   {id:"footprints",room:"entrance",label:"足跡",x:-7.2,z:0.6,y:0.15,r:3.2},
+  {id:"gateIwashiba",room:"entrance",label:"潮だまりの岩場への通路",x:-10.5,z:0,y:1.5,r:3.4,custom:function(){
+      showMsg("潮だまりの岩場へ続いている。そのまま歩いて進もう。");
+    }},
   {id:"gateKairou",room:"entrance",label:"水没回廊への通路",x:2.5,z:0,y:1.5,r:3.2,custom:function(){
       if(!flag("light"))seq(["回廊の奥は真っ暗だ。明かりがないと進めない。\n懐中電灯を直そう。"]);
-      else if(!corridorPassable())seq(["水没回廊は、満ちた潮でいっぱいだ。今は通れない。\n潮が引くまで待とう。「潮を待つ」で時間をつぶせる。"]);
+      else if(!corridorPassable())seq(["水没回廊は、満ちた潮でいっぱいだ。今は通れない。\n潮が引くまで待とう。「干潮を待つ」で時間をつぶせる。"]);
       else showMsg("水没回廊へ続いている。そのまま歩いて進もう。");
     }},
   {id:"carving",room:"iwashiba",label:"岩の文字",x:-20,z:-3.9,y:1.25,r:3.8},
@@ -2593,10 +2634,17 @@ var TARGETS=[
   {id:"driftBottle",room:"iwashiba",label:"流れ着いた瓶",x:-15,z:-0.9,y:0.4,r:3.6,
     when:function(){return highTide()&&!flag("bottleTaken");}},
   {id:"shells",room:"iwashiba",label:"貝殻",x:-20.6,z:3.3,y:0.2,r:3.2},
+  {id:"gateEntrance",room:"iwashiba",label:"崩落広間への通路",x:-10.5,z:0,y:1.5,r:3.4,custom:function(){
+      showMsg("崩落広間へ戻れる。そのまま歩いて進もう。");
+    }},
   {id:"grating",room:"kairou",label:"鉄格子",x:6,z:-2.2,y:1.35,r:3.4},
   {id:"dark",room:"kairou",label:"奥の暗がり",x:11.2,z:1.8,y:1.35,r:4.2},
   {id:"tally",room:"kairou",label:"壁の刻み",x:8.6,z:2.2,y:1.8,r:3.4},
   {id:"echo",room:"kairou",label:"水の音",x:5,z:1.7,y:1.6,r:3.6},
+  {id:"gateEntranceKairou",room:"kairou",label:"崩落広間への通路",x:2.5,z:0,y:1.5,r:3.4,custom:function(){
+      if(!corridorPassable())seq(["回廊は水没している。今出たら流されてしまう。\n「干潮を待つ」で、潮が引くまで待とう。"]);
+      else showMsg("崩落広間へ戻れる。そのまま歩いて進もう。");
+    }},
   {id:"doorHibun",room:"kairou",label:"石の扉（碑文の間）",x:13.5,z:0,y:1.55,r:3.4,custom:function(){
       if(!flag("quizDone"))goRoom({to:"hibun"});
       else if(!corridorPassable())seq(["回廊が水没していて、石扉の向こうへは戻れない。"]);
@@ -2621,13 +2669,77 @@ var TARGETS=[
   {id:"sealedDoor",room:"shaft",label:"封印の扉",x:42,z:0,y:1.55,r:3.8},
   {id:"rock",room:"shaft",label:"岩の突起",x:44.4,z:-3.2,y:3.0,r:5.0},
   {id:"raft",room:"shaft",label:"浮き板",x:44,z:0,y:0.5,r:4.2},
-  {id:"light",room:"shaft",label:"縦穴の光",x:44,z:1.8,y:3.4,r:5.0}
+  {id:"light",room:"shaft",label:"縦穴の光",x:44,z:1.8,y:3.4,r:5.0},
+  {id:"gateHokora",room:"shaft",label:"祠の間への通路",x:35.5,z:0,y:1.5,r:3.4,custom:function(){
+      showMsg("祠の間へ戻れる。そのまま歩いて進もう。");
+    }}
 ];
 var currentTarget=null;
+function normAngle(a){
+  while(a>Math.PI)a-=Math.PI*2;
+  while(a<-Math.PI)a+=Math.PI*2;
+  return a;
+}
+function targetById(id){
+  for(var i=0;i<TARGETS.length;i++)if(TARGETS[i].id===id)return TARGETS[i];
+  return null;
+}
+/* small gold diamond floating over the aimed target, so it is obvious
+   which prop the button will act on */
+var targetMarker=new THREE.Mesh(new THREE.OctahedronGeometry(0.14),
+  new THREE.MeshBasicMaterial({color:0xe8c97e,transparent:true,opacity:0.92,depthTest:false}));
+targetMarker.renderOrder=999;
+targetMarker.visible=false;
+scene.add(targetMarker);
+/* where to go next, per objective stage */
+function guideInfo(){
+  var key=currentStage().key;
+  if(key==="light"){
+    if(!flag("backpackOpened"))return {id:"backpack",label:"リュック"};
+    if(!flag("flashTaken"))return {id:"flashlight",label:"懐中電灯"};
+    return {label:"持ち物で懐中電灯＋乾電池を組み合わせ"};
+  }
+  if(key==="hook")return {id:"pool",label:"潮だまり",note:poolOpen()?"":"干潮を待つ"};
+  if(key==="hookrope"){
+    if(!flag("ropeTaken"))return {id:"rope",label:"ロープ"};
+    return {label:"持ち物でロープ＋鉄のフックを組み合わせ"};
+  }
+  if(key==="quiz"){
+    if(S.room==="hibun")return {id:"tablet",label:"碑文"};
+    return {id:"doorHibun",label:"石の扉（碑文の間）",
+            note:(!corridorPassable()&&player.x<13.5)?"干潮を待つ":""};
+  }
+  if(key==="bell"){
+    if(!flag("bellTaken"))return {id:"box",label:"木箱",note:highTide()?"":"満潮を待つ"};
+    if(highTide()&&!flag("bottleTaken"))return {id:"driftBottle",label:"流れ着いた瓶"};
+    return {id:"carving",label:"岩の文字",note:poolOpen()?"":"干潮で読める"};
+  }
+  if(key==="water")return {id:"spring",label:"岩清水"};
+  if(key==="hokora"){
+    if(S.room==="hokora")return {id:"shrine",label:"祠と声"};
+    return {id:"doorHokora",label:"祠の間への扉"};
+  }
+  if(key==="door")return {id:"sealedDoor",label:"封印の扉"};
+  if(key==="rope")return {id:"rock",label:"岩の突起"};
+  return {id:"raft",label:"浮き板",note:tideLevel()>=0.65?"":"満潮を待つ"};
+}
+function guideText(info){
+  if(!info.id)return "次："+info.label;
+  var t=targetById(info.id);
+  if(!t)return "次："+info.label;
+  var dx=t.x-player.x,dz=t.z-player.z;
+  var dist=Math.hypot(dx,dz);
+  var diff=normAngle(Math.atan2(-dx,-dz)-player.yaw);
+  var arrows=["↑","↖","←","↙","↓","↘","→","↗"];
+  var idx=((Math.round(diff/(Math.PI/4))%8)+8)%8;
+  return "次："+info.label+" "+arrows[idx]+" 約"+Math.max(1,Math.round(dist))+"m"
+    +(info.note?"（"+info.note+"）":"");
+}
 function pickTarget(){
   if(!gameVisible()||panelOpen()||S.ended)return null;
   var fwd=new THREE.Vector3();
   camera.getWorldDirection(fwd);
+  var yawF=Math.atan2(-fwd.x,-fwd.z);
   var best=null,bestScore=1e9;
   for(var i=0;i<TARGETS.length;i++){
     var t=TARGETS[i];
@@ -2635,16 +2747,24 @@ function pickTarget(){
     if(t.when&&!t.when())continue;
     var dx=t.x-player.x,dz=t.z-player.z;
     var dist=Math.hypot(dx,dz);
-    if(dist>t.r)continue;
+    if(dist>t.r+0.7)continue;
     var v=new THREE.Vector3(dx,t.y-1.62,dz);
     var ang=fwd.angleTo(v.clone().normalize());
-    if(ang>0.52)continue;
-    var score=ang*2+dist*0.08;
+    /* forgiving cone, plus a close-range fallback that ignores pitch so
+       ground items (flashlight, rope, footprints, pool) register while
+       looking ahead instead of demanding a steep look-down */
+    var hDiff=Math.abs(normAngle(Math.atan2(-dx,-dz)-yawF));
+    var inCone=ang<=0.95;
+    var closeFront=dist<=2.6&&hDiff<=1.15;
+    var atFeet=dist<=1.1&&hDiff<=1.9;
+    if(!inCone&&!closeFront&&!atFeet)continue;
+    var score=ang*2.2+dist*0.1+(inCone?0:0.6);
     if(score<bestScore){ bestScore=score; best=t; }
   }
   return best;
 }
 var lastBtnText="";
+var lastGuideText="";
 function refreshTargetUI(){
   currentTarget=pickTarget();
   var label=$("targetLabel"),btn=$("actionBtn");
@@ -2664,13 +2784,53 @@ function refreshTargetUI(){
     label.textContent=currentTarget?currentTarget.label:"";
     label.classList.toggle("show",!!currentTarget&&S.tags&&!pending);
   }
+  /* next-step guide pill (hidden while reading, choosing, or already aiming at it) */
+  var info=guideInfo();
+  var showGuide=!pending&&!choicesKind&&!panelOpen()&&!S.ended
+    &&!(currentTarget&&info.id&&currentTarget.id===info.id);
+  var gt=showGuide?guideText(info):"";
+  if(gt!==lastGuideText){
+    lastGuideText=gt;
+    var guide=$("guideLabel");
+    guide.textContent=gt;
+    guide.classList.toggle("show",!!gt);
+  }
+  if(currentTarget&&!pending&&!panelOpen()){
+    var nowMs=performance.now();
+    targetMarker.visible=true;
+    targetMarker.position.set(currentTarget.x,
+      currentTarget.y+0.62+Math.sin(nowMs/280)*0.05,currentTarget.z);
+    targetMarker.rotation.y=nowMs/400;
+  }else{
+    targetMarker.visible=false;
+  }
 }
 function doInteract(){
   if(!gameVisible()||panelOpen())return;
   initAudio();
   if(msgQueue.length||msgDone){ advanceMsg(); lastBtnText=""; return; }
   var t=currentTarget||pickTarget();
-  if(!t)return;
+  if(!t){
+    if(choicesKind){ toast("まず、選んでほしい"); return; }
+    if(S.ended)return;
+    var near=null,nearDist=1e9;
+    for(var i=0;i<TARGETS.length;i++){
+      var c=TARGETS[i];
+      if(c.room!==S.room)continue;
+      if(c.when&&!c.when())continue;
+      var d=Math.hypot(c.x-player.x,c.z-player.z);
+      if(d<nearDist){ nearDist=d; near=c; }
+    }
+    var msg="近くに調べられるものはない。\n目的："+currentStage().objective;
+    if(near){
+      var diff=normAngle(Math.atan2(-(near.x-player.x),-(near.z-player.z))-player.yaw);
+      var dir=Math.abs(diff)<0.7?"前":(Math.abs(diff)>2.45?"後ろ":(diff>0?"左":"右"));
+      msg+="\nいちばん近いのは「"+near.label+"」（"+dir+"・約"+Math.max(1,Math.round(nearDist))+"m）。"
+        +"照準を合わせると名前が出るよ。";
+    }
+    showMsg(msg);
+    return;
+  }
   if(t.custom){
     if(choicesKind){ toast("まず、選んでほしい"); return; }
     t.custom(); renderAll(); lastBtnText=""; return;
@@ -2757,12 +2917,19 @@ function syncWorld(now){
 }
 
 /* ---------- overrides: render / tide HUD / room entry / shadow ---------- */
+var lastStageKey=null;
 renderAll=function(){
   setFlag("visited_"+S.room);
   $("roomName").textContent=ROOM_NAMES[S.room];
   document.body.classList.toggle("hide-tags",!S.tags);
   renderInventory();
-  $("objectiveText").innerHTML="目的：<b>"+currentStage().objective+"</b>　<span style='white-space:nowrap'>違和感 "+S.anomalies.length+"/8</span>";
+  var st=currentStage();
+  $("objectiveText").innerHTML="目的：<b>"+st.objective+"</b>　<span style='white-space:nowrap'>違和感 "+S.anomalies.length+"/8</span>";
+  if(lastStageKey&&lastStageKey!==st.key&&S.started&&!S.ended){
+    var obj=st.objective;
+    setTimeout(function(){ toast("目的："+obj); },3000);
+  }
+  lastStageKey=st.key;
   updateTideHUD();
   lastBtnText="";
 };
@@ -2770,6 +2937,8 @@ updateTideHUD=function(){
   $("tideLabel").textContent=tidePhase();
   $("tideFill").style.width=Math.round(tideLevel()*100)+"%";
   $("tideNext").textContent="→"+tidePhase(S.tide+nextBoundIn()+1)+" "+fmtTime(nextBoundIn());
+  var wb=$("waitBtn"), wl=nextTideWait()+"を待つ";
+  if(wb.textContent!==wl){ wb.textContent=wl; wb.setAttribute("aria-label",wl); }
 };
 enterRoom=function(to){
   S.room=to; selected=null; clearChoices();
