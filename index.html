@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<title>ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム</title>
-<meta name="description" content="無料・登録不要のブラウザゲーム3作品。武器そのものが鍵になる謎解き×ハクスラ『鍵守カナタ ―鈴と封印の扉―』、オオカミに転生して最大20年を生き抜く3Dサバイバル『狼の一生 ―転生したらオオカミだった―』、素材ガチャと職人の調整で宇宙を目指す『凧上げゲーム』。スマホ対応、一部日英対応。" />
+<title>ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム</title>
+<meta name="description" content="無料・登録不要のブラウザゲーム4作品。武器そのものが鍵になる謎解き×ハクスラ『鍵守カナタ ―鈴と封印の扉―』、オオカミに転生して最大20年を生き抜く3Dサバイバル『狼の一生 ―転生したらオオカミだった―』、素材ガチャと職人の調整で宇宙を目指す『凧上げゲーム』、もち米が餅になる瞬間を見届ける『餅つきゲーム』。スマホ対応、一部日英対応。" />
 <link rel="icon" type="image/png" href="favicon.png" />
 <link rel="canonical" href="https://kagimori-kanata.pages.dev/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="ブラウザゲーム作品集" />
-<meta property="og:title" content="ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム" />
-<meta property="og:description" content="無料・登録不要、スマホで遊べるブラウザゲーム3作品。謎解き×ハクスラ、オオカミ転生サバイバル、素材ガチャ凧上げ。" />
+<meta property="og:title" content="ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム" />
+<meta property="og:description" content="無料・登録不要、スマホで遊べるブラウザゲーム4作品。謎解き×ハクスラ、オオカミ転生サバイバル、素材ガチャ凧上げ、リズム餅つき。" />
 <meta property="og:image" content="og-image.png" />
 <meta property="og:url" content="https://kagimori-kanata.pages.dev/" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -60,14 +60,13 @@
   .ridge{display:block;width:100%;height:74px;margin-top:26px}
   main{padding:26px 0 10px}
   .games{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  @media (min-width:1080px){.games{grid-template-columns:repeat(3,1fr)}h2.title{font-size:27px}h2.title .sub{letter-spacing:.05em}}
-  @media (min-width:821px) and (max-width:1079px){.game.tako{grid-column:1/-1;justify-self:center;width:min(540px,100%)}}
   @media (max-width:820px){.games{grid-template-columns:1fr}}
   .game{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
     border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
     box-shadow:0 18px 44px rgba(0,0,0,.45)}
   .game.wolf{border-color:rgba(125,184,216,.35)}
   .game.tako{border-color:rgba(232,93,74,.42)}
+  .game.mochi{border-color:rgba(92,124,250,.48)}
   .video-box{position:relative;background:#060b16;aspect-ratio:720/570}
   .video-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .badge{position:absolute;top:12px;left:12px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.06em;
@@ -75,14 +74,17 @@
     border:1px solid var(--line);backdrop-filter:blur(4px)}
   .game.wolf .badge{color:#bfe3f5;border-color:rgba(125,184,216,.45)}
   .game.tako .badge{color:#ffd9d2;border-color:rgba(232,93,74,.55)}
+  .game.mochi .badge{color:#d6deff;border-color:rgba(92,124,250,.6)}
   .body{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}
   .genre{margin:0 0 4px;font-size:12.5px;letter-spacing:.18em;color:var(--teal)}
   .game.wolf .genre{color:#8fc7e8}
   .game.tako .genre{color:#ff9d8a}
+  .game.mochi .genre{color:#a8b8ff}
   h2.title{margin:0;font-family:var(--serif);font-size:clamp(23px,3.4vw,30px);line-height:1.4;letter-spacing:.04em}
   h2.title .sub{display:block;font-size:.62em;color:var(--gold2);letter-spacing:.14em;margin-top:2px}
   .game.wolf h2.title .sub{color:#bfe3f5}
   .game.tako h2.title .sub{color:#ffb199}
+  .game.mochi h2.title .sub{color:#c3cfff}
   .en-title{margin:6px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
   .desc{margin:14px 0 0;color:var(--sub);font-size:14.5px}
   .desc b{color:var(--ink)}
@@ -91,6 +93,7 @@
   ul.feats li::before{content:"◆";position:absolute;left:0;color:var(--gold);font-size:10px;top:8px}
   .game.wolf ul.feats li::before{color:#8fc7e8}
   .game.tako ul.feats li::before{color:#ff8a75}
+  .game.mochi ul.feats li::before{color:#8fa8ff}
   .meta{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
   .meta span{font-size:12px;color:var(--sub);border:1px solid rgba(185,196,212,.3);
     border-radius:999px;padding:3px 11px}
@@ -106,6 +109,8 @@
     box-shadow:0 6px 20px rgba(125,184,216,.3),inset 0 1px 0 rgba(255,255,255,.7)}
   .game.tako .play a{background:linear-gradient(180deg,#ffb199,#e85d4a);color:#33100a;
     box-shadow:0 6px 20px rgba(232,93,74,.32),inset 0 1px 0 rgba(255,255,255,.65)}
+  .game.mochi .play a{background:linear-gradient(180deg,#c3cfff,#5c7cfa);color:#101a3d;
+    box-shadow:0 6px 20px rgba(92,124,250,.34),inset 0 1px 0 rgba(255,255,255,.65)}
   .play small{display:block;margin-top:9px;text-align:center;color:var(--muted);font-size:12.5px}
   footer{margin-top:44px;border-top:1px solid rgba(185,196,212,.16);padding:30px 18px 46px;text-align:center}
   .x-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
@@ -131,11 +136,11 @@
     <button type="button" id="langBtn" aria-label="Switch language / 言語切替">English</button>
   </div>
   <p class="kicker" data-ja="ブラウザゲーム作品集" data-en="BROWSER GAME COLLECTION">ブラウザゲーム作品集</p>
-  <h1 class="site" data-ja="鈴の音と、月の森と、正月の空と。" data-en="A Bell's Chime, a Moonlit Forest, a New Year Sky.">鈴の音と、月の森と、正月の空と。</h1>
-  <div class="rule" aria-hidden="true"><span>🔔 🐺 🪁</span></div>
+  <h1 class="site" data-ja="鈴の音と、月の森と、正月の空と、餅の湯気と。" data-en="A Bell's Chime, a Moonlit Forest, a New Year Sky, and Rising Mochi Steam.">鈴の音と、月の森と、正月の空と、餅の湯気と。</h1>
+  <div class="rule" aria-hidden="true"><span>🔔 🐺 🪁 🍡</span></div>
   <p class="lede"
      data-ja="どれも<b>無料・登録不要</b>、スマホとPCですぐ遊べます。気になるものから、どうぞ。"
-     data-en="All three are <b>free, no sign-up</b> — just open and play on phone or PC. Pick whichever calls to you.">
+     data-en="All four are <b>free, no sign-up</b> — just open and play on phone or PC. Pick whichever calls to you.">
      どれも<b>無料・登録不要</b>、スマホとPCですぐ遊べます。気になるものから、どうぞ。</p>
   <svg class="ridge" viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true">
     <path fill="#0a1120" d="M0,74 L0,58 L23,28 L46,58 L70,27 L95,58 L124,39 L153,58 L172,22 L192,58 L215,35 L238,58 L273,30 L308,58 L340,30 L373,58 L402,37 L431,58 L460,21 L490,58 L517,24 L544,58 L574,39 L604,58 L635,27 L666,58 L690,39 L714,58 L747,30 L780,58 L810,21 L841,58 L871,20 L902,58 L927,22 L952,58 L978,19 L1005,58 L1038,38 L1071,58 L1092,35 L1113,58 L1148,30 L1182,58 L1200,40 L1200,74 Z"/>
@@ -226,7 +231,7 @@
     <!-- ===== 作品3: 凧上げゲーム ===== -->
     <article class="game tako">
       <div class="video-box">
-        <span class="badge" data-ja="新作" data-en="New">新作</span>
+        <span class="badge" data-ja="公開中" data-en="Now Available">公開中</span>
         <video autoplay muted loop playsinline preload="auto"
                poster="videos/tako-poster.jpg"
                aria-label="『凧上げゲーム』プレイ動画 / Kite Flying Game gameplay video">
@@ -263,6 +268,47 @@
       </div>
     </article>
 
+
+    <!-- ===== 作品4: 餅つきゲーム ===== -->
+    <article class="game mochi">
+      <div class="video-box">
+        <span class="badge" data-ja="新作" data-en="New">新作</span>
+        <video autoplay muted loop playsinline preload="auto"
+               poster="videos/mochi-poster.jpg"
+               aria-label="『餅つきゲーム』プレイ動画 / Mochi Pounding Game gameplay video">
+          <source src="videos/mochi.webm" type="video/webm" />
+          <source src="videos/mochi.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="body">
+        <p class="genre" data-ja="リズム × タイミング × 家族会議" data-en="RHYTHM × TIMING × FAMILY DEBATE">リズム × タイミング × 家族会議</p>
+        <h2 class="title"><span data-ja="餅つきゲーム" data-en="Mochi Pounding Game">餅つきゲーム</span><span class="sub" data-ja="― もち米が餅になる瞬間を見届けよ ―" data-en="― Witness the Moment Rice Becomes Mochi ―">― もち米が餅になる瞬間を見届けよ ―</span></h2>
+        <p class="en-title">Mochi Pounding Game ― Witness the Moment Rice Becomes Mochi ―</p>
+        <p class="desc"
+           data-ja="餅つき機の中のもち米を、<b>トン、トン</b>とリズムよく捏ねていく。連打は空回り、長押しは1秒弱で離す。粒感が消えた転換点で<b>「餅、爆誕！！」</b>——転がる餅玉に輪が重なる一瞬を全10回つき、最後は7分半か8分かの家族会議を制して、最高の餅を目指そう。難易度10。"
+           data-en="Knead the steamed rice inside the mochi machine in a steady <b>ton, ton</b> rhythm — mashing spins empty, and holds must release within a second. When the grains vanish, <b>&quot;Mochi is born!!&quot;</b> Tap the rolling mochi ball the instant the ring overlaps it, ten times, then settle the family debate — seven and a half minutes, or eight? Difficulty: 10.">
+           餅つき機の中のもち米を、<b>トン、トン</b>とリズムよく捏ねていく。連打は空回り、長押しは1秒弱で離す。粒感が消えた転換点で<b>「餅、爆誕！！」</b>——転がる餅玉に輪が重なる一瞬を全10回つき、最後は7分半か8分かの家族会議を制して、最高の餅を目指そう。難易度10。</p>
+        <ul class="feats">
+          <li data-ja="捏ねはリズム勝負。連打は空回り、長押しは熱を持って溜め過ぎ注意"
+              data-en="Kneading is a rhythm game: mashing spins empty, holding too long overheats">捏ねはリズム勝負。連打は空回り、長押しは熱を持って溜め過ぎ注意</li>
+          <li data-ja="餅玉タイミング全10回。PERFECTの窓はかなり狭く、後半ほど速く不規則に転がる"
+              data-en="Ten timing taps on the rolling mochi ball — the PERFECT window is narrow, and it speeds up">餅玉タイミング全10回。PERFECTの窓はかなり狭く、後半ほど速く不規則に転がる</li>
+          <li data-ja="ばあちゃんの水分ヒントを読んで仕上げ時間を決め、丸餅・のし餅・鏡餅の成形に賭ける。結果は画像で共有できる"
+              data-en="Read Grandma's moisture hints, pick the pounding time, and bet on a shape — then share your result card">ばあちゃんの水分ヒントを読んで仕上げ時間を決め、丸餅・のし餅・鏡餅の成形に賭ける。結果は画像で共有できる</li>
+        </ul>
+        <div class="meta">
+          <span data-ja="無料・登録不要" data-en="Free / No sign-up">無料・登録不要</span>
+          <span data-ja="スマホ・PC対応" data-en="Phone &amp; PC">スマホ・PC対応</span>
+          <span data-ja="1プレイ約1分" data-en="About 1 min per play">1プレイ約1分</span>
+          <span data-ja="日本語のみ" data-en="Japanese only">日本語のみ</span>
+        </div>
+        <div class="play">
+          <a href="mochi/" data-ja="▶ 遊ぶ" data-en="▶ Play">▶ 遊ぶ</a>
+          <small data-ja="自己ベストはこの端末に保存されます" data-en="Your best score is saved on this device">自己ベストはこの端末に保存されます</small>
+        </div>
+      </div>
+    </article>
+
   </div>
 </main>
 
@@ -292,8 +338,8 @@
     });
     btn.textContent=(l==='ja')?'English':'日本語';
     document.title=(l==='ja')
-      ?'ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム'
-      :'Browser Game Collection ― Kanata the Keykeeper / A Wolf\u2019s Life / Kite Flying Game';
+      ?'ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム'
+      :'Browser Game Collection ― Kanata the Keykeeper / A Wolf\u2019s Life / Kite Flying Game / Mochi Pounding Game';
     try{ localStorage.setItem('portal-lang',l); }catch(e){}
   }
   btn.addEventListener('click',function(){ apply(lang==='ja'?'en':'ja'); });

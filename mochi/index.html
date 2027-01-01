@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" type="image/png" href="../favicon.png">
+<title>餅つきゲーム ― もち米が餅になる瞬間を見届けよ ―</title>
+<meta name="description" content="餅つきゲーム ― もち米をトン、トンとリズムよく捏ねて「餅、爆誕！！」。転がる餅玉のタイミング全10回と、7分半か8分かの家族会議を乗り越えて最高の餅を目指すブラウザゲーム。無料・登録不要、スマホ対応、1プレイ約1分。">
+<link rel="canonical" href="https://kagimori-kanata.pages.dev/mochi/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="餅つきゲーム ― もち米が餅になる瞬間を見届けよ ― | Mochi Pounding Game">
+<meta property="og:description" content="もち米をトン、トンと捏ねて「餅、爆誕！！」。餅玉タイミング全10回と家族会議を制して最高の餅を目指す。無料・登録不要、スマホ対応。Knead the rice in rhythm, tap the rolling mochi ball, and settle the family debate.">
+<meta property="og:image" content="https://kagimori-kanata.pages.dev/og-image.png">
+<meta property="og:url" content="https://kagimori-kanata.pages.dev/mochi/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #2c3a6e 0%, #1b2340 55%, #121830 100%);
+    color: #fdf6e9;
+    min-height: 100dvh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 10px 14px 18px; }
+
+  /* HUD */
+  .hud { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+  .phase-label {
+    font-weight: 900; font-size: 15px; letter-spacing: .04em;
+    background: #c93a3a; color: #fff; padding: 5px 12px; border-radius: 999px;
+    box-shadow: 0 2px 0 #8e2424; white-space: nowrap;
+  }
+  .bar { flex: 1; height: 14px; background: rgba(255,255,255,.14); border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.25); }
+  .bar > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#f2c14e,#ff8a5c); transition: width .15s ease; }
+  .sound-btn {
+    font-family: inherit; font-weight: 700; font-size: 13px; color: #fdf6e9;
+    background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.3);
+    border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; white-space: nowrap;
+  }
+
+  /* Stage */
+  .stage { position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 34px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.08); -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: auto; }
+  .stage.playing canvas { touch-action: none; cursor: pointer; }
+
+  /* Knead guide: TAP sign + a ring that reaches the dashed circle every
+     0.5s (the sweet tap interval). Fades as the player gets the rhythm. */
+  .knead-guide {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 4; width: min(240px, 74%); pointer-events: none; text-align: center;
+  }
+  .knead-guide[hidden] { display: none; }
+  .guide-main {
+    display: flex; flex-direction: column; align-items: center;
+    opacity: var(--guide-opacity, 1); transition: opacity .6s ease;
+  }
+  .guide-tap {
+    font-weight: 900; font-size: 28px; letter-spacing: .16em; padding-left: .16em;
+    line-height: 1; color: #fff; text-shadow: 0 3px 0 #c93a3a, 0 6px 16px rgba(0,0,0,.55);
+  }
+  .guide-arrow {
+    font-size: 24px; font-weight: 900; line-height: 1.1; color: #ffd97a;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    animation: guideArrow .5s ease-in-out infinite;
+  }
+  @keyframes guideArrow {
+    0%, 100% { transform: translateY(4px); }
+    30%, 72% { transform: translateY(-2px); }
+  }
+  .guide-ring {
+    position: relative; width: 92px; height: 92px; margin-top: 2px;
+    border: 3px dashed rgba(255,255,255,.9); border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(120,70,20,.22);
+  }
+  .guide-ring::before {
+    content: ""; position: absolute; inset: -3px;
+    border: 4px solid #ffd97a; border-radius: 50%;
+    animation: guidePulse .5s ease-out infinite;
+  }
+  @keyframes guidePulse {
+    0% { transform: scale(1); opacity: 1; }
+    18% { transform: scale(1.14); opacity: 0; }
+    19% { transform: scale(.42); opacity: 0; }
+    32% { opacity: .95; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .guide-dot {
+    position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+    margin: -7px 0 0 -7px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45);
+    animation: guideDot .5s ease-in-out infinite;
+  }
+  @keyframes guideDot {
+    0%, 100% { transform: scale(1.45); }
+    35% { transform: scale(.8); }
+  }
+  .guide-line {
+    margin-top: 9px; font-weight: 900; font-size: 15px; color: #fff; white-space: nowrap;
+    background: rgba(20,24,48,.62); padding: 5px 13px; border-radius: 999px;
+  }
+  .guide-sub {
+    margin-top: 5px; font-size: 11.5px; font-weight: 700; color: #ffe9b8; white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0,0,0,.85);
+  }
+  .rhythm-feedback {
+    position: absolute; left: 50%; top: -40px; z-index: 1;
+    transform: translate(-50%, 8px) scale(.75); opacity: 0; pointer-events: none;
+    background: #2c8a6c; color: #fff; font-weight: 900; font-size: 16px; white-space: nowrap;
+    padding: 6px 15px; border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,.4);
+  }
+  .rhythm-feedback.pop { animation: rhythmPop .85s ease forwards; }
+  @keyframes rhythmPop {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(.75); }
+    18% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+    32% { transform: translate(-50%, 0) scale(1); }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -10px) scale(1); }
+  }
+
+  .banner {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0; z-index: 5;
+  }
+  .banner span {
+    font-family: "Kaisei Decol", serif; font-size: clamp(40px, 12vw, 64px); font-weight: 700;
+    color: #fff; text-shadow: 0 4px 0 #c93a3a, 0 10px 28px rgba(0,0,0,.55);
+    transform: rotate(-4deg);
+  }
+  .banner.show { animation: bannerPop 2.1s ease forwards; }
+  @keyframes bannerPop {
+    0% { opacity: 0; transform: scale(.6); }
+    14% { opacity: 1; transform: scale(1.08); }
+    24% { transform: scale(1); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.04) translateY(-14px); }
+  }
+
+  .overlay {
+    position: absolute; inset: 0; z-index: 6;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px; gap: 10px;
+    background: linear-gradient(180deg, rgba(18,24,48,.42), rgba(18,24,48,.08) 45%, rgba(18,24,48,.55));
+  }
+  .overlay[hidden] { display: none; }
+  .game-title {
+    font-family: "Kaisei Decol", serif; font-size: clamp(38px, 11vw, 56px); line-height: 1.15;
+    margin: 0; color: #fff; text-shadow: 0 4px 0 #c93a3a, 0 12px 30px rgba(0,0,0,.6);
+  }
+  .game-sub { margin: 0; font-weight: 700; font-size: 15px; color: #ffe9b8; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+  .howto {
+    margin: 4px 0 2px; font-size: 13.5px; line-height: 1.75; font-weight: 500;
+    background: rgba(14,18,38,.62); border: 1.5px solid rgba(255,255,255,.25);
+    border-radius: 14px; padding: 10px 16px;
+  }
+  .best-line { font-size: 13px; font-weight: 700; color: #ffd97a; min-height: 18px; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+
+  .big-btn {
+    font-family: inherit; font-weight: 900; font-size: 21px; letter-spacing: .06em;
+    color: #fff; background: linear-gradient(180deg,#e05252,#c93a3a);
+    border: none; border-radius: 999px; padding: 15px 44px; min-height: 58px;
+    box-shadow: 0 6px 0 #8e2424, 0 14px 26px rgba(0,0,0,.4); cursor: pointer;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8e2424; }
+
+  /* Choice panel (over lower stage) */
+  .choices {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 14px 14px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) * 0);
+    background: linear-gradient(180deg, rgba(14,18,38,.62), rgba(14,18,38,.94) 30%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .choices[hidden] { display: none; }
+  .choices h2 { margin: 18px 0 4px; font-size: 19px; font-weight: 900; text-align: center; }
+  .debate { text-align: center; font-size: 14px; line-height: 1.7; margin: 0 0 4px; color: #ffe9b8; font-weight: 700; }
+  .hint-line { text-align: center; font-size: 13.5px; margin: 0 0 10px; color: #bfe3d4; font-weight: 700; }
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .choice-btn {
+    font-family: inherit; cursor: pointer; border-radius: 16px; padding: 12px 8px; min-height: 64px;
+    background: #fdf6e9; color: #33302a; border: 3px solid #e8d9b8;
+    box-shadow: 0 4px 0 #c9b384;
+    font-weight: 900; font-size: 18px; line-height: 1.3;
+  }
+  .choice-btn small { display: block; font-size: 11.5px; font-weight: 700; color: #8a7a5c; margin-top: 3px; line-height: 1.45; }
+  .choice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c9b384; }
+
+  /* Commentary */
+  .commentary {
+    display: flex; gap: 10px; align-items: flex-start; margin-top: 12px;
+    background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.16);
+    border-radius: 16px; padding: 10px 14px 10px 10px; min-height: 64px;
+  }
+  .face {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe3c2, #f0b98a);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    border: 2px solid rgba(255,255,255,.35);
+  }
+  .commentary .who { font-size: 11px; font-weight: 900; color: #ffd97a; letter-spacing: .12em; }
+  .commentary .line { font-size: 16.5px; font-weight: 700; line-height: 1.5; }
+
+  .action-sub { text-align: center; font-size: 12.5px; color: rgba(253,246,233,.75); margin-top: 8px; font-weight: 700; min-height: 18px; }
+
+  /* Result */
+  .result { margin-top: 12px; background: #fdf6e9; color: #33302a; border-radius: 20px; padding: 18px 18px 16px; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+  .result[hidden] { display: none; }
+  .result .rank-row { display: flex; align-items: center; gap: 14px; }
+  .rank-badge {
+    flex: 0 0 auto; width: 74px; height: 74px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Kaisei Decol", serif; font-size: 42px; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #ff9d5c, #c93a3a);
+    box-shadow: 0 5px 0 #8e2424;
+  }
+  .result .title-name { font-size: 20px; font-weight: 900; line-height: 1.35; }
+  .result .total { font-size: 14px; font-weight: 700; color: #8a7a5c; }
+  .result .new-best { color: #c93a3a; font-weight: 900; }
+  .score-rows { margin: 14px 0 4px; display: grid; gap: 9px; }
+  .score-row { display: grid; grid-template-columns: 44px 1fr 52px; align-items: center; gap: 10px; font-weight: 900; font-size: 15px; }
+  .score-bar { height: 15px; background: #eee0c4; border-radius: 999px; overflow: hidden; }
+  .score-bar > div { height: 100%; width: 0%; border-radius: 999px; transition: width .9s cubic-bezier(.2,.8,.3,1); }
+  .score-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .result .verdict { font-size: 14.5px; line-height: 1.7; font-weight: 500; margin: 10px 0 0; }
+  .result .next-rank { font-size: 14px; line-height: 1.65; font-weight: 900; color: #8e2424;
+    background: #f7e8c8; border: 2px dashed #d9b978; border-radius: 12px; padding: 9px 12px; margin: 12px 0 0; }
+  .result-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .result-btns button, .result-btns a {
+    font-family: inherit; font-weight: 900; font-size: 16px; border-radius: 14px;
+    padding: 14px 8px; min-height: 54px; cursor: pointer; border: none;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    text-decoration: none; box-sizing: border-box; text-align: center;
+  }
+  .x-btn { grid-column: 1 / -1; background: #000; color: #fff; box-shadow: 0 4px 0 #3a3a3a; }
+  .x-btn svg { width: 20px; height: 20px; flex: 0 0 auto; fill: currentColor; }
+  .reply-btn { grid-column: 1 / -1; background: #fff; color: #000; border: 2.5px solid #000; box-shadow: 0 4px 0 #000; }
+  .reply-btn svg { width: 20px; height: 20px; flex: 0 0 auto; fill: currentColor; }
+  .copy-btn { background: #2c3a6e; color: #fff; box-shadow: 0 4px 0 #1a2347; }
+  .again-btn { background: linear-gradient(180deg,#e05252,#c93a3a); color: #fff; box-shadow: 0 4px 0 #8e2424; }
+  .result-btns button:active, .result-btns a:active { transform: translateY(3px); box-shadow: none; }
+  .share-preview { margin-top: 14px; }
+  .share-preview img { display: block; width: 100%; height: auto; border-radius: 14px; border: 2px solid #e8d9b8; }
+  .share-note { text-align: center; font-size: 12.5px; font-weight: 700; color: #8a7a5c; margin: 8px 0 0; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; z-index: 50;
+    background: #fdf6e9; color: #33302a; font-weight: 900; font-size: 15px;
+    padding: 12px 22px; border-radius: 999px; box-shadow: 0 10px 26px rgba(0,0,0,.45);
+    transition: opacity .25s ease, transform .25s ease; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .banner.show { animation-duration: .01s; }
+    .score-bar > div, .bar > div { transition: none; }
+    .guide-arrow, .guide-ring::before, .guide-dot { animation: none; }
+    .rhythm-feedback.pop { animation: none; opacity: 1; transform: translate(-50%, 0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="phase-label" id="phaseLabel">餅つき機、待機中</div>
+    <div class="bar"><div id="progressFill"></div></div>
+    <button class="sound-btn" id="soundBtn" type="button">音 ON</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" width="800" height="920" aria-label="鉢の中を見下ろす画面。もち米や転がる餅玉を直接タップして遊びます"></canvas>
+
+    <div class="knead-guide" id="kneadGuide" hidden aria-hidden="true">
+      <div class="rhythm-feedback" id="rhythmFeedback">いいリズム！</div>
+      <div class="guide-main">
+        <div class="guide-tap">TAP</div>
+        <div class="guide-arrow">↓</div>
+        <div class="guide-ring"><span class="guide-dot"></span></div>
+        <div class="guide-line">トン…トン…のリズムで</div>
+        <div class="guide-sub">長押しでもOK（1秒弱で離す）</div>
+      </div>
+    </div>
+
+    <div class="banner" id="banner"><span id="bannerText">餅、爆誕！！</span></div>
+
+    <div class="overlay" id="titleOverlay">
+      <h1 class="game-title">餅つき<br>ゲーム</h1>
+      <p class="game-sub">もち米が餅になる瞬間を見届けよ ― 難易度10</p>
+      <p class="howto">
+        ① もち米を直接タップ。TAPの合図に合わせてトン、トンと捏ねる（連打は空回り／長押しは1秒弱で離す）<br>
+        ② 餅玉になったら、転がる玉に輪が重なる一瞬にタップ（全10回・後半ほど速い）<br>
+        ③ 家族の言葉から水分を読んで、仕上げの時間と形を選ぶ
+      </p>
+      <button class="big-btn" id="startBtn" type="button">餅をつく</button>
+      <div class="best-line" id="bestLine"></div>
+    </div>
+
+    <div class="choices" id="timeChoices" hidden>
+      <h2>仕上げ、何分つく？</h2>
+      <p class="debate">父「7分半や。毎年そうやろ」<br>母「8分よ。あんた毎年それで失敗するの」</p>
+      <p class="hint-line" id="moistureHint"></p>
+      <div class="choice-grid" id="timeGrid"></div>
+    </div>
+
+    <div class="choices" id="shapeChoices" hidden>
+      <h2>最後に、どう成形する？</h2>
+      <p class="hint-line" id="shapeHint"></p>
+      <div class="choice-grid three" id="shapeGrid"></div>
+    </div>
+  </div>
+
+  <div id="playArea">
+    <div class="commentary">
+      <div class="face" aria-hidden="true">🧔</div>
+      <div>
+        <div class="who">実況・おっさん</div>
+        <div class="line" id="commentLine">お、餅つき機や。今年もこの季節が来たな。</div>
+      </div>
+    </div>
+    <div class="action-sub" id="actionSub"></div>
+  </div>
+
+  <section class="result" id="resultPanel" hidden>
+    <div class="rank-row">
+      <div class="rank-badge" id="rankBadge">S</div>
+      <div>
+        <div class="title-name" id="titleName">称号</div>
+        <div class="total" id="totalLine">合計 0点</div>
+      </div>
+    </div>
+    <div class="score-rows">
+      <div class="score-row"><span>つや</span><div class="score-bar"><div id="barGloss" style="background:linear-gradient(90deg,#f2c14e,#ff8a5c)"></div></div><span class="num" id="numGloss">0</span></div>
+      <div class="score-row"><span>粘り</span><div class="score-bar"><div id="barStick" style="background:linear-gradient(90deg,#3fae8a,#7fd1ae)"></div></div><span class="num" id="numStick">0</span></div>
+      <div class="score-row"><span>形</span><div class="score-bar"><div id="barShape" style="background:linear-gradient(90deg,#5c7cfa,#9775fa)"></div></div><span class="num" id="numShape">0</span></div>
+    </div>
+    <p class="verdict" id="verdictLine"></p>
+    <p class="next-rank" id="nextRankLine"></p>
+    <div class="share-preview"><img id="sharePreview" alt="共有用の結果カード画像（ランク・点数・称号・成形した餅・評価入り）"></div>
+    <div class="result-btns">
+      <button class="x-btn" id="xShareBtn" type="button" aria-label="結果カード画像を共有">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span>画像で結果を共有</span>
+      </button>
+      <button class="reply-btn" id="replyShareBtn" type="button" aria-label="告知投稿への返信として結果を共有（画像を保存して返信画面を開きます）">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span id="replyShareLabel">告知投稿に返信して共有</span>
+      </button>
+      <button class="copy-btn" id="copyBtn" type="button">結果をコピー</button>
+      <button class="again-btn" id="againBtn" type="button">もう一臼つく</button>
+    </div>
+    <p class="share-note" id="shareNote">結果カード画像＋短い文面＋#餅つきゲーム で共有します</p>
+  </section>
+</div>
+
+<div class="toast" id="toast">コピーしたで</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var W = 800, H = 920;
+
+  var phaseLabel = document.getElementById("phaseLabel");
+  var progressFill = document.getElementById("progressFill");
+  var commentLine = document.getElementById("commentLine");
+  var actionSub = document.getElementById("actionSub");
+  var stage = document.getElementById("stage");
+  var kneadGuide = document.getElementById("kneadGuide");
+  var rhythmFeedback = document.getElementById("rhythmFeedback");
+  var titleOverlay = document.getElementById("titleOverlay");
+  var timeChoices = document.getElementById("timeChoices");
+  var shapeChoices = document.getElementById("shapeChoices");
+  var resultPanel = document.getElementById("resultPanel");
+  var playArea = document.getElementById("playArea");
+  var banner = document.getElementById("banner");
+  var bannerText = document.getElementById("bannerText");
+  var toast = document.getElementById("toast");
+
+  // ---------- audio (synth) ----------
+  var audioCtx = null, masterGain = null, soundOn = true;
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.5;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type, vol, slideTo) {
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    g.gain.setValueAtTime(vol || 0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noiseBurst(dur, vol, filterFreq) {
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime;
+    var len = Math.floor(audioCtx.sampleRate * dur);
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audioCtx.createBufferSource(); src.buffer = buf;
+    var f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = filterFreq || 1200; f.Q.value = 0.7;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol || 0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(masterGain);
+    src.start(t);
+  }
+  function sfxThump(p) { tone(90 + p * 1.1, 0.13, "sine", 0.5, 45); noiseBurst(0.07, 0.12, 500); }
+  function sfxPop() { tone(300, 0.22, "sine", 0.45, 900); }
+  function sfxSteam() { noiseBurst(1.1, 0.32, 2600); }
+  function sfxPerfect(combo) { tone(660 + combo * 60, 0.16, "triangle", 0.4); setTimeout(function(){ tone(990 + combo * 60, 0.22, "triangle", 0.35); }, 70); }
+  function sfxGood() { tone(520, 0.15, "triangle", 0.32); }
+  function sfxMiss() { tone(180, 0.2, "sawtooth", 0.14, 110); }
+  function sfxFanfare() {
+    var notes = [523, 659, 784, 1047];
+    notes.forEach(function (n, i) { setTimeout(function () { tone(n, 0.34, "triangle", 0.38); }, i * 130); });
+  }
+  document.getElementById("soundBtn").addEventListener("click", function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "音 ON" : "音 OFF";
+    if (soundOn) ensureAudio();
+  });
+
+  // ---------- best record (device) ----------
+  var BEST_KEY = "mochitsuki-game-best-v2";
+  function loadBest() {
+    try { var s = localStorage.getItem(BEST_KEY); return s ? JSON.parse(s) : null; }
+    catch (e) { return null; }
+  }
+  function saveBest(rec) {
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(rec)); } catch (e) { /* ignore */ }
+  }
+  function refreshBestLine() {
+    var b = loadBest();
+    document.getElementById("bestLine").textContent = b
+      ? "これまでの最高：" + b.rank + "ランク・" + b.total + "点「" + b.title + "」"
+      : "";
+  }
+  refreshBestLine();
+
+  // ---------- game state ----------
+  // Title/result show the machine; during play the camera looks down into the bowl.
+  var BOWL_MACHINE = { x: 400, y: 408, rx: 298, ry: 148 };
+  var BOWL_PLAY = { x: 400, y: 462, rx: 352, ry: 318 };
+  var BOWL = { x: BOWL_MACHINE.x, y: BOWL_MACHINE.y, rx: BOWL_MACHINE.rx, ry: BOWL_MACHINE.ry };
+  function isPlayView() { return phase !== "title" && phase !== "result"; }
+  function syncBowl() {
+    var b = isPlayView() ? BOWL_PLAY : BOWL_MACHINE;
+    BOWL.x = b.x; BOWL.y = b.y; BOWL.rx = b.rx; BOWL.ry = b.ry;
+  }
+  var phase = "title"; // title, knead, transform, bounce, chooseTime, finalPound, chooseShape, shaping, result
+  var phaseT = 0;
+  var held = false;
+
+  var moisture = 1; // 0=dry,1=normal,2=wet
+  var OPTIMUM = [8, 7.5, 7];
+  // Vague sensory clues only: dry / normal / wet. The player has to read
+  // them (thin steam = dry = pound longer, etc.) and learn across plays.
+  var MOISTURE_CLUES = [
+    ["湯気が細いな…", "粒の音がカラッとしとる", "餅の表面がサラッとしとる"],
+    ["湯気がいつも通りやな", "音がいつも通りやな", "表面がいつも通りやな"],
+    ["湯気が太いな…", "音がペタペタしとる", "餅の表面がテラッとしとる"]
+  ];
+  var moistureClue = "";
+
+  var knead = 0;           // 0..100
+  var paddleAngle = 0, paddleVel = 0;
+  var grains = [];
+  var steam = [], sparkles = [], floaters = [];
+  var ball = { x: 400, y: 462, vx: 0, vy: 0, r: 148, squash: 0, gloss: 26, rot: 0, rollA: 0, rollSpeed: 0.9, rollDir: 1, wobble: 0 };
+  var bounceRound = 0, BOUNCE_TOTAL = 10, ringT = 0, ringCycle = 1020, ringStart = 1.85, ringEase = 1, judged = false;
+  var combo = 0, bestCombo = 0, perfects = 0, goods = 0, nearMisses = 0, misses = 0, grainReturn = 0;
+  var gameTime = 0, kneadQuality = 100, qualitySum = 0, qualityN = 0, rhythmCombo = 0, kneadGoodTaps = 0, heat = 0, holdTime = 0;
+  var lastTapAt = -9, lastInputAt = 0, lastFeedbackAt = -9;
+  var chosenTime = 7.5, shape = "maru";
+  var scores = { gloss: 0, stick: 0, shape: 0, total: 0, rank: "D", title: "" };
+  var commentCooldown = 0;
+  var kneadMilestone = 0;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function initGrains() {
+    grains = [];
+    for (var i = 0; i < 560; i++) {
+      var ang = Math.random() * Math.PI * 2;
+      var rad = Math.sqrt(Math.random()) * 0.94;
+      grains.push({
+        ang: ang, rad: rad,
+        size: rand(9, 15), rot: rand(0, Math.PI),
+        shade: rand(0.86, 1), wob: rand(0, Math.PI * 2)
+      });
+    }
+  }
+  initGrains();
+
+  function say(line) { commentLine.textContent = line; }
+  function sayRandom(lines) { say(pick(lines)); }
+
+  function setHUD(label, pct) {
+    phaseLabel.textContent = label;
+    progressFill.style.width = clamp(pct, 0, 100) + "%";
+  }
+
+  function showBanner(text) {
+    bannerText.textContent = text;
+    banner.classList.remove("show");
+    void banner.offsetWidth;
+    banner.classList.add("show");
+  }
+
+  function spawnSteam(n, power) {
+    for (var i = 0; i < n; i++) {
+      steam.push({
+        x: BOWL.x + rand(-BOWL.rx * 0.6, BOWL.rx * 0.6),
+        y: BOWL.y + (isPlayView() ? rand(-BOWL.ry * 0.4, BOWL.ry * 0.3) : -rand(0, 40)),
+        vx: rand(-14, 14), vy: rand(-70, -34) * (power || 1),
+        r: rand(16, 42), life: 0, maxLife: rand(1.6, 3.0)
+      });
+    }
+  }
+  function spawnSparkles(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = rand(60, 260);
+      sparkles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90, life: 0, maxLife: rand(0.45, 0.9), r: rand(3, 7) });
+    }
+  }
+  function addFloater(text, x, y, color, size) {
+    floaters.push({ text: text, x: x, y: y, color: color, size: size || 44, life: 0, maxLife: 0.95 });
+  }
+
+  // The TAP guide fades once the rhythm lands (or kneading is well along),
+  // so it teaches the interval without covering the rice all phase.
+  function updateKneadGuide() {
+    var fade = Math.max(0, kneadGoodTaps - 4) * 0.1 + Math.max(0, knead - 50) * 0.008;
+    kneadGuide.style.setProperty("--guide-opacity", clamp(1 - fade, 0.22, 1).toFixed(2));
+  }
+  function showRhythmFeedback() {
+    rhythmFeedback.textContent = rhythmCombo >= 4 ? "いいリズム！ ×" + rhythmCombo : "いいリズム！";
+    rhythmFeedback.classList.remove("pop");
+    void rhythmFeedback.offsetWidth;
+    rhythmFeedback.classList.add("pop");
+  }
+
+  // ---------- flow ----------
+  function startGame() {
+    ensureAudio();
+    moisture = Math.floor(Math.random() * 3);
+    moistureClue = "ばあちゃん「" + MOISTURE_CLUES[moisture][Math.floor(Math.random() * 3)] + "。さて、何分つく？」";
+    knead = 0; kneadMilestone = 0;
+    kneadQuality = 100; qualitySum = 0; qualityN = 0; rhythmCombo = 0; kneadGoodTaps = 0; heat = 0; holdTime = 0;
+    lastTapAt = gameTime - 0.5; lastInputAt = gameTime; lastFeedbackAt = -9;
+    paddleAngle = 0; paddleVel = 0;
+    initGrains();
+    phase = "knead"; syncBowl();
+    ball = { x: BOWL.x, y: BOWL.y, vx: 0, vy: 0, r: 148, squash: 0, gloss: 26, rot: 0, rollA: 0, rollSpeed: 0.9, rollDir: 1, wobble: 0 };
+    bounceRound = 0; combo = 0; bestCombo = 0; perfects = 0; goods = 0; nearMisses = 0; misses = 0; grainReturn = 0;
+    steam = []; sparkles = []; floaters = [];
+    titleOverlay.hidden = true;
+    resultPanel.hidden = true;
+    playArea.hidden = false;
+    timeChoices.hidden = true;
+    shapeChoices.hidden = true;
+    phase = "knead"; phaseT = 0; syncBowl();
+    stage.classList.add("playing");
+    rhythmFeedback.classList.remove("pop");
+    kneadGuide.hidden = false;
+    updateKneadGuide();
+    actionSub.textContent = "もち米を直接タップ（SpaceキーでもOK）";
+    setHUD("① 捏ねる", 0);
+    say("炊き上がったもち米や。TAPの合図に合わせて、トン、トンやで。連打は空回りするで。");
+    spawnSteam(10, 1);
+  }
+
+  function startTransform() {
+    phase = "transform"; phaseT = 0;
+    kneadGuide.hidden = true;
+    actionSub.textContent = "";
+    setHUD("転換点", 100);
+    sfxSteam();
+    setTimeout(sfxPop, 650);
+    spawnSteam(46, 1.9);
+    say("おおお！？ 粒感が消えた！ そうはならんやろ！？");
+    setTimeout(function () { showBanner("餅、爆誕！！"); }, 620);
+  }
+
+  function setupRound() {
+    ringT = 0; judged = false;
+    // Faster every round, with per-round randomness so counting won't work:
+    // start size, shrink speed and shrink easing all vary.
+    ringCycle = (1020 - bounceRound * 42) * rand(0.9, 1.1);
+    ringStart = rand(1.72, 2.02);
+    ringEase = rand(0.92, 1.22);
+    ball.rollSpeed = 1.5 + bounceRound * 0.17 + rand(0, 0.25);
+    if (bounceRound >= 5 && Math.random() < 0.32) ball.rollDir *= -1;
+  }
+  function startBounce() {
+    phase = "bounce"; phaseT = 0;
+    bounceRound = 0; ball.rollDir = 1;
+    setupRound();
+    kneadGuide.hidden = true;
+    actionSub.textContent = "輪が餅玉に重なる一瞬に、餅玉を直接タップ（全10回・後半ほど速く不規則）";
+    setHUD("② 餅玉をつく", 0);
+    say("餅玉が転がっとる。輪のPERFECTはかなり狭いで、集中や。");
+  }
+
+  function startChooseTime() {
+    phase = "chooseTime"; phaseT = 0;
+    kneadGuide.hidden = true;
+    actionSub.textContent = "";
+    setHUD("③ 仕上げの時間", 66);
+    document.getElementById("moistureHint").textContent = moistureClue;
+    timeChoices.hidden = false;
+    say("ここで毎年揉めるんや。7分半か、8分か…決めるのはあんたや。");
+  }
+
+  function startFinalPound() {
+    phase = "finalPound"; phaseT = 0;
+    timeChoices.hidden = true;
+    setHUD("仕上げ中…", 78);
+    say(chosenTime + "分でいくんやな。ほな、見届けようやないか。");
+    sfxSteam();
+  }
+
+  function startChooseShape() {
+    phase = "chooseShape"; phaseT = 0;
+    var s = chosenTime - OPTIMUM[moisture];
+    var desc = s <= -0.5 ? "しっかりしとるような、気のせいのような" : (s >= 0.5 ? "柔らかいような、気のせいのような" : "ちょうどええような、そうでもないような");
+    document.getElementById("shapeHint").textContent = "餅の様子：" + desc;
+    shapeChoices.hidden = false;
+    setHUD("④ 成形する", 88);
+    say("最後は形や。硬さに合った形を選ぶんやで。");
+  }
+
+  function startShaping() {
+    phase = "shaping"; phaseT = 0;
+    shapeChoices.hidden = true;
+    setHUD("成形中…", 95);
+    sayRandom(["おお、形になってきた", "手つきが職人やな", "粉まみれやけど気にすな"]);
+    noiseBurst(0.5, 0.15, 900);
+  }
+
+  function softness() { return chosenTime - OPTIMUM[moisture]; } // -1..+1
+
+  function computeScores() {
+    var s = softness();
+    var gloss = clamp(Math.round(ball.gloss), 0, 100);
+    // Stickiness: kneading rhythm quality + timing record + exact softness.
+    var timing = Math.min(100, 12 + perfects * 9 + goods * 5 + bestCombo * 2.5);
+    var softScore = Math.max(0, 100 - Math.abs(s) * 85);
+    var stick = clamp(Math.round(kneadQuality * 0.34 + timing * 0.38 + softScore * 0.28 - grainReturn * 1.5), 0, 100);
+    // Maru is safe but capped; noshi/kagami pay off only when the softness
+    // bet is right (intentionally pounding off-optimum is a valid gamble).
+    var shapeScore;
+    if (shape === "maru") shapeScore = 78 - Math.abs(s) * 26;
+    else if (shape === "noshi") shapeScore = 62 + s * 48;
+    else shapeScore = 62 - s * 48; // kagami
+    shapeScore = clamp(Math.round(shapeScore + gloss * 0.04), 0, 98);
+    var total = Math.round((gloss + stick + shapeScore) / 3);
+    var rank = total >= 90 ? "S" : total >= 80 ? "A" : total >= 68 ? "B" : total >= 50 ? "C" : "D";
+    var title;
+    if (s >= 0.75) title = "餅という名のスライム職人";
+    else if (s <= -0.75) title = "粒感の守護者";
+    else if (rank === "S") title = "餅つき機と心が通じた者";
+    else if (rank === "A") title = "町内会公認・餅つき名人";
+    else if (rank === "B") title = "実家の餅担当（見習い卒業）";
+    else if (rank === "C") title = "餅つき機のスイッチ係";
+    else title = "もち米に振り回された人";
+    scores = { gloss: gloss, stick: stick, shape: shapeScore, total: total, rank: rank, title: title };
+  }
+
+  function shapeName() {
+    return shape === "maru" ? "丸餅" : shape === "noshi" ? "のし餅" : "鏡餅";
+  }
+
+  function showResult() {
+    phase = "result"; phaseT = 0; syncBowl();
+    kneadGuide.hidden = true;
+    stage.classList.remove("playing");
+    computeScores();
+    setHUD("完成！", 100);
+    playArea.hidden = true;
+    resultPanel.hidden = false;
+    document.getElementById("rankBadge").textContent = scores.rank;
+    document.getElementById("titleName").textContent = "「" + scores.title + "」";
+    var prev = loadBest();
+    var isBest = !prev || scores.total > prev.total;
+    if (isBest) saveBest({ total: scores.total, rank: scores.rank, title: scores.title });
+    document.getElementById("totalLine").innerHTML =
+      shapeName() + "・合計 " + scores.total + "点" +
+      (isBest ? ' <span class="new-best">★自己ベスト更新！</span>' : "（最高 " + prev.total + "点）");
+    document.getElementById("numGloss").textContent = scores.gloss;
+    document.getElementById("numStick").textContent = scores.stick;
+    document.getElementById("numShape").textContent = scores.shape;
+    requestAnimationFrame(function () {
+      document.getElementById("barGloss").style.width = scores.gloss + "%";
+      document.getElementById("barStick").style.width = scores.stick + "%";
+      document.getElementById("barShape").style.width = scores.shape + "%";
+    });
+    var s = softness();
+    var verdict;
+    if (scores.rank === "S") verdict = "つや、粘り、形。全部そろったな。ばあちゃんも黙ってうなずいとる。来年も頼むで、ほんまに。";
+    else if (s >= 0.75) verdict = "柔らかすぎて形が保てん…けど味は悪くない。来年は短めにつくんやで。父の7分半、侮れん。";
+    else if (s <= -0.75) verdict = "粒が残っとるな。焼いたら何とかなる、というのが実家の伝統や。来年は長めにつこう。";
+    else if (scores.rank === "A" || scores.rank === "B") verdict = "ええ餅や。家族会議も今年は平和に終わった。餅つき機も満足そうやな。";
+    else verdict = "まあ、餅は餅や。焼いて醤油つけたら全部うまい。それが正月や。";
+    document.getElementById("verdictLine").textContent = verdict;
+    var thresholds = [[50, "C"], [68, "B"], [80, "A"], [90, "S"]];
+    var next = null;
+    for (var ti = 0; ti < thresholds.length; ti++) {
+      if (scores.total < thresholds[ti][0]) { next = thresholds[ti]; break; }
+    }
+    var hint;
+    if (Math.abs(s) >= 0.5) hint = "今年の米は" + (moisture === 0 ? "水分少なめ" : moisture === 2 ? "水分多め" : "普通") + "で、正解は" + OPTIMUM[moisture] + "分やった。ばあちゃんの言葉を思い出してな";
+    else if (scores.shape < 68) hint = "形の賭けが外れたな。丸餅は無難やけど上限が知れとる。柔らかさに賭ける形もあるで";
+    else if (perfects <= 2) hint = "PERFECTは輪が重なる一瞬だけや。「早い・遅い」を見て、次は半拍ずらしてみ";
+    else if (kneadQuality < 78) hint = "捏ねは連打やない。トン、トンとリズムよく、長押しは1秒弱で離すんや";
+    else hint = "あとはPERFECTを続けるだけや。後半の転がりは不規則やから、輪だけ見てな";
+    document.getElementById("nextRankLine").textContent = next
+      ? "次の" + next[1] + "ランクまであと" + (next[0] - scores.total) + "点。ヒント：" + hint
+      : "最高ランクや。ヒント：この感覚、忘れるなよ。来年も頼むで";
+    prepareShareCard(verdict);
+    sfxFanfare();
+    spawnSteam(16, 1.2);
+    spawnSparkles(400, 420, 40);
+    refreshBestLine();
+  }
+
+  // ---------- actions ----------
+  function qualitySample(value, weight) {
+    qualitySum += value * weight;
+    qualityN += weight;
+    kneadQuality = qualityN > 0 ? qualitySum / qualityN : 100;
+  }
+  function kneadFeedback(text, color) {
+    if (gameTime - lastFeedbackAt < 0.55) return;
+    lastFeedbackAt = gameTime;
+    addFloater(text, 400, 168, color, 40);
+  }
+  function addKnead(gain) {
+    // Resistance rises near the turning point: the last stretch is sticky.
+    var resist = knead >= 92 ? 0.5 : knead >= 80 ? 0.68 : knead >= 60 ? 0.85 : 1;
+    knead = clamp(knead + gain * resist, 0, 100);
+    setHUD("① 捏ねる", knead);
+    updateKneadGuide();
+    var milestones = [
+      [18, ["まだ米やな…", "粒々しとる。焦るな焦るな"]],
+      [38, ["お、ちょっと粘ってきた", "流れ変わったな", "機械が本気出してきた"]],
+      [58, ["粒がくっつき始めたぞ", "この静けさ…来るぞ"]],
+      [78, ["粒感が消えていく…！", "来るぞ来るぞ来るぞ…"]],
+      [92, ["もうすぐや！手を止めるな！"]]
+    ];
+    for (var i = 0; i < milestones.length; i++) {
+      if (knead >= milestones[i][0] && kneadMilestone < milestones[i][0]) {
+        kneadMilestone = milestones[i][0];
+        sayRandom(milestones[i][1]);
+      }
+    }
+    if (knead >= 100 && phase === "knead") startTransform();
+  }
+  function kneadTap() {
+    if (phase !== "knead") return;
+    lastInputAt = gameTime;
+    var interval = gameTime - lastTapAt;
+    lastTapAt = gameTime;
+    var gain;
+    if (interval < 0.24) {           // mashing: paddle spins empty
+      gain = 0.35; rhythmCombo = 0;
+      qualitySample(8, 1); heat = Math.min(1.4, heat + 0.22);
+      kneadFeedback("空回り！", "#ff9d9d");
+      if (commentCooldown <= 0) { sayRandom(["連打は空回りや！トン、トンや", "速すぎる。餅が逃げとる"]); commentCooldown = 2.5; }
+    } else if (interval < 0.36) {    // a bit fast
+      gain = 1.8; rhythmCombo = 0; qualitySample(55, 1);
+      kneadFeedback("速い！", "#ffd97a");
+    } else if (interval <= 0.64) {   // sweet rhythm (~0.5s)
+      rhythmCombo++;
+      kneadGoodTaps++;
+      gain = 3.4 + Math.min(rhythmCombo, 8) * 0.07;
+      qualitySample(100, 1);
+      if (rhythmCombo >= 2) showRhythmFeedback();
+      if (rhythmCombo % 6 === 0) spawnSparkles(400, 400, 12);
+    } else if (interval <= 0.98) {
+      gain = 2.5; rhythmCombo = 0; qualitySample(72, 1);
+    } else {                          // left it too long
+      gain = 1.9; rhythmCombo = 0; qualitySample(58, 1);
+      kneadFeedback("間が空いた", "#ffd97a");
+    }
+    if (heat > 0.75) gain *= 0.55;
+    paddleVel = Math.min(paddleVel + 2.8, 9.5);
+    sfxThump(knead);
+    if (Math.random() < 0.35) spawnSteam(1, 0.8);
+    addKnead(gain);
+  }
+  function holdTick(dt) {
+    // Holding is strong for about a second, then it overheats: release to cool.
+    holdTime += dt;
+    if (holdTime < 0.22) return; // tap grace period
+    var h = holdTime - 0.22;
+    lastInputAt = gameTime;
+    heat = Math.min(1.4, heat + dt * (h > 0.85 ? 0.9 : 0.38));
+    var rate = h < 0.85 ? 11.5 : heat > 1 ? 3.0 : 4.6;
+    if (heat > 0.75) rate *= 0.6;
+    if (h > 0.85) {
+      qualitySample(12, dt * 2);
+      kneadFeedback("溜め過ぎ！離せ！", "#ff9d9d");
+      if (commentCooldown <= 0) { sayRandom(["溜め過ぎや！一回離せ", "熱持っとるで、休ませたれ"]); commentCooldown = 2.5; }
+    } else {
+      qualitySample(95, dt * 2);
+    }
+    paddleVel = Math.min(paddleVel + dt * 22, 8.5);
+    if (Math.random() < dt * 7) sfxThump(knead);
+    if (Math.random() < dt * 6) spawnSteam(1, 0.9);
+    addKnead(rate * dt);
+  }
+
+  function bounceTap() {
+    if (phase !== "bounce" || judged) return;
+    judged = true;
+    var ratio = ringRatio();
+    var diff = Math.abs(ratio - 1);
+    if (diff <= 0.032) {
+      ball.gloss += 9 + Math.min(combo, 5) * 0.7;
+      combo++; perfects++;
+      ball.squash = -0.3; ball.wobble = 1;
+      addFloater(combo >= 3 ? "PERFECT ×" + combo : "PERFECT!", ball.x, ball.y - ball.r - 34, "#ffd97a", 46);
+      spawnSparkles(ball.x, ball.y, 22);
+      sfxPerfect(combo);
+      sayRandom(["今の転がり、生き物やん！", "つやっつやや！", "餅が喜んどる！"]);
+    } else if (diff <= 0.09) {
+      ball.gloss += 5.5;
+      combo++; goods++;
+      ball.squash = -0.2; ball.wobble = 0.7;
+      addFloater("GOOD", ball.x, ball.y - ball.r - 34, "#a8e6c9", 40);
+      spawnSparkles(ball.x, ball.y, 10);
+      sfxGood();
+      sayRandom(["ええ感じや", "その調子や", "餅、育っとるな"]);
+    } else if (diff <= 0.17) {
+      ball.gloss += 2;
+      combo = 0; nearMisses++;
+      ball.squash = 0.16; ball.wobble = 0.5;
+      addFloater(ratio > 1 ? "惜しい・早い" : "惜しい・遅い", ball.x, ball.y - ball.r - 34, "#ffb35c", 38);
+      tone(380, 0.16, "triangle", 0.25, 300);
+      sayRandom(["惜しい！あと半拍や", "今の感覚、覚えとき"]);
+    } else {
+      ball.gloss -= 4.5;
+      combo = 0; misses++; grainReturn++;
+      ball.squash = 0.26; ball.wobble = 0.6;
+      ball.rollSpeed = Math.min(ball.rollSpeed + 0.3, 3.6);
+      addFloater(ratio > 1 ? "早すぎ！" : "遅すぎ！", ball.x, ball.y - ball.r - 34, "#ff9d9d", 42);
+      sfxMiss();
+      sayRandom(["粒、戻ったぞ！？", "餅がそっぽ向いた", "今のはおっさんでも分かる"]);
+    }
+    ball.gloss = clamp(ball.gloss, 0, 100);
+    bestCombo = Math.max(bestCombo, combo);
+    nextBounceRound();
+  }
+
+  function nextBounceRound() {
+    bounceRound++;
+    setHUD("② 餅玉をつく", bounceRound / BOUNCE_TOTAL * 100);
+    if (bounceRound >= BOUNCE_TOTAL) {
+      setTimeout(function () { if (phase === "bounceWait") startChooseTime(); }, 850);
+      phase = "bounceWait";
+      actionSub.textContent = "";
+    } else {
+      setupRound();
+    }
+  }
+
+  function ringRatio() {
+    var t = clamp(ringT / ringCycle, 0, 1);
+    return ringStart + (0.5 - ringStart) * Math.pow(t, ringEase);
+  }
+
+  function actionTap() {
+    ensureAudio();
+    if (phase === "knead") kneadTap();
+    else if (phase === "bounce") bounceTap();
+  }
+
+  window.addEventListener("pointerup", function () { held = false; });
+  window.addEventListener("pointercancel", function () { held = false; });
+  // No dedicated button: tap (or hold) the rice / mochi ball itself.
+  stage.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    held = true;
+    actionTap();
+  });
+  window.addEventListener("keydown", function (e) {
+    if (e.code === "Space" && !e.repeat) { e.preventDefault(); held = true; actionTap(); }
+  });
+  window.addEventListener("keyup", function (e) {
+    if (e.code === "Space") held = false;
+  });
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("againBtn").addEventListener("click", function () {
+    document.getElementById("barGloss").style.width = "0%";
+    document.getElementById("barStick").style.width = "0%";
+    document.getElementById("barShape").style.width = "0%";
+    startGame();
+  });
+  function shareLine() {
+    if (scores.title === "餅という名のスライム職人") return "柔らかすぎて形が保てん。もはや餅という名のスライムや。";
+    if (scores.title === "粒感の守護者") return "粒、残っとる。焼いたら何とかなるのが実家の伝統や。";
+    if (scores.rank === "S") return "ばあちゃんも黙ってうなずく出来や。腰は死んだが餅は生きとる。";
+    if (scores.rank === "A") return "町内会に顔が利く出来や。肩こりと引き換えやけどな。";
+    if (scores.rank === "B") return "実家の餅担当、見習い卒業や。来年も呼ばれるやつやこれ。";
+    if (scores.rank === "C") return "スイッチ係としては一流や。餅の出来は聞くな。";
+    return "もち米に振り回された。焼いて醤油つけたら全部うまい、知らんけど。";
+  }
+  // ---------- result card image + image sharing ----------
+  // ゲーム告知投稿（自分の投稿）のID。投稿URL末尾の数字をここに入れると、
+  // 返信ボタンがその投稿への返信共有になる。空の間は通常のX共有として動く。
+  var GAME_POST_ID = "";
+  var shareFile = null, shareText = "", shareObjectUrl = "";
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(",");
+    var mime = parts[0].match(/:(.*?);/)[1];
+    var bin = atob(parts[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  function fitFont(c, text, maxWidth, startSize, weight, family) {
+    var size = startSize;
+    c.font = weight + " " + size + "px " + family;
+    while (c.measureText(text).width > maxWidth && size > 20) {
+      size -= 2;
+      c.font = weight + " " + size + "px " + family;
+    }
+    return size;
+  }
+  function wrapText(c, text, x, y, maxWidth, lineHeight, maxLines) {
+    var lines = [], line = "";
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (c.measureText(test).width > maxWidth && line) { lines.push(line); line = text[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    lines.slice(0, maxLines).forEach(function (l, idx) { c.fillText(l, x, y + idx * lineHeight); });
+    return Math.min(lines.length, maxLines);
+  }
+  function cardMochiBall(c, x, y, r, flat) {
+    var g = c.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.15, x, y, r * 1.12);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.55, "#fdf6e9"); g.addColorStop(1, "#e6d9bd");
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(x, y, r, r * (flat || 0.86), 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(196,176,138,0.8)"; c.lineWidth = 4; c.stroke();
+    c.fillStyle = "rgba(255,255,255," + (0.3 + ball.gloss / 100 * 0.55) + ")";
+    c.save(); c.translate(x - r * 0.4, y - r * 0.45); c.rotate(-0.6);
+    c.beginPath(); c.ellipse(0, 0, r * 0.3, r * 0.13, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  function drawCardMochi(c, cx, cy) {
+    // wooden tray
+    c.fillStyle = "#8a5a34";
+    c.beginPath(); c.ellipse(cx, cy + 118, 238, 44, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#c08a4e";
+    c.beginPath(); c.ellipse(cx, cy + 106, 238, 44, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#a4713e";
+    c.beginPath(); c.ellipse(cx, cy + 106, 204, 34, 0, 0, Math.PI * 2); c.fill();
+    if (shape === "maru") {
+      cardMochiBall(c, cx - 108, cy + 52, 72); cardMochiBall(c, cx + 6, cy + 38, 80); cardMochiBall(c, cx + 112, cy + 56, 68);
+      cardMochiBall(c, cx - 52, cy - 24, 64); cardMochiBall(c, cx + 62, cy - 26, 62);
+    } else if (shape === "noshi") {
+      var g = c.createLinearGradient(cx - 200, cy - 60, cx + 200, cy + 90);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#eadfc6");
+      c.fillStyle = g;
+      c.beginPath();
+      if (c.roundRect) c.roundRect(cx - 202, cy - 58, 404, 150, 30); else c.rect(cx - 202, cy - 58, 404, 150);
+      c.fill();
+      c.strokeStyle = "rgba(196,176,138,0.85)"; c.lineWidth = 4; c.stroke();
+      c.strokeStyle = "rgba(196,176,138,0.55)"; c.lineWidth = 5;
+      for (var i = 1; i < 5; i++) {
+        c.beginPath(); c.moveTo(cx - 202 + i * 81, cy - 48); c.lineTo(cx - 202 + i * 81, cy + 82); c.stroke();
+      }
+      c.fillStyle = "rgba(255,255,255," + (0.25 + ball.gloss / 100 * 0.5) + ")";
+      c.beginPath(); c.ellipse(cx - 70, cy - 26, 110, 17, -0.08, 0, Math.PI * 2); c.fill();
+    } else {
+      c.fillStyle = "#8a5a34";
+      c.fillRect(cx - 92, cy + 92, 184, 22);
+      c.fillRect(cx - 62, cy + 114, 124, 34);
+      cardMochiBall(c, cx, cy + 42, 138, 0.62);
+      cardMochiBall(c, cx, cy - 42, 100, 0.62);
+      c.fillStyle = "#f28c28";
+      c.beginPath(); c.arc(cx, cy - 122, 38, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#ffb35c";
+      c.beginPath(); c.arc(cx - 13, cy - 135, 13, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#3f8a4c";
+      c.save(); c.translate(cx, cy - 160); c.rotate(0.5);
+      c.beginPath(); c.ellipse(16, 0, 23, 9, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+  }
+  function makeShareCard(verdict) {
+    var cvs = document.createElement("canvas");
+    cvs.width = 1200; cvs.height = 675;
+    var c = cvs.getContext("2d");
+    var g = c.createLinearGradient(0, 0, 0, 675);
+    g.addColorStop(0, "#2c3a6e"); g.addColorStop(0.65, "#1e2749"); g.addColorStop(1, "#171f3c");
+    c.fillStyle = g; c.fillRect(0, 0, 1200, 675);
+    // garland
+    var cols = ["#e05252", "#f2c14e", "#7fd1ae", "#fdf6e9"];
+    for (var j = 0; j < 20; j++) {
+      c.fillStyle = cols[j % 4];
+      c.beginPath(); c.arc(36 + j * 60, 26 + Math.sin(j / 19 * Math.PI) * 30, 10, 0, Math.PI * 2); c.fill();
+    }
+    // table strip
+    var tg = c.createLinearGradient(0, 560, 0, 675);
+    tg.addColorStop(0, "#8a5a34"); tg.addColorStop(1, "#5f3c20");
+    c.fillStyle = tg; c.fillRect(0, 560, 1200, 115);
+    // heading
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    c.fillStyle = "#ffffff";
+    c.font = "700 54px 'Kaisei Decol', serif";
+    c.fillText("餅つきゲーム", 56, 112);
+    c.fillStyle = "#ffe9b8";
+    c.font = "700 27px 'Zen Maru Gothic', sans-serif";
+    c.fillText(shapeName() + "が完成しました", 58, 152);
+    // shaped mochi (left)
+    drawCardMochi(c, 288, 392);
+    // rank badge + total (right)
+    var rg = c.createRadialGradient(618, 108, 12, 648, 140, 78);
+    rg.addColorStop(0, "#ff9d5c"); rg.addColorStop(1, "#c93a3a");
+    c.fillStyle = rg;
+    c.beginPath(); c.arc(648, 140, 66, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#ffffff"; c.textAlign = "center";
+    c.font = "700 76px 'Kaisei Decol', serif";
+    c.fillText(scores.rank, 648, 168);
+    c.textAlign = "left";
+    c.fillStyle = "#ffd97a";
+    c.font = "900 40px 'Zen Maru Gothic', sans-serif";
+    c.fillText("合計 " + scores.total + "点", 738, 128);
+    c.fillStyle = "rgba(253,246,233,0.85)";
+    c.font = "700 24px 'Zen Maru Gothic', sans-serif";
+    c.fillText("つや・粘り・形の平均", 740, 166);
+    // title
+    c.fillStyle = "#ffffff";
+    fitFont(c, "「" + scores.title + "」", 560, 50, "900", "'Zen Maru Gothic', sans-serif");
+    c.fillText("「" + scores.title + "」", 584, 258);
+    // score bars
+    var rows = [["つや", scores.gloss, "#f2c14e"], ["粘り", scores.stick, "#3fae8a"], ["形", scores.shape, "#9775fa"]];
+    rows.forEach(function (row, idx) {
+      var y = 292 + idx * 52;
+      c.fillStyle = "#fdf6e9";
+      c.font = "900 27px 'Zen Maru Gothic', sans-serif";
+      c.fillText(row[0], 584, y + 9);
+      c.fillStyle = "rgba(255,255,255,0.16)";
+      c.beginPath();
+      if (c.roundRect) c.roundRect(656, y - 14, 356, 26, 13); else c.rect(656, y - 14, 356, 26);
+      c.fill();
+      c.fillStyle = row[2];
+      c.beginPath();
+      if (c.roundRect) c.roundRect(656, y - 14, Math.max(26, 356 * row[1] / 100), 26, 13); else c.rect(656, y - 14, 356 * row[1] / 100, 26);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.font = "900 28px 'Zen Maru Gothic', sans-serif";
+      c.fillText(String(row[1]), 1028, y + 9);
+    });
+    // evaluation line
+    c.fillStyle = "#ffe9b8";
+    c.font = "700 26px 'Zen Maru Gothic', sans-serif";
+    wrapText(c, shareLine(), 584, 486, 552, 36, 2);
+    // hashtag
+    c.fillStyle = "#ffffff";
+    c.font = "900 32px 'Zen Maru Gothic', sans-serif";
+    c.fillText("#餅つきゲーム", 56, 632);
+    c.fillStyle = "rgba(253,246,233,0.8)";
+    c.font = "700 24px 'Zen Maru Gothic', sans-serif";
+    c.textAlign = "right";
+    c.fillText(chosenTime + "分つき", 1144, 632);
+    c.textAlign = "left";
+    return cvs;
+  }
+  function prepareShareCard(verdict) {
+    try {
+      var cvs = makeShareCard(verdict);
+      var blob = dataUrlToBlob(cvs.toDataURL("image/png"));
+      if (shareObjectUrl) URL.revokeObjectURL(shareObjectUrl);
+      shareObjectUrl = URL.createObjectURL(blob);
+      shareFile = (typeof File !== "undefined")
+        ? new File([blob], "mochitsuki-result.png", { type: "image/png" })
+        : blob;
+      shareText = "餅つきゲームで" + scores.rank + "ランク・" + scores.total + "点「" + scores.title + "」🍡\n#餅つきゲーム";
+      var img = document.getElementById("sharePreview");
+      img.src = shareObjectUrl;
+      img.dataset.ready = "1";
+    } catch (e) {
+      shareFile = null; shareObjectUrl = "";
+      if (window.console) console.warn("share card failed", e);
+    }
+  }
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+  function saveShareImage() {
+    if (!shareObjectUrl) return false;
+    var a = document.createElement("a");
+    a.href = shareObjectUrl;
+    a.download = "mochitsuki-result.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return true;
+  }
+  function fallbackShareImage() {
+    // Save the card image, then open the X post screen with a short text.
+    saveShareImage();
+    showToast("結果画像を保存したで。Xに添付してな");
+    window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText), "_blank", "noopener");
+  }
+  function shareResultImage() {
+    if (!shareFile) { prepareShareCard(""); }
+    if (!shareFile) { showToast("画像を作れんかった…もう一回押してな"); return; }
+    var canFileShare = false;
+    try {
+      canFileShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] }));
+    } catch (e) { canFileShare = false; }
+    if (canFileShare) {
+      navigator.share({ files: [shareFile], text: shareText, title: "餅つきゲーム" })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          fallbackShareImage();
+        });
+    } else {
+      fallbackShareImage();
+    }
+  }
+  document.getElementById("xShareBtn").addEventListener("click", shareResultImage);
+  document.getElementById("replyShareBtn").addEventListener("click", function () {
+    if (!GAME_POST_ID) { shareResultImage(); return; }
+    if (!shareFile) { prepareShareCard(""); }
+    // File sharing cannot target a reply, so save the card and open the
+    // reply composer for the game's announcement post.
+    var saved = saveShareImage();
+    showToast(saved ? "画像を保存したで、返信に添付してな" : "画像を作れんかった…返信画面だけ開くで");
+    window.open(
+      "https://x.com/intent/tweet?in_reply_to=" + GAME_POST_ID + "&text=" + encodeURIComponent(shareText),
+      "_blank", "noopener"
+    );
+  });
+  // Label/note reflect whether the announcement post is set yet.
+  if (!GAME_POST_ID) {
+    document.getElementById("replyShareLabel").textContent = "Xで結果を共有";
+    document.getElementById("replyShareBtn").setAttribute("aria-label", "結果カード画像をXで共有");
+  } else {
+    document.getElementById("shareNote").textContent =
+      "結果カード画像＋短い文面＋#餅つきゲーム で共有します。返信ボタンは画像を保存して、告知投稿への返信画面を開きます";
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var text = "餅つきゲームで" + scores.rank + "ランク・" + scores.total + "点「" + scores.title + "」になった。" +
+      shapeName() + "にして、つや" + scores.gloss + "／粘り" + scores.stick + "／形" + scores.shape + "。" +
+      (chosenTime === 7.5 ? "7分半派の勝利や。" : chosenTime === 8 ? "8分派の勝利や。" : chosenTime + "分でついた。") +
+      " #餅つきゲーム";
+    function done() {
+      toast.textContent = "結果をコピーしたで";
+      toast.classList.add("show");
+      setTimeout(function () { toast.classList.remove("show"); }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  // choice buttons
+  var timeGrid = document.getElementById("timeGrid");
+  [[7, "父「短すぎやろ」"], [7.5, "父の推し"], [8, "母の推し"], [8.5, "母「やりすぎよ」"]].forEach(function (opt) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice-btn";
+    b.innerHTML = opt[0] + "分<small>" + opt[1] + "</small>";
+    b.addEventListener("click", function () {
+      ensureAudio();
+      chosenTime = opt[0];
+      tone(620, 0.15, "triangle", 0.3);
+      startFinalPound();
+    });
+    timeGrid.appendChild(b);
+  });
+  var shapeGrid = document.getElementById("shapeGrid");
+  [["maru", "丸餅", "無難。だが上限は知れとる"],
+   ["noshi", "のし餅", "柔らかさに賭ける"],
+   ["kagami", "鏡餅", "硬さに賭ける"]].forEach(function (opt) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice-btn";
+    b.innerHTML = opt[1] + "<small>" + opt[2] + "</small>";
+    b.addEventListener("click", function () {
+      ensureAudio();
+      shape = opt[0];
+      tone(620, 0.15, "triangle", 0.3);
+      startShaping();
+    });
+    shapeGrid.appendChild(b);
+  });
+
+  // ---------- update ----------
+  function update(dt) {
+    phaseT += dt;
+    gameTime += dt;
+    commentCooldown -= dt;
+
+    // steam & particles always
+    var i, p;
+    for (i = steam.length - 1; i >= 0; i--) {
+      p = steam[i]; p.life += dt;
+      p.x += p.vx * dt + Math.sin((p.life + p.r) * 2.2) * 22 * dt;
+      p.y += p.vy * dt;
+      p.r += 14 * dt;
+      if (p.life > p.maxLife) steam.splice(i, 1);
+    }
+    for (i = sparkles.length - 1; i >= 0; i--) {
+      p = sparkles[i]; p.life += dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+      if (p.life > p.maxLife) sparkles.splice(i, 1);
+    }
+    for (i = floaters.length - 1; i >= 0; i--) {
+      p = floaters[i]; p.life += dt; p.y -= 62 * dt;
+      if (p.life > p.maxLife) floaters.splice(i, 1);
+    }
+    if ((phase === "title" || phase === "knead") && Math.random() < dt * 2.2) spawnSteam(1, 0.75);
+    if (phase === "result" && Math.random() < dt * 1.4) spawnSteam(1, 0.7);
+
+    paddleAngle += paddleVel * dt;
+    paddleVel *= Math.pow(0.25, dt); // decay
+    if (phase === "knead") {
+      if (held) holdTick(dt);
+      else { holdTime = 0; heat = Math.max(0, heat - dt * 1.5); }
+      if (!held && gameTime - lastInputAt > 1.8 && knead > 0) {
+        knead = Math.max(0, knead - dt * 1.15);
+        setHUD("① 捏ねる", knead);
+        if (commentCooldown <= 0 && knead > 4) { say("止めると固まるで！手、手！"); commentCooldown = 4; }
+      }
+      grains.forEach(function (g) { g.ang += paddleVel * dt * (0.55 + g.rad * 0.5); });
+    }
+
+    if (phase === "transform") {
+      paddleVel = Math.min(paddleVel + dt * 30, 13);
+      grains.forEach(function (g) {
+        g.ang += paddleVel * dt * 1.3;
+        g.rad = Math.max(0, g.rad - dt * 1.15);
+      });
+      if (Math.random() < dt * 26) spawnSteam(2, 1.7);
+      if (phaseT > 1.15 && phaseT - dt <= 1.15) {
+        ball.x = BOWL.x; ball.y = BOWL.y; ball.wobble = 1.4; ball.rollSpeed = 1.3;
+        spawnSparkles(BOWL.x, BOWL.y, 46);
+      }
+      if (phaseT > 1.15) updateBallRoll(dt, 1, clamp((phaseT - 1.15) / 0.9, 0.15, 1));
+      if (phaseT > 2.3) startBounce();
+    }
+
+    if (phase === "bounce" || phase === "bounceWait") {
+      updateBallRoll(dt, 1, 1 + bounceRound * 0.04);
+      if (phase === "bounce") {
+        ringT += dt * 1000;
+        if (ringRatio() < 0.6 && !judged) {
+          judged = true;
+          combo = 0; misses++; grainReturn++;
+          ball.gloss = clamp(ball.gloss - 6.5, 0, 100);
+          addFloater("見逃した…", ball.x, ball.y - ball.r - 34, "#ff9d9d", 38);
+          sfxMiss();
+          sayRandom(["見逃しは一番あかん", "粒、戻ったぞ！？"]);
+          nextBounceRound();
+        }
+      }
+    }
+
+    if (phase === "finalPound") {
+      paddleVel = 11;
+      paddleAngle += paddleVel * dt;
+      // ball rolls fast around the bowl; softness shows as undulation
+      ball.wobble = Math.max(ball.wobble, 0.55 + Math.max(0, softness()) * 0.5);
+      updateBallRoll(dt, 2.7, 1);
+      if (Math.random() < dt * 16) spawnSteam(1, 1.4);
+      if (Math.floor(phaseT * 4) !== Math.floor((phaseT - dt) * 4)) sfxThump(60 + phaseT * 12);
+      if (phaseT > 3.0) startChooseShape();
+    }
+
+    if (phase === "chooseTime" || phase === "chooseShape") {
+      // ball idles in the upper half of the bowl, above the choice panel
+      updateBallRoll(dt, 0.45, 0.4, BOWL.y - 118);
+      if (Math.random() < dt * 2) spawnSteam(1, 0.8);
+    }
+
+    if (phase === "shaping") {
+      ball.x += (BOWL.x - ball.x) * dt * 3;
+      ball.y += (BOWL.y - ball.y) * dt * 3;
+      ball.squash = Math.sin(phaseT * 9) * 0.14 * Math.max(0, 1 - phaseT / 1.6);
+      if (phaseT > 1.7) showResult();
+    }
+  }
+
+  // The mochi ball never leaves the bowl: it rolls around inside it,
+  // undulating and stretching instead of bouncing.
+  function updateBallRoll(dt, speed, orbit, centerY) {
+    var cy = (typeof centerY === "number") ? centerY : BOWL.y;
+    var irr = 1;
+    if (phase === "bounce" || phase === "bounceWait") {
+      irr = 1 + 0.42 * Math.sin(gameTime * 3.3 + bounceRound * 1.71) + 0.18 * Math.sin(gameTime * 7.1);
+    }
+    ball.rollA += dt * speed * ball.rollSpeed * (ball.rollDir || 1) * irr;
+    var tx = BOWL.x + Math.cos(ball.rollA) * BOWL.rx * 0.31 * orbit;
+    var ty = cy + Math.sin(ball.rollA) * BOWL.ry * 0.26 * orbit;
+    var k = Math.min(1, dt * 3.2);
+    ball.x += (tx - ball.x) * k;
+    ball.y += (ty - ball.y) * k;
+    ball.rot += dt * speed * 1.4;
+    ball.wobble *= Math.pow(0.35, dt);
+    ball.squash = Math.sin(ball.rollA * 3) * (0.045 + ball.wobble * 0.15);
+    // hard safety clamp: always fully inside the canvas and the bowl
+    ball.x = clamp(ball.x, ball.r * 0.92, W - ball.r * 0.92);
+    ball.y = clamp(ball.y, ball.r * 0.92, H - ball.r * 0.92);
+    var dxn = (ball.x - BOWL.x) / (BOWL.rx - ball.r * 0.55);
+    var dyn = (ball.y - BOWL.y) / (BOWL.ry - ball.r * 0.55);
+    var d = Math.sqrt(dxn * dxn + dyn * dyn);
+    if (d > 1) {
+      ball.x = BOWL.x + dxn / d * (BOWL.rx - ball.r * 0.55);
+      ball.y = BOWL.y + dyn / d * (BOWL.ry - ball.r * 0.55);
+    }
+  }
+
+  // ---------- drawing ----------
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function ellipse(x, y, rx, ry) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  }
+
+  function drawBackground() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#2a3563");
+    g.addColorStop(0.62, "#1e2749");
+    g.addColorStop(1, "#171f3c");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // shoji-ish panels
+    ctx.strokeStyle = "rgba(253,246,233,0.10)";
+    ctx.lineWidth = 3;
+    for (var i = 0; i < 4; i++) {
+      ctx.strokeRect(36 + i * 188, 34, 158, 300);
+      ctx.beginPath();
+      ctx.moveTo(36 + i * 188, 134); ctx.lineTo(194 + i * 188, 134);
+      ctx.moveTo(36 + i * 188, 234); ctx.lineTo(194 + i * 188, 234);
+      ctx.stroke();
+    }
+    // new-year garland dots
+    var cols = ["#e05252", "#f2c14e", "#7fd1ae", "#fdf6e9"];
+    for (var j = 0; j < 13; j++) {
+      var x = 40 + j * 60;
+      var y = 26 + Math.sin(j / 12 * Math.PI) * 34;
+      ctx.fillStyle = cols[j % 4];
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    // wooden table
+    var tg = ctx.createLinearGradient(0, 796, 0, H);
+    tg.addColorStop(0, "#8a5a34");
+    tg.addColorStop(1, "#5f3c20");
+    ctx.fillStyle = tg;
+    ctx.fillRect(0, 796, W, H - 796);
+    ctx.strokeStyle = "rgba(0,0,0,0.22)";
+    ctx.lineWidth = 3;
+    for (var k = 0; k < 5; k++) {
+      ctx.beginPath(); ctx.moveTo(0, 828 + k * 26); ctx.lineTo(W, 828 + k * 26); ctx.stroke();
+    }
+    // table shadow under machine
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ellipse(400, 822, 300, 34); ctx.fill();
+  }
+
+  function drawPlayBackground() {
+    // Looking down at the table from diagonally above, like the reference
+    // video: no machine body, just the big grey bowl filling the screen.
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#6e4a2a");
+    g.addColorStop(0.5, "#7d5530");
+    g.addColorStop(1, "#54371d");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    // table planks
+    ctx.strokeStyle = "rgba(40,24,10,0.35)";
+    ctx.lineWidth = 4;
+    for (var i = 1; i < 7; i++) {
+      ctx.beginPath(); ctx.moveTo(0, i * 138); ctx.lineTo(W, i * 138 + 10); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(255,220,170,0.10)";
+    ctx.lineWidth = 2;
+    for (var j = 0; j < 26; j++) {
+      var y = 30 + j * 36;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(220, y + 8, 560, y - 8, W, y + 4);
+      ctx.stroke();
+    }
+    // soft vignette
+    var v = ctx.createRadialGradient(400, 460, 300, 400, 460, 720);
+    v.addColorStop(0, "rgba(0,0,0,0)");
+    v.addColorStop(1, "rgba(20,12,4,0.42)");
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+    // bowl drop shadow on the table
+    ctx.fillStyle = "rgba(25,14,5,0.45)";
+    ellipse(BOWL.x + 10, BOWL.y + 34, BOWL.rx + 34, BOWL.ry + 30); ctx.fill();
+  }
+
+  function drawMachineBack() {
+    // body
+    var g = ctx.createLinearGradient(120, 0, 680, 0);
+    g.addColorStop(0, "#8fc9b4");
+    g.addColorStop(0.28, "#b7e2d0");
+    g.addColorStop(0.55, "#a5d8c3");
+    g.addColorStop(1, "#7ab89f");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(128, 470);
+    ctx.quadraticCurveTo(118, 700, 150, 792);
+    ctx.quadraticCurveTo(158, 816, 190, 816);
+    ctx.lineTo(610, 816);
+    ctx.quadraticCurveTo(642, 816, 650, 792);
+    ctx.quadraticCurveTo(682, 700, 672, 470);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(46,94,76,0.55)";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // side handles
+    ctx.strokeStyle = "#6aa78d";
+    ctx.lineWidth = 17;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(132, 540); ctx.quadraticCurveTo(84, 570, 96, 640); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(668, 540); ctx.quadraticCurveTo(716, 570, 704, 640); ctx.stroke();
+
+    // brand plate (below the bowl rim)
+    ctx.fillStyle = "#fdf6e9";
+    rr(322, 592, 156, 42, 21); ctx.fill();
+    ctx.strokeStyle = "#5d8f78"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#2c5f4a";
+    ctx.font = "900 24px 'Zen Maru Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("もち名人", 400, 623);
+
+    // dial
+    ctx.fillStyle = "#fdf6e9";
+    ctx.beginPath(); ctx.arc(262, 700, 48, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#5d8f78"; ctx.lineWidth = 5; ctx.stroke();
+    for (var i = 0; i <= 6; i++) {
+      var a = Math.PI * 0.75 + i * (Math.PI * 1.5 / 6);
+      ctx.strokeStyle = "#7a6a4d"; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(262 + Math.cos(a) * 35, 700 + Math.sin(a) * 35);
+      ctx.lineTo(262 + Math.cos(a) * 43, 700 + Math.sin(a) * 43);
+      ctx.stroke();
+    }
+    var needleA = Math.PI * 0.75 + clamp(knead, 0, 100) / 100 * Math.PI * 1.5;
+    if (phase !== "title" && phase !== "knead") needleA = Math.PI * 0.75 + Math.PI * 1.5;
+    ctx.strokeStyle = "#c93a3a"; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(262, 700);
+    ctx.lineTo(262 + Math.cos(needleA) * 33, 700 + Math.sin(needleA) * 33);
+    ctx.stroke();
+    ctx.fillStyle = "#33302a";
+    ctx.beginPath(); ctx.arc(262, 700, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#4d6b5c";
+    ctx.font = "700 19px 'Zen Maru Gothic', sans-serif";
+    ctx.fillText("つき具合", 262, 776);
+
+    // red switch
+    var running = (phase === "knead" && paddleVel > 0.6) || phase === "transform" || phase === "bounce" || phase === "bounceWait" || phase === "finalPound";
+    ctx.fillStyle = "#fdf6e9";
+    rr(462, 652, 100, 96, 16); ctx.fill();
+    ctx.strokeStyle = "#5d8f78"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = running ? "#e05252" : "#b9b2a4";
+    rr(482, running ? 664 : 688, 60, 44, 10); ctx.fill();
+    ctx.fillStyle = "#4d6b5c";
+    ctx.font = "700 19px 'Zen Maru Gothic', sans-serif";
+    ctx.fillText(running ? "つき中" : "停止", 512, 776);
+
+    // feet
+    ctx.fillStyle = "#4d6b5c";
+    rr(196, 810, 74, 22, 8); ctx.fill();
+    rr(530, 810, 74, 22, 8); ctx.fill();
+  }
+
+  function drawBowlContents() {
+    var play = isPlayView();
+    // grey round bowl: outer wall, rim, then the interior we look into
+    ctx.fillStyle = play ? "#7e868f" : "#9aa3ad";
+    ellipse(BOWL.x, BOWL.y + (play ? 16 : 0), BOWL.rx + 28, BOWL.ry + 26); ctx.fill();
+    var rimG = ctx.createLinearGradient(BOWL.x - BOWL.rx, BOWL.y - BOWL.ry, BOWL.x + BOWL.rx, BOWL.y + BOWL.ry);
+    rimG.addColorStop(0, "#d3d9df");
+    rimG.addColorStop(0.5, "#aeb6bf");
+    rimG.addColorStop(1, "#8b939c");
+    ctx.fillStyle = rimG;
+    ellipse(BOWL.x, BOWL.y - 6, BOWL.rx + 28, BOWL.ry + 26); ctx.fill();
+    var ig = ctx.createRadialGradient(BOWL.x, BOWL.y - BOWL.ry * 0.22, 60, BOWL.x, BOWL.y, BOWL.rx);
+    ig.addColorStop(0, play ? "#79828c" : "#6d757f");
+    ig.addColorStop(0.72, "#5b636c");
+    ig.addColorStop(1, "#3f454d");
+    ctx.fillStyle = ig;
+    ellipse(BOWL.x, BOWL.y - 4, BOWL.rx, BOWL.ry); ctx.fill();
+    if (play) {
+      // brushed-metal speckles + inner wall shading (near side darker)
+      ctx.save();
+      ellipse(BOWL.x, BOWL.y - 4, BOWL.rx, BOWL.ry);
+      ctx.clip();
+      for (var i = 0; i < 90; i++) {
+        var a = i * 2.39996, rad = Math.sqrt((i % 37) / 37);
+        var sx2 = BOWL.x + Math.cos(a) * rad * (BOWL.rx - 18);
+        var sy2 = BOWL.y - 4 + Math.sin(a) * rad * (BOWL.ry - 18);
+        ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.07)" : "rgba(20,24,30,0.10)";
+        ctx.beginPath(); ctx.ellipse(sx2, sy2, 16 + (i % 5) * 7, 5 + (i % 3) * 2, a, 0, Math.PI * 2); ctx.fill();
+      }
+      var wall = ctx.createLinearGradient(0, BOWL.y + BOWL.ry * 0.25, 0, BOWL.y + BOWL.ry);
+      wall.addColorStop(0, "rgba(0,0,0,0)");
+      wall.addColorStop(1, "rgba(15,18,24,0.38)");
+      ctx.fillStyle = wall;
+      ctx.fillRect(BOWL.x - BOWL.rx, BOWL.y, BOWL.rx * 2, BOWL.ry);
+      var topLight = ctx.createLinearGradient(0, BOWL.y - BOWL.ry, 0, BOWL.y - BOWL.ry * 0.3);
+      topLight.addColorStop(0, "rgba(255,255,255,0.16)");
+      topLight.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = topLight;
+      ctx.fillRect(BOWL.x - BOWL.rx, BOWL.y - BOWL.ry, BOWL.rx * 2, BOWL.ry * 0.8);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ellipse(BOWL.x, BOWL.y - 4, BOWL.rx, BOWL.ry);
+    ctx.clip();
+
+    if (phase === "title" || phase === "knead" || phase === "transform") {
+      drawRice();
+    }
+    drawPaddle();
+    ctx.restore();
+
+    // front rim highlight
+    ctx.strokeStyle = "rgba(255,255,255,0.5)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.ellipse(BOWL.x, BOWL.y - 6, BOWL.rx + 24, BOWL.ry + 22, 0, Math.PI * 0.12, Math.PI * 0.88);
+    ctx.stroke();
+  }
+
+  function drawRice() {
+    var clump = phase === "transform" ? 1 : knead / 100;
+    // creamy base that grows as it clumps
+    var baseA = 0.25 + clump * 0.75;
+    ctx.fillStyle = "rgba(250,243,226," + baseA + ")";
+    ellipse(BOWL.x, BOWL.y + 6, BOWL.rx * (0.9 - clump * 0.16), BOWL.ry * (0.92 - clump * 0.1));
+    ctx.fill();
+    // grains
+    var grainAlpha = phase === "transform" ? clamp(1 - phaseT / 1.1, 0, 1) : 1 - clump * 0.35;
+    grains.forEach(function (g) {
+      var shrink = 1 - clump * 0.34;
+      var x = BOWL.x + Math.cos(g.ang) * g.rad * (BOWL.rx - 26) * shrink;
+      var y = BOWL.y - 2 + Math.sin(g.ang) * g.rad * (BOWL.ry - 20) * shrink
+        + Math.sin(g.wob + paddleAngle * 2) * paddleVel * 0.7;
+      var s = g.size * (1 + clump * 0.55) * (isPlayView() ? 1.5 : 1);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(g.rot + g.ang);
+      ctx.fillStyle = "rgba(" + Math.round(255 * g.shade) + "," + Math.round(250 * g.shade) + "," + Math.round(238 * g.shade) + "," + grainAlpha + ")";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s, s * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(210,196,168," + (0.5 * grainAlpha) + ")";
+      ctx.beginPath();
+      ctx.ellipse(s * 0.25, s * 0.22, s * 0.62, s * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawPaddle() {
+    if (phase === "result" || phase === "shaping") return;
+    var showPaddle = phase === "title" || phase === "knead" || phase === "transform" || phase === "finalPound";
+    if (!showPaddle) return;
+    // rotating blade in bowl plane
+    for (var k = 0; k < 2; k++) {
+      var a = paddleAngle + k * Math.PI;
+      var bx = BOWL.x + Math.cos(a) * BOWL.rx * 0.56;
+      var by = BOWL.y + Math.sin(a) * BOWL.ry * 0.56;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(a + Math.PI / 2);
+      var blade = isPlayView() ? 1.45 : 1;
+      ctx.fillStyle = "#7d8791";
+      rr(-20 * blade, -58 * blade, 40 * blade, 116 * blade, 18 * blade); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      rr(-14 * blade, -50 * blade, 12 * blade, 100 * blade, 6 * blade); ctx.fill();
+      ctx.restore();
+      // arm
+      ctx.strokeStyle = "#8b95a0";
+      ctx.lineWidth = 20; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(BOWL.x, BOWL.y); ctx.lineTo(bx, by); ctx.stroke();
+    }
+    // center post
+    ctx.fillStyle = "#aab3bc";
+    ctx.beginPath(); ctx.arc(BOWL.x, BOWL.y, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#79838d";
+    ctx.beginPath(); ctx.arc(BOWL.x, BOWL.y, 15, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawBall() {
+    var s = softness();
+    var flat = (phase === "chooseShape" || phase === "shaping") ? Math.max(0, s) * 0.16 : 0;
+    var sx = 1 + ball.squash + flat;
+    var sy = 1 - ball.squash * 0.85 - flat * 0.7;
+
+    // contact shadow inside the bowl, right under the rolling ball
+    ctx.fillStyle = "rgba(28,32,38,0.34)";
+    ellipse(ball.x + 8, ball.y + ball.r * 0.86, ball.r * 0.96, ball.r * 0.2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(ball.x, ball.y);
+    ctx.scale(sx, sy);
+
+    var g = ctx.createRadialGradient(-ball.r * 0.38, -ball.r * 0.42, ball.r * 0.15, 0, 0, ball.r * 1.12);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.55, "#fdf6e9");
+    g.addColorStop(1, "#e6d9bd");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(196,176,138,0.7)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // grain specks: under-pounded, or brought back by missed pounds
+    if (((phase === "chooseShape" || phase === "shaping") && s <= -0.5) || grainReturn > 0) {
+      ctx.fillStyle = "rgba(214,198,164,0.9)";
+      var speckN = grainReturn > 0 ? Math.min(30, 6 + grainReturn * 6) : 26;
+      for (var i = 0; i < speckN; i++) {
+        var a = i * 2.39996, rad = ball.r * (0.25 + (i % 7) / 9);
+        ctx.save();
+        ctx.translate(Math.cos(a) * rad, Math.sin(a) * rad * 0.9);
+        ctx.rotate(a);
+        ctx.beginPath(); ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // gloss highlight grows with gloss
+    var glossA = 0.25 + ball.gloss / 100 * 0.65;
+    ctx.fillStyle = "rgba(255,255,255," + glossA + ")";
+    ctx.save();
+    ctx.translate(-ball.r * 0.4, -ball.r * 0.48);
+    ctx.rotate(-0.6);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, ball.r * (0.2 + ball.gloss / 100 * 0.16), ball.r * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (ball.gloss > 55) {
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.beginPath(); ctx.arc(ball.r * 0.42, -ball.r * 0.3, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ball.r * 0.58, -ball.r * 0.08, 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // face — it is alive, apparently
+    var excited = phase === "bounce" && combo >= 3;
+    var fs = ball.r / 104;
+    ctx.fillStyle = "#4a4034";
+    if (excited) {
+      ctx.strokeStyle = "#4a4034"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(-34 * fs, -6 * fs, 13 * fs, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+      ctx.beginPath(); ctx.arc(34 * fs, -6 * fs, 13 * fs, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-34 * fs, -8 * fs, 8 * fs, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(34 * fs, -8 * fs, 8 * fs, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(-31 * fs, -11 * fs, 3 * fs, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(37 * fs, -11 * fs, 3 * fs, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = "#4a4034"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (ball.wobble > 0.65) ctx.arc(0, 26 * fs, 15 * fs, 0, Math.PI * 2);
+    else ctx.arc(0, 14 * fs, 18 * fs, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,150,150,0.5)";
+    ctx.beginPath(); ctx.ellipse(-58 * fs, 16 * fs, 15 * fs, 9 * fs, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(58 * fs, 16 * fs, 15 * fs, 9 * fs, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawRing() {
+    if (phase !== "bounce") return;
+    var ratio = ringRatio();
+    var diff = Math.abs(ratio - 1);
+    var col = diff <= 0.032 ? "#7be495" : diff <= 0.09 ? "#ffd97a" : diff <= 0.17 ? "#ffb35c" : "rgba(255,255,255,0.75)";
+    ctx.strokeStyle = col;
+    ctx.lineWidth = diff <= 0.032 ? 10 : 6;
+    ctx.setLineDash(diff <= 0.09 ? [] : [16, 12]);
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r * ratio, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // target outline
+    ctx.strokeStyle = "rgba(255,217,122,0.55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function drawShaped() {
+    ctx.save();
+    ctx.translate(0, -42);
+    // wooden tray
+    ctx.fillStyle = "#a4713e";
+    ellipse(400, 560, 270, 52); ctx.fill();
+    ctx.fillStyle = "#c08a4e";
+    ellipse(400, 548, 270, 52); ctx.fill();
+    ctx.fillStyle = "#a4713e";
+    ellipse(400, 548, 232, 40); ctx.fill();
+
+    function mochiBall(x, y, r, flat) {
+      var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.15, x, y, r * 1.12);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.55, "#fdf6e9"); g.addColorStop(1, "#e6d9bd");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(x, y, r, r * (flat || 0.86), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(196,176,138,0.7)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255," + (0.3 + ball.gloss / 100 * 0.55) + ")";
+      ctx.save(); ctx.translate(x - r * 0.4, y - r * 0.45); ctx.rotate(-0.6);
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.3, r * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    if (shape === "maru") {
+      mochiBall(300, 505, 66); mochiBall(408, 492, 72); mochiBall(508, 508, 62);
+      mochiBall(352, 452, 58); mochiBall(462, 450, 56);
+    } else if (shape === "noshi") {
+      var g2 = ctx.createLinearGradient(210, 420, 590, 540);
+      g2.addColorStop(0, "#ffffff"); g2.addColorStop(1, "#eadfc6");
+      ctx.fillStyle = g2;
+      rr(212, 428, 376, 112, 26); ctx.fill();
+      ctx.strokeStyle = "rgba(196,176,138,0.8)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "rgba(196,176,138,0.55)"; ctx.lineWidth = 4;
+      for (var i = 1; i < 5; i++) {
+        ctx.beginPath(); ctx.moveTo(212 + i * 75, 436); ctx.lineTo(212 + i * 75, 532); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(255,255,255," + (0.25 + ball.gloss / 100 * 0.5) + ")";
+      rr(238, 444, 200, 26, 13); ctx.fill();
+    } else {
+      // kagami: stand + two tiers + mikan
+      ctx.fillStyle = "#8a5a34";
+      rr(318, 540, 164, 20, 6); ctx.fill();
+      rr(344, 560, 112, 34, 6); ctx.fill();
+      mochiBall(400, 492, 128, 0.62);
+      mochiBall(400, 414, 92, 0.62);
+      ctx.fillStyle = "#f28c28";
+      ctx.beginPath(); ctx.arc(400, 342, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffb35c";
+      ctx.beginPath(); ctx.arc(388, 330, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3f8a4c";
+      ctx.save(); ctx.translate(400, 306); ctx.rotate(0.5);
+      ctx.beginPath(); ctx.ellipse(14, 0, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawSteam() {
+    steam.forEach(function (p) {
+      var a = Math.sin(clamp(p.life / p.maxLife, 0, 1) * Math.PI) * 0.34;
+      ctx.fillStyle = "rgba(255,255,255," + a + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  function drawSparkles() {
+    sparkles.forEach(function (p) {
+      var a = 1 - p.life / p.maxLife;
+      ctx.fillStyle = "rgba(255,217,122," + a + ")";
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.life * 6);
+      ctx.beginPath();
+      ctx.moveTo(0, -p.r * 1.8); ctx.lineTo(p.r * 0.5, 0); ctx.lineTo(0, p.r * 1.8); ctx.lineTo(-p.r * 0.5, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  }
+  function drawFloaters() {
+    floaters.forEach(function (p) {
+      var a = 1 - Math.pow(p.life / p.maxLife, 2);
+      ctx.font = "900 " + p.size + "px 'Zen Maru Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(20,24,48," + (a * 0.85) + ")";
+      ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = a;
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  function drawFinalClock() {
+    if (phase !== "finalPound") return;
+    var mins = chosenTime * clamp(phaseT / 3.0, 0, 1);
+    var m = Math.floor(mins);
+    var sec = Math.floor((mins - m) * 60);
+    ctx.font = "900 64px 'Zen Maru Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "rgba(20,24,48,0.85)";
+    var label = m + "分" + (sec < 10 ? "0" : "") + sec + "秒";
+    ctx.strokeText(label, 400, 92);
+    ctx.fillStyle = "#ffd97a";
+    ctx.fillText(label, 400, 92);
+    ctx.font = "700 26px 'Zen Maru Gothic', sans-serif";
+    ctx.fillStyle = "#fdf6e9";
+    ctx.lineWidth = 7; ctx.strokeStyle = "rgba(40,24,10,0.8)";
+    ctx.strokeText("（早送り中）", 400, 130);
+    ctx.fillText("（早送り中）", 400, 130);
+  }
+
+  function draw() {
+    if (isPlayView()) {
+      drawPlayBackground();
+    } else {
+      drawBackground();
+      drawMachineBack();
+    }
+    drawBowlContents();
+
+    var ballPhases = ["transform", "bounce", "bounceWait", "chooseTime", "finalPound", "chooseShape", "shaping"];
+    if (ballPhases.indexOf(phase) >= 0) {
+      if (!(phase === "transform" && phaseT < 1.1)) drawBall();
+    }
+    if (phase === "result") drawShaped();
+
+    drawRing();
+    drawSteam();
+    drawSparkles();
+    drawFloaters();
+    drawFinalClock();
+
+    if (phase === "bounce") {
+      ctx.font = "900 30px 'Zen Maru Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(253,246,233,0.95)";
+      ctx.lineWidth = 7; ctx.strokeStyle = "rgba(40,24,10,0.75)";
+      var roundLabel = (bounceRound + 1) + " / " + BOUNCE_TOTAL + " 回目" + (combo >= 2 ? "　" + combo + "コンボ" : "");
+      ctx.strokeText(roundLabel, 400, 64);
+      ctx.fillText(roundLabel, 400, 64);
+    }
+  }
+
+  // ---------- main loop ----------
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
