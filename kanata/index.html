@@ -4,10 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" href="../favicon.png" />
 <title>鍵守カナタ ―鈴と封印の扉―</title>
 <meta name="description" content="鍵守カナタ ―鈴と封印の扉―（RUNE DELVER）― 武器そのものが鍵になる、謎解き×ハクスラのブラウザゲーム。" />
-<link rel="icon" type="image/png" href="../favicon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="鍵守カナタ ―鈴と封印の扉― | Kanata the Keykeeper" />
 <meta property="og:description" content="武器そのものが鍵になる、謎解き×ハクスラのブラウザゲーム。無料・登録不要、スマホ対応。A free browser action-puzzle game where your weapons are the keys." />
@@ -225,6 +224,45 @@
     text-shadow:0 1px 3px rgba(0,0,0,.9);
   }
   .msgskip.show{display:inline-block;}
+  /* while a line is still typing, the next-page cue dims: a tap
+     first completes the line, the next tap advances (Dialogic-style) */
+  .msgbox.typing .next{opacity:.35; animation:none;}
+  /* dialogue backlog: small button above the bar (mirrors skip),
+     panel floats above it in the same translucent style */
+  .msglogbtn{
+    position:absolute; left:8px; top:-42px;
+    min-height:34px; padding:4px 14px; cursor:pointer; font-family:inherit; font-size:13px;
+    color:#e8f1fa; background:rgba(8,12,22,.55);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+    border:1.5px solid rgba(190,210,232,.55); border-radius:999px;
+    text-shadow:0 1px 3px rgba(0,0,0,.9);
+  }
+  .msglog{
+    position:absolute; left:0; bottom:calc(100% + 48px);
+    width:min(540px,100%); max-height:min(42dvh,300px);
+    display:flex; flex-direction:column; cursor:default;
+    background:linear-gradient(180deg, rgba(10,16,28,.72), rgba(8,12,22,.80));
+    -webkit-backdrop-filter:blur(4px) saturate(1.15);
+    backdrop-filter:blur(4px) saturate(1.15);
+    border:1.5px solid rgba(190,210,232,.55); border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.35);
+    padding:8px 12px; font-size:14px; line-height:1.55;
+  }
+  .msglog[hidden]{display:none;}
+  .msglog-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    color:#ffe9a8; font-size:12.5px; font-weight:700; padding-bottom:5px;
+    border-bottom:1px solid rgba(190,210,232,.35);
+  }
+  .msglog-head button{
+    min-height:30px; padding:2px 12px; cursor:pointer; font-family:inherit; font-size:12.5px;
+    color:#e8f1fa; background:rgba(8,12,22,.55);
+    border:1.5px solid rgba(190,210,232,.55); border-radius:999px;
+  }
+  .msglog-list{overflow-y:auto; touch-action:pan-y; padding-top:4px;}
+  .msglog-list p{margin:0; padding:5px 0; border-bottom:1px solid rgba(190,210,232,.16);}
+  .msglog-list p:last-child{border-bottom:none;}
+  .msglog-list .msglog-empty{color:#cfe3f5;}
   .msgmeasure{visibility:hidden; pointer-events:none; z-index:0;}
   .suzubar{display:none; pointer-events:none;}
   .suzubar.show{display:block;}
@@ -844,8 +882,13 @@
     <div class="banner px" id="banner"></div>
     <div class="msgbox msgbar" id="msgbox" role="button" aria-label="メッセージを閉じる">
       <div class="msgtext" id="msgtext"></div>
+      <button class="msglogbtn" id="msgLogBtn" type="button" aria-expanded="false" aria-controls="msgLog">履歴</button>
       <button class="msgskip" id="msgSkip" type="button">スキップ ≫</button>
       <div class="next" id="msgNext">E / タップ ▼</div>
+      <div class="msglog" id="msgLog" role="dialog" aria-labelledby="msgLogTitle" hidden>
+        <div class="msglog-head"><span id="msgLogTitle">会話履歴</span><button id="msgLogClose" type="button">閉じる</button></div>
+        <div class="msglog-list" id="msgLogList"></div>
+      </div>
     </div>
     <div class="akazu-overlay" id="akazuOverlay" aria-label="開かずの小箱">
       <div class="akazu-top">
@@ -1168,6 +1211,7 @@ ja:{
   weaponSword:"旅人の剣", weaponHammer:"磁力ハンマー", none:"なし",
   soundOn:"音 ON", soundOff:"音 OFF", bgmOn:"BGM オン", bgmOff:"BGM オフ", seOn:"効果音 オン", seOff:"効果音 オフ", helpBtn:"操作", objectiveTag:"目的", statusBtn:"ステータス", statusTitle:"ステータス", statusClose:"閉じる", statusHint:"I / Tab / Esc でも開閉できます", equippedBadge:"装備中", notOwned:"未入手", ownedRunes:"所持ルーン", noRunesOwned:"まだ持っていない",
   bossName:"鉄壁の守護者 ゴーレム", msgClose:"メッセージを閉じる", msgNext:"E / タップ ▼", msgSkip:"スキップ ≫",
+  msgLog:"履歴", msgLogTitle:"会話履歴", msgLogClose:"閉じる", msgLogEmpty:"まだ履歴はないよ。",
   hintbar:"<kbd>WASD</kbd>/<kbd>←↑↓→</kbd> 移動　<kbd>J</kbd>/<kbd>Z</kbd> 攻撃　<kbd>K</kbd>/<kbd>X</kbd> ダッシュ（短剣装備時は影渡り）　<kbd>Q</kbd>/<kbd>1</kbd>〜<kbd>4</kbd> 武器切替　<kbd>F</kbd> ルーン切替　<kbd>E</kbd> 調べる/開ける　<kbd>T</kbd> スズに聞く　<kbd>R</kbd> ブロックを戻す　<kbd>I</kbd>/<kbd>Tab</kbd> ステータス",
   tSwap:"武器<br>切替", tAct:"調べる", tRune:"ルーン<br>切替", tDash:"ダッシュ", tAtk:"攻撃", tSuzu:"スズに<br>聞く",
   askSuzu:"♪ スズに聞く", topicLabel:"トピック",
@@ -1619,6 +1663,7 @@ en:{
   weaponSword:"Traveler's Sword", weaponHammer:"Magnet Hammer", none:"None",
   soundOn:"Sound ON", soundOff:"Sound OFF", bgmOn:"BGM ON", bgmOff:"BGM OFF", seOn:"SFX ON", seOff:"SFX OFF", helpBtn:"Help", objectiveTag:"Goal", statusBtn:"Status", statusTitle:"Status", statusClose:"Close", statusHint:"Also opens/closes with I / Tab / Esc", equippedBadge:"Equipped", notOwned:"Not yet", ownedRunes:"Runes Owned", noRunesOwned:"None yet",
   bossName:"Ironwall Guardian Golem", msgClose:"Close message", msgNext:"E / tap ▼", msgSkip:"Skip ≫",
+  msgLog:"Log", msgLogTitle:"Dialogue log", msgLogClose:"Close", msgLogEmpty:"No dialogue yet.",
   hintbar:"<kbd>WASD</kbd>/<kbd>←↑↓→</kbd> Move　<kbd>J</kbd>/<kbd>Z</kbd> Attack　<kbd>K</kbd>/<kbd>X</kbd> Dash (Shadowstep with dagger)　<kbd>Q</kbd>/<kbd>1</kbd>–<kbd>4</kbd> Swap weapon　<kbd>F</kbd> Swap rune　<kbd>E</kbd> Examine / open　<kbd>T</kbd> Ask Suzu　<kbd>R</kbd> Reset block　<kbd>I</kbd>/<kbd>Tab</kbd> Status",
   tSwap:"Weapon", tAct:"Check", tRune:"Rune", tDash:"Dash", tAtk:"Attack", tSuzu:"Ask<br>Suzu",
   askSuzu:"♪ Ask Suzu", topicLabel:"Topic",
@@ -2102,7 +2147,7 @@ function applyLang(){
    "ownedRunesLabel|ownedRunes","statusShardLabel|hudShards","statusTimeLabel|stTimeLabel",
    "statusKillsLabel|stKillsLabel",
    "objectiveTag|objectiveTag","askSuzuBtn|askSuzu","bossName|bossName","msgNext|msgNext","suzuBarName|nameSuzu","gameTitle|gameTitle","subtitle|subtitle",
-   "leadText|leadText","castLine|castLine","msgSkip|msgSkip","startBtn|startBtn","footText|footText","helpTitle|helpTitle",
+   "leadText|leadText","castLine|castLine","msgSkip|msgSkip","msgLogBtn|msgLog","msgLogTitle|msgLogTitle","msgLogClose|msgLogClose","startBtn|startBtn","footText|footText","helpTitle|helpTitle",
    "helpClose|helpClose","deathTitle|deathTitle","deathLead|deathLead","retryBtn|retryBtn",
    "restartBtn|restartBtn","clearTitle|clearTitle","stTimeLabel|stTimeLabel",
    "stKillsLabel|stKillsLabel","stShardsLabel|stShardsLabel","stDeathsLabel|stDeathsLabel",
@@ -2134,7 +2179,8 @@ function applyLang(){
     var ct=document.getElementById("clearTrial");
     if(ct) ct.textContent = G.lastTrial
       ? t("trialClearLine",{name:function(){ return trialName(G.lastTrial); }}) : "";
-    if(G.message && G.messageKey) renderMessage();
+    if(G.message && G.messageKey) renderMessage(false,true);
+    if(typeof msgLogOpen!=="undefined" && msgLogOpen) renderMsgLog();
     if(typeof renderSuzuBar==="function") renderSuzuBar();
     if(G.tutorial) renderTutGuide();
     if(lastBanner && document.getElementById("banner").classList.contains("show"))
@@ -2582,6 +2628,7 @@ function spawnEnemy(type, x, y, tag){
     touchCd:0, shootCd:rand(1.2,2.2), hop:rand(0,6), shield:(type==="knight"), frozenT:0, slideCd:rand(0.8,1.6),
     state:"chase", stateT:0, chargeCd:2.2, shieldCd:6, shieldOn:(type==="serpent"||type==="shadowlord"), veilCd:7, fanCd:3.0,
     vanishCd:rand(1.6,2.6), teleportCd:4.2, summonCd:6.5, tx:0, ty:0,
+    alert:false, alertShoot:false, band:null,
     summon1:false, summon2:false, dead:false, wob:rand(0,6) };
 }
 function makeRooms(){
@@ -3624,9 +3671,74 @@ function paginateMessage(text){
   }
   return pages;
 }
-function renderMessage(preserveOffset){
+/* Dialogic-style typewriter + backlog: each page types out a
+   character at a time (speaker/label chips appear whole), a tap
+   or key first completes the page and only the next one advances,
+   and every line shown is kept in a small recent-history panel
+   opened from the bar. Session-only; nothing is saved. */
+var msgType = {units:[], shown:0, credit:0, done:true, prefix:"", hasMore:false};
+var msgBacklog = [], msgLogOpen = false;
+function msgTypeUnits(text){
+  var atomic = new RegExp("^(?:(?:" + MSG_LABELS.join("|") + ")(?:[：:]\\s*)" +
+    "|(?:" + MSG_SPEAKERS.join("|") + ")(?:「|:\\s*“|:\\s*\"))$");
+  var units = [];
+  msgTokens(text).forEach(function(tok){
+    if(atomic.test(tok)) units.push(tok);
+    else Array.from(tok).forEach(function(ch){ units.push(ch); });
+  });
+  return units;
+}
+function paintMsgType(){
+  document.getElementById("msgtext").innerHTML =
+    msgType.prefix + msgHtml(msgType.units.slice(0,msgType.shown).join(""));
+  document.getElementById("msgbox").classList.toggle("typing", !msgType.done);
+  document.getElementById("msgNext").classList.toggle("has-more", msgType.done && msgType.hasMore);
+}
+function completeMsgType(){
+  msgType.shown = msgType.units.length;
+  msgType.done = true;
+  paintMsgType();
+}
+function updateMessageType(dt){
+  if(!G || !G.message || msgType.done || msgLogOpen) return;
+  msgType.credit += dt * (LANG==="en" ? 72 : 40);
+  var changed = false;
+  while(msgType.credit>=1 && msgType.shown<msgType.units.length){
+    var unit = msgType.units[msgType.shown++];
+    msgType.credit -= 1;
+    if("。！？…".indexOf(unit)>=0) msgType.credit -= 5;
+    else if("、,;:".indexOf(unit)>=0) msgType.credit -= 2.5;
+    changed = true;
+  }
+  if(msgType.shown>=msgType.units.length) msgType.done = true;
+  if(changed) paintMsgType();
+}
+function recordMsgBacklog(item){
+  msgBacklog.push(item);
+  if(msgBacklog.length>30) msgBacklog.shift();
+  if(msgLogOpen) renderMsgLog();
+}
+function renderMsgLog(){
+  var list = document.getElementById("msgLogList");
+  list.innerHTML = msgBacklog.length
+    ? msgBacklog.map(function(item){
+        return "<p>" + msgHtml(msgPlainText(item)) + "</p>";
+      }).join("")
+    : '<p class="msglog-empty">' + msgEscape(t("msgLogEmpty")) + "</p>";
+  list.scrollTop = list.scrollHeight;
+}
+function setMsgLog(open){
+  msgLogOpen = !!open;
+  document.getElementById("msgLog").hidden = !msgLogOpen;
+  document.getElementById("msgLogBtn").setAttribute("aria-expanded", msgLogOpen ? "true" : "false");
+  if(msgLogOpen) renderMsgLog();
+}
+function renderMessage(preserveOffset, keepType){
   if(!G.messageKey) return;
   var oldStart = (preserveOffset && G.msgPages[G.msgPage]) ? G.msgPages[G.msgPage].start : null;
+  var keepFrac = ((preserveOffset || keepType) && msgType.units.length)
+    ? msgType.shown/msgType.units.length : null;
+  var wasDone = msgType.done;
   var text = msgPlainText(G.messageKey);
   G.msgPages = paginateMessage(text);
   if(oldStart!==null){
@@ -3637,11 +3749,25 @@ function renderMessage(preserveOffset){
   G.msgPage = Math.max(0, Math.min(G.msgPage, G.msgPages.length-1));
   var page = G.msgPages[G.msgPage];
   var head = msgHeadChip(text);
-  var prefix = (G.msgPage>0 && head && !msgStartsWithHead(page.text)) ? head : "";
-  document.getElementById("msgtext").innerHTML = prefix + msgHtml(page.text);
-  var hasMore = G.msgPage < G.msgPages.length-1 || G.msgQueue.length>0 ||
+  msgType.prefix = (G.msgPage>0 && head && !msgStartsWithHead(page.text)) ? head : "";
+  msgType.units = msgTypeUnits(page.text);
+  msgType.credit = 0;
+  var reduced = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if(reduced || !msgType.units.length){
+    msgType.shown = msgType.units.length;
+  } else if(keepFrac!==null){
+    msgType.shown = wasDone ? msgType.units.length
+      : Math.max(msgType.units[0].length>1 ? 1 : 0,
+                 Math.floor(keepFrac*msgType.units.length));
+  } else {
+    /* a leading speaker/label chip is shown whole, then typing starts */
+    msgType.shown = msgType.units[0].length>1 ? 1 : 0;
+  }
+  msgType.done = msgType.shown>=msgType.units.length;
+  msgType.hasMore = G.msgPage < G.msgPages.length-1 || G.msgQueue.length>0 ||
     (G.mode==="movie" && MOVIE && MOVIE.scene<3);
-  document.getElementById("msgNext").classList.toggle("has-more", hasMore);
+  paintMsgType();
   document.getElementById("msgSkip").classList.toggle("show", G.msgQueue.length>0 || G.mode==="movie");
 }
 function showMessageK(key){ showMessageQueue([key]); }
@@ -3652,12 +3778,15 @@ function showMessageQueue(keys){
   G.messageKey = keys[0];
   G.msgPage = 0;
   G.message = true;
+  recordMsgBacklog(keys[0]);
   renderMessage();
   document.getElementById("msgbox").classList.add("show");
   renderSuzuBar(); /* the bar yields to dialogue */
   if(G.tutorial) renderTutGuide(); /* guide yields to dialogue */
 }
 function advanceMessage(){
+  if(msgLogOpen){ setMsgLog(false); sfx("ui"); return; }
+  if(!msgType.done){ completeMsgType(); sfx("ui"); return; }
   if(G.msgPage < G.msgPages.length-1){
     G.msgPage++;
     renderMessage();
@@ -3668,6 +3797,7 @@ function advanceMessage(){
   if(G.msgQueue.length){
     G.messageKey = G.msgQueue.shift();
     G.msgPage = 0;
+    recordMsgBacklog(G.messageKey);
     renderMessage();
     sfx("ui");
   } else hideMessage();
@@ -3676,8 +3806,16 @@ function skipMessage(){
   if(G.mode==="movie"){ finishMovie(); return; }
   G.msgQueue = []; hideMessage();
 }
+/* Esc closes the backlog first; only a second Esc skips the line */
+function msgEscapeKey(){
+  if(msgLogOpen){ setMsgLog(false); sfx("ui"); return; }
+  skipMessage();
+}
 function hideMessage(){
   document.getElementById("msgbox").classList.remove("show");
+  document.getElementById("msgbox").classList.remove("typing");
+  setMsgLog(false);
+  msgType.done = true; msgType.units = []; msgType.shown = 0;
   G.message = false; G.messageKey = null; G.msgQueue = [];
   G.msgPages = []; G.msgPage = 0;
   renderSuzuBar();
@@ -3855,7 +3993,8 @@ window.addEventListener("keydown", function(ev){
   audioInit();
   if(k==="tab") ev.preventDefault();
   if(G.mode==="movie"){
-    if(k==="escape") skipMessage();
+    if(k==="escape") msgEscapeKey();
+    else if(k==="l"){ setMsgLog(!msgLogOpen); sfx("ui"); }
     else if(k==="e"||k==="j"||k==="z"||k===" "||k==="enter"||k==="t") advanceMessage();
     return;
   }
@@ -3903,7 +4042,8 @@ window.addEventListener("keydown", function(ev){
   if(G.mode==="depart"){ if(k==="escape") closeDepart(); return; }
   if(G.mode!=="playing") return;
   if(G.message){
-    if(k==="escape") skipMessage();
+    if(k==="escape") msgEscapeKey();
+    else if(k==="l"){ setMsgLog(!msgLogOpen); sfx("ui"); }
     else if(k==="e"||k==="j"||k==="z"||k===" "||k==="enter"||k==="t") advanceMessage();
     return;
   }
@@ -4184,6 +4324,7 @@ function resetBlock(){
 function hitEnemy(e, dmg, ang, kbPower, hammer, rune, stage, weapon){
   var p=G.player;
   if(e.state==="vanish") return;
+  e.alert=true; e.alertShoot=true; /* being hit always wakes it */
   var toPlayerA=Math.atan2(p.y-e.y,p.x-e.x);
   var facingDiff=Math.abs(angDiff(toPlayerA,e.face));
   var frontal=facingDiff<1.15, behind=facingDiff>2.05;
@@ -4450,21 +4591,49 @@ function addDmgNum(x,y,val,color){
 function addFloater(x,y,text,color){ G.floaters.push({x:x,y:y,t:1.1,text:text,color:color}); }
 
 /* ---------------- Update ---------------- */
-var cam={x:0,y:0,zoom:1.5,snap:true};
+var cam={x:0,y:0,zoom:1.5,snap:true,lookX:0,lookY:0};
 function updateCamera(dt){
+  /* Phantom Camera-style follow for normal exploration: a small
+     dead zone (little movements leave the camera still), a modest
+     lookahead toward the movement direction, and frame-rate
+     independent exponential smoothing. Room bounds still clamp the
+     view, and boss rooms keep their existing centred zoom-out;
+     the movie and stall drive the camera themselves and never
+     reach here. */
+  var bossCam = !inVillage() && isBossRoom() && !room().bossDown;
   /* boss rooms zoom out; portrait starts narrower, so it zooms
      out less (the room band stays above the overlay pad) */
   var bossZoom = LAYOUT.portrait ? 1.38 : 1.22;
-  var targetZoom=(!inVillage() && isBossRoom() && !room().bossDown) ? bossZoom : 1.5;
-  if(cam.snap) cam.zoom=targetZoom;
-  else cam.zoom+=(targetZoom-cam.zoom)*Math.min(1,dt*2.2);
+  var targetZoom = bossCam ? bossZoom : 1.5;
+  if(cam.snap){ cam.zoom=targetZoom; cam.lookX=0; cam.lookY=0; }
+  else cam.zoom+=(targetZoom-cam.zoom)*(1-Math.exp(-dt*2.2));
   var vw=VIEW_W/cam.zoom, vh=VIEW_H/cam.zoom;
   var BW=inVillage()?VW:W, BH=inVillage()?VH:H;
-  var tx=vw>=BW ? (BW-vw)/2 : clamp(G.player.x-vw/2,0,BW-vw);
-  var ty=vh>=BH ? (BH-vh)*0.38 : clamp(G.player.y-vh/2,0,BH-vh);
+  var p=G.player;
+  if(!cam.snap && !bossCam && G.mode==="playing" && !G.message){
+    var v=inputVec(), lx=0, ly=0;
+    if(p.dashT>0){ lx=p.dashDx*54; ly=p.dashDy*40; }
+    else if(v.m>0.1){ lx=v.x*44; ly=v.y*32; }
+    var lk=1-Math.exp(-dt*3.2);
+    cam.lookX+=(lx-cam.lookX)*lk;
+    cam.lookY+=(ly-cam.lookY)*lk;
+  } else if(bossCam){ cam.lookX=0; cam.lookY=0; }
+  var fx=p.x+cam.lookX, fy=p.y+cam.lookY;
+  var tx, ty;
+  if(cam.snap || bossCam){
+    tx=vw>=BW ? (BW-vw)/2 : clamp(p.x-vw/2,0,BW-vw);
+    ty=vh>=BH ? (BH-vh)*0.38 : clamp(p.y-vh/2,0,BH-vh);
+  } else {
+    var deadX=Math.min(56,vw*0.09), deadY=Math.min(40,vh*0.09);
+    var cx=cam.x+vw/2, cy=cam.y+vh/2;
+    tx=vw>=BW ? (BW-vw)/2
+      : clamp(fx-clamp(fx-cx,-deadX,deadX)-vw/2,0,BW-vw);
+    ty=vh>=BH ? (BH-vh)*0.38
+      : clamp(fy-clamp(fy-cy,-deadY,deadY)-vh/2,0,BH-vh);
+  }
   if(cam.snap){ cam.x=tx; cam.y=ty; cam.snap=false; }
   else {
-    var k=Math.min(1,dt*7);
+    var k=1-Math.exp(-dt*7);
     cam.x+=(tx-cam.x)*k; cam.y+=(ty-cam.y)*k;
   }
 }
@@ -4472,8 +4641,9 @@ function update(dt){
   if(G.fade>0 && G.mode!=="movie") G.fade=Math.max(0,G.fade-dt*1.6);
   /* particles always animate for title backdrop */
   updateFx(dt);
-  if(G.mode==="movie"){ updateMovie(dt); return; }
+  if(G.mode==="movie"){ updateMessageType(dt); updateMovie(dt); return; }
   if(G.mode==="akazu"){ updateAkazu(dt); return; }
+  updateMessageType(dt);
   updateCamera(dt);
   updateSuzu(dt);
   if(G.mode!=="playing" || G.message) return;
@@ -4749,6 +4919,24 @@ function updateFx(dt){
   G.ghosts=G.ghosts.filter(function(g){ g.t-=dt; return g.t>0; });
   if(G.rings) G.rings=G.rings.filter(function(r){ r.t-=dt; return r.t>0; });
 }
+/* LimboAI-style hysteresis: detection and losing the player use
+   different radii, so an enemy hovering at the boundary does not
+   flicker between chasing and idling (or advancing and retreating)
+   every frame. Enemies with no range gate today (knight, skater,
+   clone, bosses) keep their always-on behaviour unchanged. */
+function alertGate(e,field,d,detect,lose){
+  if(e[field]){ if(d>lose) e[field]=false; }
+  else if(d<detect) e[field]=true;
+  return e[field];
+}
+function bandGate(e,d,nearIn,nearOut,farIn,farOut){
+  if(e.band==="near"){ if(d>nearOut) e.band = d>farIn ? "far" : "mid"; }
+  else if(e.band==="far"){ if(d<farOut) e.band = d<nearIn ? "near" : "mid"; }
+  else if(d<nearIn) e.band="near";
+  else if(d>farIn) e.band="far";
+  else e.band="mid";
+  return e.band;
+}
 function updateEnemy(e,dt,list){
   var p=G.player;
   e.flash=Math.max(0,e.flash-dt);
@@ -4776,16 +4964,17 @@ function updateEnemy(e,dt,list){
   else if(e.type==="slime"){
     e.hop+=dt*3.2;
     var hopF=Math.max(0,Math.sin(e.hop))*1.5;
-    if(d<380){ vx=Math.cos(angToP)*ENEMY_DEF.slime.speed*hopF*slowF; vy=Math.sin(angToP)*ENEMY_DEF.slime.speed*hopF*slowF; }
+    if(alertGate(e,"alert",d,380,440)){ vx=Math.cos(angToP)*ENEMY_DEF.slime.speed*hopF*slowF; vy=Math.sin(angToP)*ENEMY_DEF.slime.speed*hopF*slowF; }
     e.face=angToP;
   }
   else if(e.type==="spitter"){
     e.face=angToP;
-    if(d<190){ vx=-Math.cos(angToP)*46*slowF; vy=-Math.sin(angToP)*46*slowF; }
-    else if(d>300){ vx=Math.cos(angToP)*46*slowF; vy=Math.sin(angToP)*46*slowF; }
+    var bandS=bandGate(e,d,175,205,315,285);
+    if(bandS==="near"){ vx=-Math.cos(angToP)*46*slowF; vy=-Math.sin(angToP)*46*slowF; }
+    else if(bandS==="far"){ vx=Math.cos(angToP)*46*slowF; vy=Math.sin(angToP)*46*slowF; }
     else { vx=Math.cos(angToP+Math.PI/2)*26*slowF*Math.sin(e.wob*0.6); vy=Math.sin(angToP+Math.PI/2)*26*slowF*Math.sin(e.wob*0.6); }
     e.shootCd-=dt*slowF;
-    if(e.shootCd<=0 && d<400){
+    if(e.shootCd<=0 && alertGate(e,"alertShoot",d,400,445)){
       e.shootCd=2.3; sfx("shoot");
       G.projectiles.push({x:e.x+Math.cos(angToP)*20,y:e.y+Math.sin(angToP)*20,
         vx:Math.cos(angToP)*195,vy:Math.sin(angToP)*195,t:3});
@@ -4793,11 +4982,12 @@ function updateEnemy(e,dt,list){
   }
   else if(e.type==="splasher"){
     e.face=angToP;
-    if(d<200){ vx=-Math.cos(angToP)*48*slowF; vy=-Math.sin(angToP)*48*slowF; }
-    else if(d>320){ vx=Math.cos(angToP)*48*slowF; vy=Math.sin(angToP)*48*slowF; }
+    var bandW=bandGate(e,d,185,215,335,305);
+    if(bandW==="near"){ vx=-Math.cos(angToP)*48*slowF; vy=-Math.sin(angToP)*48*slowF; }
+    else if(bandW==="far"){ vx=Math.cos(angToP)*48*slowF; vy=Math.sin(angToP)*48*slowF; }
     else { vx=Math.cos(angToP+Math.PI/2)*30*slowF*Math.sin(e.wob*0.7); vy=Math.sin(angToP+Math.PI/2)*30*slowF*Math.sin(e.wob*0.7); }
     e.shootCd-=dt*slowF;
-    if(e.shootCd<=0 && d<420){
+    if(e.shootCd<=0 && alertGate(e,"alertShoot",d,420,465)){
       e.shootCd=2.0; sfx("waterShoot");
       G.projectiles.push({x:e.x+Math.cos(angToP)*20,y:e.y+Math.sin(angToP)*20,
         vx:Math.cos(angToP)*235,vy:Math.sin(angToP)*235,t:3,kind:"water"});
@@ -4828,7 +5018,7 @@ function updateEnemy(e,dt,list){
   else if(e.type==="shade"){
     if(e.state==="chase"){
       e.face=angToP;
-      if(d>46 && d<430){ vx=Math.cos(angToP)*74*slowF; vy=Math.sin(angToP)*74*slowF; }
+      if(d>46 && alertGate(e,"alert",d,430,490)){ vx=Math.cos(angToP)*74*slowF; vy=Math.sin(angToP)*74*slowF; }
       e.vanishCd-=dt*slowF;
       if(e.vanishCd<=0 && d>130 && d<380){
         e.state="vanish"; e.stateT=0.75;
@@ -4862,7 +5052,7 @@ function updateEnemy(e,dt,list){
   else if(e.type==="warden"){
     var turnW=1.7*dt*slowF;
     e.face+=clamp(angDiff(angToP,e.face),-turnW,turnW);
-    if(d>48 && d<520){ vx=Math.cos(e.face)*52*slowF; vy=Math.sin(e.face)*52*slowF; }
+    if(d>48 && alertGate(e,"alert",d,520,580)){ vx=Math.cos(e.face)*52*slowF; vy=Math.sin(e.face)*52*slowF; }
   }
   else if(e.type==="clone"){
     e.face=angToP;
@@ -8330,7 +8520,19 @@ document.getElementById("statusTrialCancel").addEventListener("click",function()
   audioInit(); cancelTrial(); renderStatus();
 });
 document.getElementById("msgSkip").addEventListener("click",function(ev){
-  ev.stopPropagation(); audioInit(); sfx("ui"); skipMessage();
+  ev.stopPropagation(); audioInit(); sfx("ui"); skipMessage(); this.blur();
+});
+document.getElementById("msgLogBtn").addEventListener("click",function(ev){
+  ev.stopPropagation(); audioInit(); sfx("ui"); setMsgLog(!msgLogOpen); this.blur();
+});
+document.getElementById("msgLogClose").addEventListener("click",function(ev){
+  ev.stopPropagation(); audioInit(); sfx("ui"); setMsgLog(false); this.blur();
+});
+/* reading/scrolling the backlog never advances the dialogue */
+["pointerdown","click","touchmove"].forEach(function(evName){
+  document.getElementById("msgLog").addEventListener(evName,function(ev){
+    ev.stopPropagation();
+  });
 });
 var helpReturn=null, statusReturn=false;
 function clearHeldInput(){

@@ -681,6 +681,12 @@ function smooth(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
 function rand(a,b){return a+Math.random()*(b-a);}
 var seed=1234567;function srand(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
 function angLerp(a,b,t){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*t;}
+/* Phantom Camera / LimboAI style helpers, ported to plain JS:
+   dampK = exponential decay, so smoothing feels the same at any fps;
+   hysteresis = a state entered at `enter` only clears past the wider
+   `exit`, so actors do not flicker on a distance boundary. */
+function dampK(rate,dt){return 1-Math.exp(-rate*dt);}
+function hysteresis(active,dist,enter,exit){return active?dist<exit:dist<enter;}
 function groundH(x,z){
   var r=Math.sqrt(x*x+z*z);
   var rolling=(Math.sin(x*0.055)*Math.cos(z*0.047)*1.5+Math.sin(x*0.13+z*0.09)*0.55+Math.cos(z*0.16-x*0.05)*0.35);
@@ -2673,12 +2679,12 @@ var preyPool=[];
   for(var i=0;i<9;i++){ /* pool sized for the bounty herd */
     var r=makeRabbit();r.root.visible=false;
     preyPool.push({actor:r,kind:"rabbit",hp:26,maxHp:26,alive:false,respawnT:rand(0,4),
-      stamina:1,grazeT:rand(1,4),boost:0});
+      stamina:1,grazeT:rand(1,4),boost:0,alert:false,fleeH:null});
   }
   for(var j=0;j<6;j++){
     var d=makeDeer();d.root.visible=false;
     preyPool.push({actor:d,kind:"deer",hp:96,maxHp:96,alive:false,respawnT:rand(0,6),
-      stamina:1,grazeT:rand(1,4),boost:0,migrating:false});
+      stamina:1,grazeT:rand(1,4),boost:0,migrating:false,alert:false,fleeH:null});
   }
 })();
 function preySpawnPos(minD,maxD){
@@ -2696,6 +2702,7 @@ function preySpawnPos(minD,maxD){
 function spawnPrey(p){
   var a=p.actor,pos;
   p.hp=p.maxHp;p.alive=true;p.stamina=1;p.boost=0;p.dead=false;
+  p.alert=false;p.fleeH=null;
   a.dead=false;a.body.rotation.set(0,0,0);a.body.position.y=0;
   if(p.kind==="deer"&&G.season===2){ /* autumn migration: enter from the east */
     pos={x:rand(38,52),z:rand(-70,-6)};p.migrating=true;a.heading=-Math.PI/2+rand(-0.3,0.3);
@@ -2709,6 +2716,7 @@ function spawnPrey(p){
 function retirePrey(p,respawnMin,respawnMax){ /* escaped / recycled prey always
      comes back through the respawn timer, so hunting can always resume */
   p.alive=false;p.actor.root.visible=false;p.boost=0;
+  p.alert=false;p.fleeH=null;
   p.respawnT=rand(respawnMin,respawnMax);
   if(G.huntTarget===p)G.huntTarget=null;
 }
@@ -2744,7 +2752,7 @@ function damagePrey(p,amt){
   if(p.hp<=0)catchPrey(p);
 }
 function catchPrey(p){
-  p.alive=false;p.actor.dead=true;p.actor.speed=0;
+  p.alive=false;p.actor.dead=true;p.actor.speed=0;p.alert=false;p.fleeH=null;
   var respawnMul=memoryEffects(ownedMemories()).preyRespawnMul;
   if(seasonEventActive("bounty"))respawnMul*=0.4; /* the herd keeps coming */
   p.respawnT=(p.kind==="deer"?rand(12,18):rand(6,10))*respawnMul;
@@ -2776,23 +2784,38 @@ function updatePrey(dt){
       a.body.rotation.z=lerp(a.body.rotation.z,1.35,dt*4);}return;}
     var dx=a.pos.x-player.pos.x,dz=a.pos.z-player.pos.z;
     var dist=Math.hypot(dx,dz);
-    var threat=dist<(p.kind==="deer"?17:13)||p.boost>0;
-    /* pack members nearby also spook prey */
+    /* LimboAI-style hysteresis: spook at the usual distance, but only
+       calm down once the threat is clearly farther away (exit side
+       widened ~25%, entry distances unchanged), so prey hovering on
+       the boundary does not flicker between grazing and fleeing. */
+    var spookAt=p.kind==="deer"?17:13;
+    var threat=hysteresis(p.alert,dist,spookAt,spookAt*1.25)||p.boost>0;
+    /* pack members nearby also spook prey (same enter/exit gap) */
     if(!threat)for(var i=0;i<family.length;i++){var w=family[i];
-      if(!w.dead&&Math.hypot(a.pos.x-w.pos.x,a.pos.z-w.pos.z)<8){threat=true;break;}}
+      if(!w.dead&&Math.hypot(a.pos.x-w.pos.x,a.pos.z-w.pos.z)<(p.alert?10:8)){threat=true;break;}}
+    var wasAlert=p.alert;p.alert=threat;
     p.boost=Math.max(0,p.boost-dt);
     if(G.huntTarget===p&&dist>60)G.huntTarget=null; /* it escaped: hunt anew */
     if(threat){
-      p.stamina=Math.max(0.25,p.stamina-dt*(p.kind==="deer"?0.075:0.12)*
-        memoryEffects(ownedMemories()).preyStaminaMul);
+      /* stamina only drains inside the original spook distance, so
+         the wider calm-down radius does not change hunt balance */
+      if(dist<spookAt||p.boost>0)
+        p.stamina=Math.max(0.25,p.stamina-dt*(p.kind==="deer"?0.075:0.12)*
+          memoryEffects(ownedMemories()).preyStaminaMul);
       var fleeH=Math.atan2(dx,dz)+Math.sin(elapsed*2.4+a.phase)*0.4;
       if(a.pos.x>21)fleeH=angLerp(fleeH,-Math.PI/2,0.7); /* away from cliff */
       if(Math.hypot(a.pos.x,a.pos.z+14)>76)
         fleeH=angLerp(fleeH,Math.atan2(-a.pos.x,-14-a.pos.z),0.65);
-      a.heading=angLerp(a.heading,fleeH,clamp(dt*4.6,0,1));
+      /* smooth the flee direction itself (weave + boundary blends)
+         so turns curve instead of snapping; the first spooked frame
+         still reacts at full speed, keeping the old balance */
+      if(!wasAlert||p.fleeH==null)p.fleeH=fleeH;
+      else p.fleeH=angLerp(p.fleeH,fleeH,dampK(3.4,dt));
+      a.heading=angLerp(a.heading,p.fleeH,dampK(4.6,dt));
       var top=(p.kind==="deer"?7.3:5.2)*p.stamina+(p.boost>0?1.3:0);
-      a.speed=lerp(a.speed,top,dt*3.2);
+      a.speed=lerp(a.speed,top,dampK(3.2,dt));
     }else{
+      p.fleeH=null;
       p.stamina=Math.min(1,p.stamina+dt*0.05);
       p.grazeT-=dt;
       if(p.migrating){
@@ -2808,7 +2831,10 @@ function updatePrey(dt){
     if(threat&&a.speed>2){ /* pinned on a tree: break away sideways */
       p._stuckT=(p._stuckT||0)+dt;
       if(p._stuckT>=1){
-        if(Math.hypot(a.pos.x-(p._sx||0),a.pos.z-(p._sz||0))<0.3)a.heading+=2.4;
+        /* steer the smoothed flee heading aside instead of snapping
+           the body around, so the break-away still curves */
+        if(Math.hypot(a.pos.x-(p._sx||0),a.pos.z-(p._sz||0))<0.3)
+          p.fleeH=(p.fleeH==null?a.heading:p.fleeH)+2.4;
         p._stuckT=0;p._sx=a.pos.x;p._sz=a.pos.z;
       }
     }else{p._stuckT=0;p._sx=a.pos.x;p._sz=a.pos.z;}
@@ -3665,6 +3691,7 @@ function damageEnemy(amt,fromPlayer){
 function endRaidVisuals(){
   $("dangerEdge").classList.remove("on");
   $("dangerMark").style.display="none";
+  family.forEach(function(w){w._engaged=false;w._biting=false;});
 }
 function startRaidWarning(forceType){
   if(G.raid||G.ended||player.dead)return;
@@ -3678,7 +3705,8 @@ function startRaidWarning(forceType){
   G.raid={state:"warn",type:type,actor:enemyActors[type],
     t:raidWarnDuration(G.age,ownedMemories()),
     strength:raidStrength(G.season,G.age),
-    spawnX:sx,spawnZ:sz,target:player,attackT:1,retargetT:0,pendingHit:0};
+    spawnX:sx,spawnZ:sz,target:player,attackT:1,retargetT:0,pendingHit:0,
+    engaged:false};
   G.raidsFaced++;
   if(type==="rival")howlSound(330,2.6,0.13,0);
   else growlSound(type);
@@ -3698,7 +3726,7 @@ function spawnEnemy(){
   e.heading=Math.atan2(player.pos.x-e.pos.x,player.pos.z-e.pos.z);
   e.speed=0;e.pounceT=0;e.howlT=0;e._slip=null;
   e.root.visible=true;
-  raid.state="fight";raid.attackT=0.9;raid.retargetT=0;
+  raid.state="fight";raid.attackT=0.9;raid.retargetT=0;raid.engaged=false;
   growlSound(raid.type);
   refreshObjective();
 }
@@ -3741,8 +3769,13 @@ function updateRaid(dt){
     var candidates=[player].concat(family).filter(function(w){return !w.dead;});
     var bias=playerTargetBias(G.age);
     candidates.sort(function(a,b){
-      var da=Math.hypot(a.pos.x-e.pos.x,a.pos.z-e.pos.z)*(a===player?bias:1);
-      var db=Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z)*(b===player?bias:1);
+      /* target stickiness (hysteresis): the current victim counts as
+         ~18% closer, so the predator commits instead of flip-flopping
+         between two wolves at a similar distance */
+      var da=Math.hypot(a.pos.x-e.pos.x,a.pos.z-e.pos.z)*(a===player?bias:1)*
+        (a===raid.target?0.82:1);
+      var db=Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z)*(b===player?bias:1)*
+        (b===raid.target?0.82:1);
       return da-db;
     });
     raid.target=candidates[0]||player;
@@ -3761,12 +3794,20 @@ function updateRaid(dt){
       puffSnow(tgt.pos.x,tgt.pos.y+0.5,tgt.pos.z,5);
     }
   }
-  if(dist>st.range*0.82){
+  /* chase/attack hysteresis: start attacking at the usual range,
+     but only resume the chase once the target is clearly out of it,
+     so a wolf dancing on the boundary does not toggle the predator
+     between running and standing every frame */
+  raid.engaged=hysteresis(raid.engaged,dist,st.range*0.82,st.range*1.05);
+  if(!raid.engaged){
     steerTo(e,tgt.pos.x,tgt.pos.z,st.speed,dt,3.4);
   }else{
-    e.speed=lerp(e.speed,0,dt*6);
-    e.heading=angLerp(e.heading,Math.atan2(tgt.pos.x-e.pos.x,tgt.pos.z-e.pos.z),clamp(dt*6,0,1));
-    if(raid.attackT<=0&&!tgt.dead){
+    e.speed=lerp(e.speed,0,dampK(6,dt));
+    e.heading=angLerp(e.heading,Math.atan2(tgt.pos.x-e.pos.x,tgt.pos.z-e.pos.z),dampK(6,dt));
+    /* the wider exit radius only holds the stance; an attack still
+       starts solely inside the original range, so difficulty is
+       exactly as before */
+    if(raid.attackT<=0&&!tgt.dead&&dist<=st.range*0.82){
       raid.attackT=rand(1.15,1.7);
       e.pounceT=0.42;e.pounceDur=0.42;
       raid.pendingHit=0.28; /* visible wind-up: dodgeable */
@@ -3825,18 +3866,28 @@ function applySlipMove(w,dt){
 }
 function familyEngage(w,dt,speed,leash){
   var raid=G.raid;
-  if(!raid||raid.state!=="fight"||w.dead||w.scale<0.55)return false;
+  if(!raid||raid.state!=="fight"||w.dead||w.scale<0.55){
+    w._engaged=false;w._biting=false;return false;}
   var e=raid.actor;
   var dist=Math.hypot(e.pos.x-w.pos.x,e.pos.z-w.pos.z);
   var distP=Math.hypot(e.pos.x-player.pos.x,e.pos.z-player.pos.z);
-  if(dist>leash&&distP>leash*0.8)return false;
+  /* engage leash hysteresis: join the fight at the usual distance,
+     drop out only ~18% farther, so pack members on the edge do not
+     flicker between fighting and following */
+  var effLeash=w._engaged?leash*1.18:leash;
+  if(dist>effLeash&&distP>effLeash*0.8){w._engaged=false;w._biting=false;return false;}
+  w._engaged=true;
   w.biteT-=dt;
-  if(dist>1.7*w.scale+0.7){
+  var biteR=1.7*w.scale+0.7;
+  w._biting=hysteresis(w._biting,dist,biteR,biteR+0.4);
+  if(!w._biting){
     steerTo(w,e.pos.x,e.pos.z,speed,dt,3.6);
   }else{
-    w.speed=lerp(w.speed,0,dt*6);
-    w.heading=angLerp(w.heading,Math.atan2(e.pos.x-w.pos.x,e.pos.z-w.pos.z),clamp(dt*7,0,1));
-    if(w.biteT<=0){
+    w.speed=lerp(w.speed,0,dampK(6,dt));
+    w.heading=angLerp(w.heading,Math.atan2(e.pos.x-w.pos.x,e.pos.z-w.pos.z),dampK(7,dt));
+    /* stance holds a little wider, but bites land only at the
+       original distance (balance unchanged) */
+    if(w.biteT<=0&&dist<=biteR){
       w.biteT=rand(1.1,1.7);
       w.pounceT=0.35;w.pounceDur=0.35;
       var packK=(G.age>=3&&G.age<9?0.95:1)*
@@ -4300,11 +4351,11 @@ function moveActor(w,vx,vz,dt){
 }
 function steerTo(w,tx,tz,speed,dt,turnRate){
   var dx=tx-w.pos.x,dz=tz-w.pos.z,dist=Math.hypot(dx,dz);
-  if(dist<0.4){w.speed=lerp(w.speed,0,dt*6);return dist;}
+  if(dist<0.4){w.speed=lerp(w.speed,0,dampK(6,dt));return dist;}
   var targetHeading=Math.atan2(dx,dz);
-  w.heading=angLerp(w.heading,targetHeading,clamp(dt*(turnRate||3.2),0,1));
+  w.heading=angLerp(w.heading,targetHeading,dampK(turnRate||3.2,dt));
   var sp=speed*clamp(dist/3,0.25,1);
-  w.speed=lerp(w.speed,sp,dt*4);
+  w.speed=lerp(w.speed,sp,dampK(4,dt));
   moveActor(w,Math.sin(w.heading)*w.speed,Math.cos(w.heading)*w.speed,dt);
   return dist;
 }
@@ -4328,6 +4379,7 @@ function updatePrints(w,dt){
 /* ================= stage logic ================= */
 function resetFirstRabbit(x,z){
   rabbit.caught=false;rabbit.alive=true;rabbit.boost=0;rabbit.tired=0;rabbit.speed=0;
+  rabbit.alert=false;rabbit.fleeH=null;
   rabbit.body.rotation.set(0,0,0);
   rabbit.pos.set(x==null?8:x,0,z==null?-52:z);
   rabbit.pos.y=groundH(rabbit.pos.x,rabbit.pos.z);
@@ -4445,6 +4497,10 @@ var lastNow=performance.now();
 var elapsed=0,fpsCount=0,fpsTimer=0;
 var playerVel={x:0,z:0};
 var camTarget=new THREE.Vector3(0,1.4,6);
+/* Phantom Camera-style follow state: velocity lead, smoothed distance,
+   and vertical dead-zone anchors (null until the first in-game frame) */
+var camLead={x:0,z:0},camDist=null,camFollowY=null,camLookY=null;
+var camDesired=new THREE.Vector3(),camLook=new THREE.Vector3();
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var lodTimer=0,lastFps=60,qualityScale=1,qualityTimer=0;
 function applyQuality(){
@@ -4698,8 +4754,13 @@ function frame(){
         var rdist=Math.hypot(rdx,rdz);
         rabbit.boost=Math.max(0,(rabbit.boost||0)-dt);
         var cx=0-rabbit.pos.x,cz=-48-rabbit.pos.z,cdist=Math.hypot(cx,cz);
-        if(rdist<14){
-          rabbit.tired=clamp((rabbit.tired||0)+dt*0.022,0,1); /* long chase tires it */
+        /* same hysteresis as pool prey: spook at 14m as before, calm
+           only past 17.5m, so it does not flicker at the boundary */
+        var rabbitWasAlert=rabbit.alert;
+        rabbit.alert=hysteresis(rabbit.alert,rdist,14,17.5)||rabbit.boost>0;
+        if(rabbit.alert){
+          /* tiredness still only builds inside the original 14m */
+          if(rdist<14)rabbit.tired=clamp((rabbit.tired||0)+dt*0.022,0,1);
           var fleeH=Math.atan2(rdx,rdz)+Math.sin(elapsed*2.7)*0.55;
           /* steer back toward the clearing, harder the farther it strays,
              and never east over the cliff */
@@ -4707,10 +4768,13 @@ function frame(){
             clamp((cdist-16)/14,0,0.85));
           if(rabbit.pos.x>18)fleeH=angLerp(fleeH,-Math.PI/2,
             clamp((rabbit.pos.x-18)/8,0,0.9));
-          rabbit.heading=angLerp(rabbit.heading,fleeH,clamp(dt*5,0,1));
+          if(!rabbitWasAlert||rabbit.fleeH==null)rabbit.fleeH=fleeH;
+          else rabbit.fleeH=angLerp(rabbit.fleeH,fleeH,dampK(3.6,dt));
+          rabbit.heading=angLerp(rabbit.heading,rabbit.fleeH,dampK(5,dt));
           rabbit.speed=lerp(rabbit.speed,
-            firstRabbitSpeed(rabbit.tired,rabbit.boost),dt*3.5);
+            firstRabbitSpeed(rabbit.tired,rabbit.boost),dampK(3.5,dt));
         }else{
+          rabbit.fleeH=null;
           rabbit.tired=clamp((rabbit.tired||0)-dt*0.01,0,1);
           if(cdist>22)rabbit.heading=angLerp(rabbit.heading,
             Math.atan2(cx,cz),clamp(dt*2,0,1));
@@ -4723,7 +4787,8 @@ function frame(){
           rabbit._stuckT=(rabbit._stuckT||0)+dt;
           if(rabbit._stuckT>=1){
             if(Math.hypot(rabbit.pos.x-(rabbit._sx||0),
-                          rabbit.pos.z-(rabbit._sz||0))<0.3)rabbit.heading+=2.4;
+                          rabbit.pos.z-(rabbit._sz||0))<0.3)
+              rabbit.fleeH=(rabbit.fleeH==null?rabbit.heading:rabbit.fleeH)+2.4;
             rabbit._stuckT=0;rabbit._sx=rabbit.pos.x;rabbit._sz=rabbit.pos.z;
           }
         }else{rabbit._stuckT=0;rabbit._sx=rabbit.pos.x;rabbit._sz=rabbit.pos.z;}
@@ -4780,34 +4845,87 @@ function frame(){
       }
     }
 
-    /* ----- camera ----- */
-    var desired=new THREE.Vector3(),look=new THREE.Vector3();
+    /* ----- camera (Phantom Camera-style third person) -----
+       velocity lead, vertical dead zones, exponential (frame-rate
+       independent) damping on every axis, a smoothed follow distance,
+       speed-ramped FOV, and a terrain floor under the camera itself.
+       All offsets stay modest so the framing players know is kept. */
+    var desired=camDesired,look=camLook;
     if(!G.started){
       var ta=elapsed*(reduceMotion?0.015:0.045);
       desired.set(Math.sin(ta)*5.5+3.2,2.3+Math.sin(elapsed*0.2)*0.35,14.2+Math.cos(ta)*2.0);
       look.set(0.2,1.05,1);
+      camLead.x=0;camLead.z=0;camFollowY=null;camLookY=null;
     }else{
       if(player.speed>1.2&&G.howlCine<=0&&!reduceMotion)
-        G.camYaw=angLerp(G.camYaw,player.heading,clamp(dt*0.55,0,1));
-      var dist=(G.howlCine>0?10.5:(running&&player.speed>4?10.2:8.6))*(0.88+player.scale*0.2);
+        G.camYaw=angLerp(G.camYaw,player.heading,dampK(0.55,dt));
+      /* follow distance eases between walk/run/howl instead of jumping */
+      var targetDist=(G.howlCine>0?10.5:(running&&player.speed>4?10.2:8.6))*
+        (0.88+player.scale*0.2);
+      if(camDist==null)camDist=targetDist;
+      camDist=lerp(camDist,targetDist,dampK(1.6,dt));
+      var dist=camDist;
+      /* look-ahead: frame a little toward where the wolf is actually
+         moving (input velocity + slip), capped and heavily damped so
+         direction changes never whip the camera */
+      var leadTX=0,leadTZ=0;
+      if(!reduceMotion&&G.howlCine<=0){
+        leadTX=(playerVel.x+slip.vx)*0.26;leadTZ=(playerVel.z+slip.vz)*0.26;
+        var leadLen=Math.hypot(leadTX,leadTZ);
+        if(leadLen>1.5){leadTX*=1.5/leadLen;leadTZ*=1.5/leadLen;}
+      }
+      var leadK=dampK(2.2,dt);
+      camLead.x=lerp(camLead.x,leadTX,leadK);
+      camLead.z=lerp(camLead.z,leadTZ,leadK);
       var fx=Math.sin(G.camYaw),fz=Math.cos(G.camYaw);
       var sideX=-Math.cos(G.camYaw),sideZ=Math.sin(G.camYaw);
+      /* vertical dead zone: small rises/falls (and the pounce arc)
+         do not move the camera at all; past the zone it follows at
+         the zone edge, so slopes still track without bobbing */
+      var wantY=player.pos.y+3.1+dist*0.16;
+      if(camFollowY==null||Math.abs(wantY-camFollowY)>4)camFollowY=wantY;
+      else{
+        var excessY=wantY-camFollowY;
+        if(Math.abs(excessY)>0.55)
+          camFollowY+=(excessY-Math.sign(excessY)*0.55)*dampK(2.0,dt);
+      }
       desired.set(
-        player.pos.x-fx*dist+sideX*1.7,
-        player.pos.y+3.1+dist*0.16,
-        player.pos.z-fz*dist+sideZ*1.7);
+        player.pos.x-fx*dist+sideX*1.7+camLead.x*0.6,
+        camFollowY,
+        player.pos.z-fz*dist+sideZ*1.7+camLead.z*0.6);
       var minY=groundH(desired.x,desired.z)+1.1;
       if(desired.y<minY)desired.y=minY;
-      look.set(player.pos.x+fx*3.4,player.pos.y+1.25,player.pos.z+fz*3.4);
+      var wantLookY=player.pos.y+1.25;
+      if(camLookY==null||Math.abs(wantLookY-camLookY)>4)camLookY=wantLookY;
+      else{
+        var excessL=wantLookY-camLookY;
+        if(Math.abs(excessL)>0.35)
+          camLookY+=(excessL-Math.sign(excessL)*0.35)*dampK(2.6,dt);
+      }
+      look.set(player.pos.x+fx*3.4+camLead.x,camLookY,
+               player.pos.z+fz*3.4+camLead.z);
     }
-    var camK=G.started?clamp(dt*3.4,0,1):clamp(dt*1.6,0,1);
-    G.camPos.lerp(desired,camK);
+    /* exponential damping, gentler on Y than XZ (anti-nausea) */
+    var camKXZ=dampK(G.started?3.4:1.6,dt),camKY=dampK(G.started?2.2:1.6,dt);
+    G.camPos.x=lerp(G.camPos.x,desired.x,camKXZ);
+    G.camPos.y=lerp(G.camPos.y,desired.y,camKY);
+    G.camPos.z=lerp(G.camPos.z,desired.z,camKXZ);
+    /* never sink into the terrain while easing toward the goal */
+    var camFloor=groundH(G.camPos.x,G.camPos.z)+0.85;
+    if(G.camPos.y<camFloor)G.camPos.y=camFloor;
     camera.position.copy(G.camPos);
-    camTarget.lerp(look,clamp(dt*4.2,0,1));
+    camTarget.x=lerp(camTarget.x,look.x,dampK(4.2,dt));
+    camTarget.y=lerp(camTarget.y,look.y,dampK(3.0,dt));
+    camTarget.z=lerp(camTarget.z,look.z,dampK(4.2,dt));
     camera.lookAt(camTarget);
-    var targetFov=G.slowmoT>0?50:((running&&player.speed>4.5&&!reduceMotion)?60:55);
-    if(Math.abs(camera.fov-targetFov)>0.05){
-      camera.fov=lerp(camera.fov,targetFov,dt*3);camera.updateProjectionMatrix();
+    /* FOV widens gradually with sprint speed (55 -> 60 as before)
+       and settles back more slowly than it opens */
+    var sprintK=(running&&!reduceMotion)?clamp((player.speed-4.5)/3,0,1):0;
+    var targetFov=G.slowmoT>0?50:55+5*sprintK;
+    if(Math.abs(camera.fov-targetFov)>0.02){
+      camera.fov=lerp(camera.fov,targetFov,
+        dampK(targetFov>camera.fov?1.8:1.2,dt));
+      camera.updateProjectionMatrix();
     }
 
     /* sun shadow follows player */

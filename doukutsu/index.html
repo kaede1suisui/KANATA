@@ -1669,7 +1669,10 @@ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduc
 
 /* ---------- renderer / scene / camera ---------- */
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+/* cap pixel ratio to protect fps on phones (coarse pointer) without going coarse-looking */
+var DPR_CAP=(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)?1.6:1.8;
+function applyPixelRatio(){ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,DPR_CAP)); }
+applyPixelRatio();
 renderer.setSize(window.innerWidth,window.innerHeight,false);
 if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -2313,11 +2316,27 @@ var SPAWNS={
   shaft:{x:37.2,z:0,yaw:-Math.PI/2}
 };
 var player={x:SPAWNS.entrance.x,z:SPAWNS.entrance.z,yaw:SPAWNS.entrance.yaw,pitch:-0.04,
-            vx:0,vz:0,bob:0,moving:0};
+            vx:0,vz:0,bob:0,bobAmp:0,stepIdx:-1,steps:0,moving:0,lookVx:0,lookVy:0};
+function bobEnabled(){ return !reduced&&S.headBob!==false; }
+/* quiet synthesized footstep, alternating feet; wet rooms splash a little */
+function sndFootstep(speed){
+  player.steps++;
+  var vol=0.02+0.018*Math.min(1,speed/3.15); /* well under waves / drips */
+  var wet=(S.room==="kairou"||S.room==="iwashiba"||S.room==="shaft");
+  var alt=(player.steps%2===0)?0.92:1.06;
+  if(wet){
+    noiseBurst(0.16,750*alt,vol,"bandpass");
+    noiseBurst(0.09,1500*alt,vol*0.45,"bandpass",0.03);
+  }else{
+    noiseBurst(0.11,340*alt,vol*1.15);
+    tone(66*alt,0.09,"sine",vol*0.55,46);
+  }
+}
 function teleport(x,z,yaw){
   player.x=x; player.z=z;
   if(yaw!=null)player.yaw=yaw;
   player.pitch=-0.04; player.vx=0; player.vz=0;
+  player.lookVx=0; player.lookVy=0;
 }
 function roomAt(x){
   if(x<-10.5)return "iwashiba";
@@ -2347,11 +2366,19 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("keyup",function(e){ keys[e.key.toLowerCase()]=false; });
 window.addEventListener("blur",function(){ keys={}; joyVec.x=0; joyVec.y=0; });
 
-/* drag to look / tap to interact */
+/* drag to look / tap to interact.
+   During the drag the view follows the finger 1:1 (no lag); on release the
+   tracked angular velocity carries on briefly and decays smoothly. */
 var drag=null;
+function clampLookVel(){
+  player.lookVx=Math.max(-2.2,Math.min(2.2,player.lookVx));
+  player.lookVy=Math.max(-1.5,Math.min(1.5,player.lookVy));
+}
 renderer.domElement.addEventListener("pointerdown",function(e){
   initAudio();
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:0};
+  player.lookVx=0; player.lookVy=0; /* grabbing the view stops any glide */
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:0,
+        vx:0,vy:0,lastMove:performance.now(),samples:0};
   renderer.domElement.setPointerCapture(e.pointerId);
 });
 renderer.domElement.addEventListener("pointermove",function(e){
@@ -2360,17 +2387,50 @@ renderer.domElement.addEventListener("pointermove",function(e){
   drag.x=e.clientX; drag.y=e.clientY;
   drag.moved+=Math.abs(dx)+Math.abs(dy);
   var sens=S.sens||1;
-  player.yaw-=dx*0.0042*sens;
-  player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*0.0038*sens));
+  var dYaw=-dx*0.0042*sens, dPitch=-dy*0.0038*sens;
+  player.yaw+=dYaw;
+  player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch+dPitch));
+  /* estimate release velocity (rad/s), smoothed so one jittery event can't fling the view */
+  var now=performance.now(), dtMove=Math.max(4,now-drag.lastMove)/1000;
+  drag.lastMove=now;
+  var instVx=dYaw/dtMove, instVy=dPitch/dtMove;
+  if(drag.samples===0){ drag.vx=instVx; drag.vy=instVy; }
+  else{ drag.vx=drag.vx*0.55+instVx*0.45; drag.vy=drag.vy*0.55+instVy*0.45; }
+  drag.samples++;
 });
 function endDrag(e){
   if(!drag||e.pointerId!==drag.id)return;
-  var quick=performance.now()-drag.t<320&&drag.moved<9;
+  var now=performance.now();
+  var quick=now-drag.t<320&&drag.moved<9;
+  if(quick||reduced){ player.lookVx=0; player.lookVy=0; }
+  else{
+    /* if the finger rested before lifting, the glide should already be gone */
+    var rest=Math.exp(-Math.max(0,now-drag.lastMove)/90);
+    player.lookVx=drag.vx*rest;
+    player.lookVy=drag.vy*rest;
+    clampLookVel();
+  }
   drag=null;
   if(quick&&gameVisible()&&!panelOpen())doInteract();
 }
 renderer.domElement.addEventListener("pointerup",endDrag);
-renderer.domElement.addEventListener("pointercancel",function(){ drag=null; });
+renderer.domElement.addEventListener("pointercancel",function(){
+  drag=null; player.lookVx=0; player.lookVy=0;
+});
+function applyLookInertia(dt){
+  if(drag)return;
+  if(panelOpen()||S.ended){ player.lookVx=0; player.lookVy=0; return; }
+  if(Math.abs(player.lookVx)<0.002&&Math.abs(player.lookVy)<0.002){
+    player.lookVx=0; player.lookVy=0; return;
+  }
+  player.yaw+=player.lookVx*dt;
+  var nextPitch=player.pitch+player.lookVy*dt;
+  player.pitch=Math.max(-1.15,Math.min(1.15,nextPitch));
+  if(player.pitch!==nextPitch)player.lookVy=0;
+  var decay=Math.exp(-dt*7); /* ~0.14s time constant: a short glide, not a spin */
+  player.lookVx*=decay;
+  player.lookVy*=decay;
+}
 
 /* virtual stick */
 var joyBase=$("joyBase"),joyKnob=$("joyKnob"),joyId=null;
@@ -2466,7 +2526,17 @@ function movePlayer(dt){
   if(hitZ===false)player.z=nz;
   else if(hitZ&&hitZ.msg)bump(hitZ.msg);
   player.moving=Math.hypot(player.vx,player.vz);
-  if(player.moving>0.25&&!reduced)player.bob+=dt*player.moving*1.7;
+  /* bob phase always advances while walking (amplitude is gated separately),
+     so footsteps stay synced to the visual bob even when the bob is off */
+  if(player.moving>0.25){
+    player.bob+=dt*player.moving*1.7;
+    /* a foot lands at each bob minimum: sin(2*bob) = -1 */
+    var stepIdx=Math.floor((player.bob*2-1.5*Math.PI)/(2*Math.PI));
+    if(stepIdx>player.stepIdx){
+      player.stepIdx=stepIdx;
+      if(player.moving>0.9)sndFootstep(player.moving);
+    }
+  }
   var room=roomAt(player.x);
   if(room!==S.room&&S.started){
     S.room=room;
@@ -2759,7 +2829,9 @@ function injectSensitivity(){
     +"<span class='small'>ゆっくり</span>"
     +"<input type='range' id='sensRange' min='0.4' max='1.9' step='0.1' style='flex:1' aria-label='視点の感度'>"
     +"<span class='small'>はやい</span>"
-    +"<b id='sensVal' style='min-width:38px;text-align:right'></b></div>";
+    +"<b id='sensVal' style='min-width:38px;text-align:right'></b></div>"
+    +"<div class='close-row' style='margin-top:10px'>"
+    +"<button class='panel-btn' id='headBobBtn'></button></div>";
   var saveHead=Array.prototype.filter.call(panel.querySelectorAll("h3"),
     function(h){return h.textContent.indexOf("セーブコード")>=0;})[0];
   if(saveHead)panel.insertBefore(row,saveHead); else panel.appendChild(row);
@@ -2769,6 +2841,15 @@ function injectSensitivity(){
   range.addEventListener("input",function(){
     S.sens=parseFloat(range.value);
     val.textContent=S.sens.toFixed(1);
+  });
+  var bobBtn=$("headBobBtn");
+  function bobLabel(){
+    bobBtn.textContent="歩行時の視点の揺れ："+(S.headBob===false?"OFF":"ON");
+  }
+  bobLabel();
+  bobBtn.addEventListener("click",function(){
+    S.headBob=(S.headBob===false);
+    bobLabel();
   });
 }
 openMenu=function(){ origOpenMenu(); injectSensitivity(); };
@@ -2785,6 +2866,7 @@ $("againBtn").addEventListener("click",function(){
 /* ---------- resize & main loop ---------- */
 function resize(){
   var w=window.innerWidth,h=window.innerHeight;
+  applyPixelRatio(); /* DPR can change on rotate / zoom / display switch */
   renderer.setSize(w,h,false);
   camera.aspect=w/h;
   camera.fov=camera.aspect<0.85?76:68;
@@ -2799,8 +2881,12 @@ function loop(now){
   lastNow=now;
   if(!gameVisible())return;
   try{
+    applyLookInertia(dt);
     movePlayer(dt);
-    var bobY=reduced?0:Math.sin(player.bob*2)*0.022*Math.min(1,player.moving/2.4);
+    /* ease the bob amplitude in/out so starting, stopping and toggling don't pop */
+    var bobTarget=bobEnabled()?Math.min(1,player.moving/2.4):0;
+    player.bobAmp+=(bobTarget-player.bobAmp)*(1-Math.exp(-dt*6));
+    var bobY=Math.sin(player.bob*2)*0.022*player.bobAmp;
     camera.position.set(player.x,1.62+bobY,player.z);
     camera.rotation.y=player.yaw;
     camera.rotation.x=player.pitch;
@@ -2821,7 +2907,8 @@ window.__tideCave={
   target:function(){return currentTarget?currentTarget.id:null;},
   interact:doInteract,
   teleport:function(x,z,yaw){teleport(x,z,yaw);},
-  look:function(yaw,pitch){player.yaw=yaw;if(pitch!=null)player.pitch=pitch;}
+  look:function(yaw,pitch){player.yaw=yaw;if(pitch!=null)player.pitch=pitch;
+    player.lookVx=0;player.lookVy=0;}
 };
 })();
 </script>
