@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<title>ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム／潮洞窟からの脱出／クッキーシミュレーター</title>
-<meta name="description" content="無料・登録不要のブラウザゲーム6作品。武器そのものが鍵になる謎解き×ハクスラ『鍵守カナタ ―鈴と封印の扉―』、オオカミに転生して最大20年を生き抜く3Dサバイバル『狼の一生 ―転生したらオオカミだった―』、素材ガチャと職人の調整で宇宙を目指す『凧上げゲーム』、もち米が餅になる瞬間を見届ける『餅つきゲーム』、潮の満ち引きと祠の声が待つ一人称ホラー脱出『潮洞窟からの脱出』、16種類のクッキーの配合を変えて食感の変化を試せる実験ノート『クッキーシミュレーター』。スマホ対応、一部日英対応。" />
+<title>ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム／潮洞窟からの脱出／クッキーシミュレーター／魔女バトル</title>
+<meta name="description" content="無料・登録不要のブラウザゲーム7作品。武器そのものが鍵になる謎解き×ハクスラ『鍵守カナタ ―鈴と封印の扉―』、オオカミに転生して最大20年を生き抜く3Dサバイバル『狼の一生 ―転生したらオオカミだった―』、素材ガチャと職人の調整で宇宙を目指す『凧上げゲーム』、もち米が餅になる瞬間を見届ける『餅つきゲーム』、潮の満ち引きと祠の声が待つ一人称ホラー脱出『潮洞窟からの脱出』、16種類のクッキーの配合を変えて食感の変化を試せる実験ノート『クッキーシミュレーター』、カラスと魔女を使い分けて戦う空中決闘『魔女バトル ―月夜の空中決闘―』。スマホ対応、一部日英対応。" />
 <link rel="icon" type="image/png" href="favicon.png" />
 <link rel="canonical" href="https://kagimori-kanata.pages.dev/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="ブラウザゲーム作品集" />
-<meta property="og:title" content="ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム／潮洞窟からの脱出／クッキーシミュレーター" />
-<meta property="og:description" content="無料・登録不要、スマホで遊べるブラウザゲーム6作品。謎解き×ハクスラ、オオカミ転生サバイバル、素材ガチャ凧上げ、リズム餅つき、一人称ホラー脱出、クッキー配合シミュレーション。" />
+<meta property="og:title" content="ブラウザゲーム作品集 ― 鍵守カナタ／狼の一生／凧上げゲーム／餅つきゲーム／潮洞窟からの脱出／クッキーシミュレーター／魔女バトル" />
+<meta property="og:description" content="無料・登録不要、スマホで遊べるブラウザゲーム7作品。謎解き×ハクスラ、オオカミ転生サバイバル、素材ガチャ凧上げ、リズム餅つき、一人称ホラー脱出、クッキー配合シミュレーション、魔女の空中決闘。" />
 <meta property="og:image" content="og-image.png" />
 <meta property="og:url" content="https://kagimori-kanata.pages.dev/" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -69,6 +69,7 @@
   .game.mochi{border-color:rgba(92,124,250,.48)}
   .game.doukutsu{border-color:rgba(127,212,193,.45)}
   .game.cookie{border-color:rgba(224,154,62,.5)}
+  .game.battle{border-color:rgba(167,139,250,.55)}
   .video-box{position:relative;background:#060b16;aspect-ratio:720/570}
   .video-box video,.video-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .badge{position:absolute;top:12px;left:12px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.06em;
@@ -79,6 +80,7 @@
   .game.mochi .badge{color:#d6deff;border-color:rgba(92,124,250,.6)}
   .game.doukutsu .badge{color:#c9f2e7;border-color:rgba(127,212,193,.55)}
   .game.cookie .badge{color:#ffe3b3;border-color:rgba(224,154,62,.6)}
+  .game.battle .badge{color:#e6dcff;border-color:rgba(167,139,250,.65)}
   .body{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}
   .genre{margin:0 0 4px;font-size:12.5px;letter-spacing:.18em;color:var(--teal)}
   .game.wolf .genre{color:#8fc7e8}
@@ -86,6 +88,7 @@
   .game.mochi .genre{color:#a8b8ff}
   .game.doukutsu .genre{color:#7fd4c1}
   .game.cookie .genre{color:#f0b26b}
+  .game.battle .genre{color:#c4b0ff}
   h2.title{margin:0;font-family:var(--serif);font-size:clamp(23px,3.4vw,30px);line-height:1.4;letter-spacing:.04em}
   h2.title .sub{display:block;font-size:.62em;color:var(--gold2);letter-spacing:.14em;margin-top:2px}
   .game.wolf h2.title .sub{color:#bfe3f5}
@@ -93,6 +96,7 @@
   .game.mochi h2.title .sub{color:#c3cfff}
   .game.doukutsu h2.title .sub{color:#a9e6d8}
   .game.cookie h2.title .sub{color:#ffd9a0}
+  .game.battle h2.title .sub{color:#d9ccff}
   .en-title{margin:6px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
   .desc{margin:14px 0 0;color:var(--sub);font-size:14.5px}
   .desc b{color:var(--ink)}
@@ -104,6 +108,7 @@
   .game.mochi ul.feats li::before{color:#8fa8ff}
   .game.doukutsu ul.feats li::before{color:#7fd4c1}
   .game.cookie ul.feats li::before{color:#e09a3e}
+  .game.battle ul.feats li::before{color:#a78bfa}
   .meta{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
   .meta span{font-size:12px;color:var(--sub);border:1px solid rgba(185,196,212,.3);
     border-radius:999px;padding:3px 11px}
@@ -125,6 +130,8 @@
     box-shadow:0 6px 20px rgba(127,212,193,.3),inset 0 1px 0 rgba(255,255,255,.65)}
   .game.cookie .play a{background:linear-gradient(180deg,#f6c177,#e09a3e);color:#3a2105;
     box-shadow:0 6px 20px rgba(224,154,62,.34),inset 0 1px 0 rgba(255,255,255,.65)}
+  .game.battle .play a{background:linear-gradient(180deg,#d9ccff,#a78bfa);color:#241243;
+    box-shadow:0 6px 20px rgba(167,139,250,.36),inset 0 1px 0 rgba(255,255,255,.65)}
   .play small{display:block;margin-top:9px;text-align:center;color:var(--muted);font-size:12.5px}
   footer{margin-top:44px;border-top:1px solid rgba(185,196,212,.16);padding:30px 18px 46px;text-align:center}
   .x-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
@@ -150,11 +157,11 @@
     <button type="button" id="langBtn" aria-label="Switch language / 言語切替">English</button>
   </div>
   <p class="kicker" data-ja="ブラウザゲーム作品集" data-en="BROWSER GAME COLLECTION">ブラウザゲーム作品集</p>
-  <h1 class="site" data-ja="鈴の音と、月の森と、正月の空と、餅の湯気と、潮の洞窟と、焼きたての香りと。" data-en="A Bell's Chime, a Moonlit Forest, a New Year Sky, Rising Mochi Steam, a Tidal Cave, and Fresh-Baked Cookies.">鈴の音と、月の森と、正月の空と、餅の湯気と、潮の洞窟と、焼きたての香りと。</h1>
-  <div class="rule" aria-hidden="true"><span>🔔 🐺 🪁 🍡 🌊 🍪</span></div>
+  <h1 class="site" data-ja="鈴の音と、月の森と、正月の空と、餅の湯気と、潮の洞窟と、焼きたての香りと、月夜の決闘と。" data-en="A Bell's Chime, a Moonlit Forest, a New Year Sky, Rising Mochi Steam, a Tidal Cave, Fresh-Baked Cookies, and a Moonlit Duel.">鈴の音と、月の森と、正月の空と、餅の湯気と、潮の洞窟と、焼きたての香りと、月夜の決闘と。</h1>
+  <div class="rule" aria-hidden="true"><span>🔔 🐺 🪁 🍡 🌊 🍪 🧹</span></div>
   <p class="lede"
      data-ja="どれも<b>無料・登録不要</b>、スマホとPCですぐ遊べます。気になるものから、どうぞ。"
-     data-en="All six are <b>free, no sign-up</b> — just open and play on phone or PC. Pick whichever calls to you.">
+     data-en="All seven are <b>free, no sign-up</b> — just open and play on phone or PC. Pick whichever calls to you.">
      どれも<b>無料・登録不要</b>、スマホとPCですぐ遊べます。気になるものから、どうぞ。</p>
   <svg class="ridge" viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true">
     <path fill="#0a1120" d="M0,74 L0,58 L23,28 L46,58 L70,27 L95,58 L124,39 L153,58 L172,22 L192,58 L215,35 L238,58 L273,30 L308,58 L340,30 L373,58 L402,37 L431,58 L460,21 L490,58 L517,24 L544,58 L574,39 L604,58 L635,27 L666,58 L690,39 L714,58 L747,30 L780,58 L810,21 L841,58 L871,20 L902,58 L927,22 L952,58 L978,19 L1005,58 L1038,38 L1071,58 L1092,35 L1113,58 L1148,30 L1182,58 L1200,40 L1200,74 Z"/>
@@ -361,7 +368,7 @@
     <!-- ===== 作品6: クッキーシミュレーター ===== -->
     <article class="game cookie">
       <div class="video-box">
-        <span class="badge" data-ja="新作" data-en="New">新作</span>
+        <span class="badge" data-ja="公開中" data-en="Now Available">公開中</span>
         <video autoplay muted loop playsinline preload="auto"
                poster="videos/cookie-poster.jpg"
                aria-label="『クッキーシミュレーター』プレイ動画 / Cookie Simulator gameplay video">
@@ -394,6 +401,46 @@
         <div class="play">
           <a href="cookie/" data-ja="▶ 遊ぶ" data-en="▶ Play">▶ 遊ぶ</a>
           <small data-ja="マイレシピはこの端末に保存されます" data-en="Your saved recipes stay on this device">マイレシピはこの端末に保存されます</small>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 作品7: 魔女バトル ===== -->
+    <article class="game battle">
+      <div class="video-box">
+        <span class="badge" data-ja="新作" data-en="New">新作</span>
+        <video autoplay muted loop playsinline preload="auto"
+               poster="videos/battle-poster.jpg"
+               aria-label="『魔女バトル』プレイ動画 / Witch Battle gameplay video">
+          <source src="videos/battle.webm" type="video/webm" />
+          <source src="videos/battle.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="body">
+        <p class="genre" data-ja="空中決闘 × 変身バトル" data-en="AERIAL DUEL × TRANSFORMATION BATTLE">空中決闘 × 変身バトル</p>
+        <h2 class="title"><span data-ja="魔女バトル" data-en="Witch Battle">魔女バトル</span><span class="sub" data-ja="― 月夜の空中決闘 ―" data-en="― Duel in the Moonlit Sky ―">― 月夜の空中決闘 ―</span></h2>
+        <p class="en-title">Witch Battle ― Duel in the Moonlit Sky ―</p>
+        <p class="desc"
+           data-ja="夕焼けのあかね町で、魔女同士の決闘が始まる。<b>カラス姿</b>は速く小回りがきき、<b>魔女姿</b>は溜め撃ちの大魔法が強力。空に浮かぶ<b>スキルオーブ</b>を奪い合い、地面の<b>魔法陣</b>で拘束し、ゲージが満ちたら<b>必殺技</b>で決めよう。相手はCPUのノワール、1ラウンド75秒の<b>2本先取</b>です。"
+           data-en="A duel between witches begins over the sunset town of Akane. The <b>crow form</b> is fast and nimble; the <b>witch form</b> hits hard with charged grand magic. Fight over the floating <b>skill orbs</b>, bind your rival with a <b>magic circle</b>, and finish with an <b>ultimate</b> when the gauge is full. Your opponent is Noir, the CPU — 75-second rounds, <b>first to two</b>.">
+           夕焼けのあかね町で、魔女同士の決闘が始まる。<b>カラス姿</b>は速く小回りがきき、<b>魔女姿</b>は溜め撃ちの大魔法が強力。空に浮かぶ<b>スキルオーブ</b>を奪い合い、地面の<b>魔法陣</b>で拘束し、ゲージが満ちたら<b>必殺技</b>で決めよう。相手はCPUのノワール、1ラウンド75秒の<b>2本先取</b>です。</p>
+        <ul class="feats">
+          <li data-ja="カラス⇄魔女をいつでも変身。羽根弾の牽制と大魔法の溜め撃ちを使い分ける"
+              data-en="Transform between crow and witch anytime — feather shots to harass, charged magic to punish">カラス⇄魔女をいつでも変身。羽根弾の牽制と大魔法の溜め撃ちを使い分ける</li>
+          <li data-ja="追尾・攻撃範囲・威力のスキルオーブは最大3重ね。奪い合いが勝敗を分ける"
+              data-en="Homing, range, and power orbs stack up to three — winning the orb fight wins the duel">追尾・攻撃範囲・威力のスキルオーブは最大3重ね。奪い合いが勝敗を分ける</li>
+          <li data-ja="難易度はやさしい／ふつう／つよいの3段階。回避と魔法陣の警告を見て逃げる駆け引き"
+              data-en="Three difficulties — easy, normal, strong — with dodges and magic-circle warnings to read">難易度はやさしい／ふつう／つよいの3段階。回避と魔法陣の警告を見て逃げる駆け引き</li>
+        </ul>
+        <div class="meta">
+          <span data-ja="無料・登録不要" data-en="Free / No sign-up">無料・登録不要</span>
+          <span data-ja="スマホ・PC対応" data-en="Phone &amp; PC">スマホ・PC対応</span>
+          <span data-ja="1試合約3分" data-en="About 3 min per match">1試合約3分</span>
+          <span data-ja="日本語のみ" data-en="Japanese only">日本語のみ</span>
+        </div>
+        <div class="play">
+          <a href="battle/" data-ja="▶ 遊ぶ" data-en="▶ Play">▶ 遊ぶ</a>
+          <small data-ja="画面ドラッグで操縦、ボタンで攻撃・変身・回避" data-en="Drag to steer; buttons for attack, transform, and dodge">画面ドラッグで操縦、ボタンで攻撃・変身・回避</small>
         </div>
       </div>
     </article>
